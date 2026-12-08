@@ -4907,7 +4907,7 @@ try{
      2) Der Look-Finder-Radius (--d-radius, 0–64 px) gilt für alle Flächen UND alle Knöpfe/Felder. Der Innenabstand
         (--d-inset) wächst mit, damit Text und Icons nie in eine Kurve laufen; Knöpfe bekommen mehr Luft nach links/rechts.
      ===================================================================================================== */
-  :root{ --sq:superellipse(2.3); --pad-ctl:calc(var(--d-inset,0px) * .55); }
+  :root{ --sq:superellipse(2.3); --sq-pill:superellipse(1.4); --pad-ctl:calc(var(--d-inset,0px) * .55); }
   @supports (corner-shape:squircle){
     html[data-g2] *{corner-shape:var(--sq);}
     html[data-g2] :is(#bootSplash .bs-pic em,
@@ -5018,7 +5018,7 @@ try{
   @media (min-width:641px){
     html[data-d-radius] .tools-sheet{border-radius:min(var(--d-radius),28px); padding:calc(6px + var(--d-inset,0px) * .3);}
     html[data-d-radius] .tools-sheet-card{border-radius:min(var(--d-radius),22px); padding-inline:calc(9px + var(--d-inset,0px) * .45);}
-    html[data-g2][data-d-pill] .tools-sheet-card{corner-shape:round;}
+    html[data-g2][data-d-pill] .tools-sheet-card{corner-shape:var(--sq-pill);}
   }
   html[data-d-radius] .acct-menu{width:min(calc(350px + var(--d-inset,0px) * 1.3),calc(100vw - 24px)); border-radius:min(var(--d-radius),36px); padding:calc(10px + var(--d-inset,0px) * .3) calc(10px + var(--d-inset,0px) * .3);}
   html[data-d-radius] .acct-row, html[data-d-radius] .acct-switch-row, html[data-d-radius] .acct-item{border-radius:min(var(--d-radius),26px); padding-inline:calc(10px + var(--d-inset,0px) * .25);}
@@ -5031,7 +5031,7 @@ try{
      Eine Superellipse mit vollem Radius würde sie sonst zu runden Rechtecken machen. --- */
   @supports (corner-shape:squircle){
     html[data-g2][data-d-pill] :is(.modal-actions button, .sh-primary, .sh-secondary, .gcal-type-btn, .gcal-reminder-chip, .acct-link,
-      .gcal-field-input, .modal input[type="text"], .modal input[type="search"], .modal input[type="email"], .modal input[type="url"], .modal input[type="number"], .modal input[type="date"], .modal input[type="time"], .modal select){corner-shape:round;}
+      .gcal-field-input, .modal input[type="text"], .modal input[type="search"], .modal input[type="email"], .modal input[type="url"], .modal input[type="number"], .modal input[type="date"], .modal input[type="time"], .modal select){corner-shape:var(--sq-pill);}
   }
 
   /* --- Dialoge: Wörter nie mitten im Wort trennen, Datum/Uhrzeit haben immer Platz (brechen sonst in die nächste Zeile) --- */
@@ -5124,6 +5124,51 @@ try{
     .modal.lf-modal .lf-opt .lf-win{width:min(40vw,150px); height:min(24vw,90px);}
     .lf-lsw{height:56px;}
   }
+
+/* ===== v2.4.195 — Outlook-Cloud mit Wiederherstellungscode (Ende-zu-Ende) ===== */
+.r2-link-qr[hidden]{display:none;}
+.modal.rc-modal{width:min(420px,calc(100vw - 24px));}
+.rc-modal .rc-code{font-size:1.12rem; font-weight:700; letter-spacing:.07em; line-height:1.55; text-align:center; padding:14px 10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); word-break:break-word; user-select:all; -webkit-user-select:all;}
+.rc-modal .rc-actions{display:flex; flex-wrap:wrap; gap:8px;}
+.rc-modal .rc-actions button{flex:1 1 100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); font:inherit; font-size:.84rem; cursor:var(--custom-pointer-cursor,pointer); min-height:42px;}
+.rc-modal .rc-actions button:hover{filter:brightness(.97);}
+.rc-modal .rc-qr{margin:2px auto 0;}
+.rc-modal .rc-qr-warn{color:var(--danger); font-weight:600; font-size:.8rem;}
+.rc-modal .rc-next{color:var(--ink);}
+.rc-modal .rc-steps{list-style:none; margin:2px 0 0; padding:0; display:grid; gap:7px; font-size:.84rem; color:var(--muted);}
+.rc-modal .rc-steps li{display:flex; align-items:center; gap:9px; transition:color .2s;}
+.rc-modal .rc-steps li::before{content:''; flex:none; width:16px; height:16px; box-sizing:border-box; border-radius:50%; border:2px solid var(--muted); background:transparent; transition:background .2s,border-color .2s;}
+.rc-modal .rc-steps li.done{color:var(--ink);}
+.rc-modal .rc-steps li.done::before{background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 3px var(--surface);}
+.rc-modal .modal-actions button[disabled]{opacity:.45; cursor:not-allowed;}
+.rc-modal input.mono{width:100%; box-sizing:border-box;}
+.r2-qr-toggle{align-self:center; padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); font:inherit; font-size:.84rem; cursor:var(--custom-pointer-cursor,pointer);}
+.r2-qr-warn{color:var(--danger); font-weight:600; font-size:.8rem; text-align:center;}
+
+/* ===== v2.4.195 — Formen passend zueinander (Look-Finder-Radius, G1 und G2) =====
+   1) Alle einzeiligen Knöpfe/Felder in Fenstern bekommen den Look-Finder-Radius (vorher nur .modal-actions: Passwortfeld 8 px,
+      "Anwenden" 6 px, daneben Kapseln). Markiert werden sie größenabhängig per Skript (data-ctl), hohe Kacheln bleiben außen vor.
+   2) Schwebende Leisten (Werkzeugleiste unten links, Zoom-Leiste rechts) teilen sich EINEN Radius (--r-bar), die Knöpfe darin
+      sind konzentrisch (Leistenradius minus Innenabstand). Vorher: gleicher Pixelwert, aber die eine Leiste ist 60 px hoch (Rechteck),
+      die andere 37 px (Kapsel).
+   3) Fenster: Innenabstand wächst nur noch halb so stark mit dem Radius; Beschriftungen und Regler brechen um, statt abzuschneiden. */
+html[data-d-radius]{--r-bar:min(var(--d-radius),30px);}
+html[data-d-radius] .dock, html[data-d-radius] .viewctl{border-radius:var(--r-bar);}
+html[data-d-radius] .dock-btn{border-radius:max(4px, calc(var(--r-bar) - 6px));}
+html[data-d-radius] .viewctl button{border-radius:max(4px, calc(var(--r-bar) - 5px));}
+html[data-d-radius] [data-ctl]{border-radius:var(--d-radius); min-width:0;}
+html[data-d-radius] [data-ctl="t"]:not(.modal-actions *){padding-inline:calc(12px + var(--pad-ctl));}
+@supports (corner-shape:squircle){
+  html[data-g2][data-d-pill] [data-ctl]{corner-shape:var(--sq-pill);}
+}
+html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(--d-inset) * .55);}
+.theme-menu-actions{flex-wrap:wrap;}
+.theme-menu-actions .theme-menu-left{flex-wrap:wrap;}
+.style-range-row{flex-wrap:wrap; row-gap:6px;}
+.style-range-row label{width:auto; min-width:64px; flex:0 0 auto; white-space:nowrap;}
+.style-range-row input[type="range"]{flex:1 1 110px; min-width:110px;}
+.dm-val{width:auto; min-width:42px; white-space:nowrap;}
+.modal label, .modal h4, .modal h5{overflow-wrap:break-word;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -5205,6 +5250,8 @@ try{
         <button type="button" class="acct-link" id="acctOutlookSignIn"></button>
         <span class="acct-radio" aria-hidden="true"></span>
       </div>
+      <button type="button" class="acct-item" id="acctOutlookCloudBtn"><span id="acctOutlookCloudLabel">Cloud-Sync mit Outlook</span><span class="acct-beta">E2E</span></button>
+      <button type="button" class="acct-item" id="acctRecoveryBtn" hidden><span id="acctRecoveryLabel"></span></button>
       <button type="button" class="acct-switch-row" id="acctShowAllRow" role="switch" aria-checked="true">
         <span class="acct-row-text"><b id="acctShowAllLabel">Alle anzeigen</b><small id="acctShowAllSub"></small></span>
         <span class="acct-switch" aria-hidden="true"><i></i></span>
@@ -7271,6 +7318,48 @@ const I18N={
   beta_g2_off_toast:{de:'Normale Ecken (G1) wieder an.',en:'Normal corners (G1) back on.'},
   beta_outlook_unlocked_toast:{de:'Outlook-Beta freigeschaltet — im Konto-Menü oben rechts',en:'Outlook beta unlocked — in the account menu at the top right'},
   acct_title:{de:'Konto',en:'Account'},
+  acct_ms_cloud_off:{de:'Cloud-Sync mit Outlook',en:'Cloud sync with Outlook'},
+  acct_ms_cloud_on:{de:'Outlook-Cloud ausschalten',en:'Turn off Outlook cloud'},
+  acct_ms_recovery_new:{de:'Neuen Wiederherstellungscode erzeugen',en:'Create a new recovery code'},
+  rc_title:{de:'Dein Wiederherstellungscode',en:'Your recovery code'},
+  rc_lead:{de:'Deine Cloud-Daten sind Ende-zu-Ende verschlüsselt. Nur du kannst sie öffnen: mit diesem Code oder auf einem Gerät, auf dem du schon angemeldet bist. Gehen beide verloren, sind die Daten unwiederbringlich weg, auch wir können sie dann nicht retten.',en:'Your cloud data is end-to-end encrypted. Only you can open it: with this code, or on a device you are already signed in on. If both are lost, the data is gone for good, and we cannot recover it either.'},
+  rc_hint_next:{de:'Solltest du dich auf einem anderen Gerät anmelden wollen, brauchst du diesen Code (oder den QR-Code).',en:'If you want to sign in on another device, you need this code (or the QR code).'},
+  rc_copy:{de:'In Zwischenablage kopieren',en:'Copy to clipboard'},
+  rc_copied:{de:'Kopiert',en:'Copied'},
+  rc_copy_fail:{de:'Kopieren hat nicht geklappt. Der Code ist markiert, bitte von Hand kopieren.',en:'Copying did not work. The code is selected, please copy it by hand.'},
+  rc_download:{de:'Als Textdatei speichern',en:'Save as text file'},
+  rc_downloaded:{de:'Gespeichert',en:'Saved'},
+  rc_qr_show:{de:'QR-Code anzeigen',en:'Show QR code'},
+  rc_qr_hide:{de:'QR-Code ausblenden',en:'Hide QR code'},
+  rc_qr_warn:{de:'Wer diesen QR-Code sieht, kann deine Daten öffnen. Nicht zeigen: nicht im Stream, nicht im Screenshot, nicht in Aufnahmen.',en:'Anyone who sees this QR code can open your data. Do not show it: not on stream, not in screenshots, not in recordings.'},
+  rc_step_copy:{de:'Code in die Zwischenablage kopiert',en:'Code copied to the clipboard'},
+  rc_step_file:{de:'Textdatei gespeichert',en:'Text file saved'},
+  rc_step_wait:{de:'Noch {s} Sekunden warten',en:'Wait {s} more seconds'},
+  rc_step_wait_done:{de:'Wartezeit vorbei',en:'Wait time over'},
+  rc_continue:{de:'Weiter',en:'Continue'},
+  rc_continue_wait:{de:'Weiter ({s})',en:'Continue ({s})'},
+  rc_saving:{de:'Wird gespeichert …',en:'Saving …'},
+  rc_save_failed:{de:'Das hat nicht geklappt. Bitte Verbindung prüfen und noch einmal auf Weiter tippen.',en:'That did not work. Please check your connection and tap Continue again.'},
+  rc_renew_done_toast:{de:'Neuer Wiederherstellungscode gespeichert. Der alte gilt nicht mehr.',en:'New recovery code saved. The old one no longer works.'},
+  rc_file_name:{de:'NOTUA-Wiederherstellungscode.txt',en:'NOTUA-recovery-code.txt'},
+  rc_txt:{de:'NOTUA – Wiederherstellungscode\n==============================\n\nKonto: {account}\nErstellt am: {date}\n\nDein Code:\n\n    {code}\n\nSolltest du dich auf einem anderen Gerät anmelden wollen, brauchst du diesen Code. Melde dich dort mit Outlook an und gib ihn ein (oder scanne den QR-Code aus der App).\n\nWichtig: Deine Cloud-Daten sind Ende-zu-Ende verschlüsselt. Ohne diesen Code und ohne ein Gerät, auf dem du schon angemeldet bist, sind sie unwiederbringlich verloren. Niemand kann sie wiederherstellen, auch NOTUA nicht.\n\nBewahre diese Datei sicher auf (z. B. im Passwortmanager). Gib den Code nie weiter und zeige ihn nicht im Stream oder im Screenshot.\n',en:'NOTUA – Recovery code\n=====================\n\nAccount: {account}\nCreated: {date}\n\nYour code:\n\n    {code}\n\nIf you want to sign in on another device, you need this code. Sign in there with Outlook and enter it (or scan the QR code from the app).\n\nImportant: your cloud data is end-to-end encrypted. Without this code and without a device you are already signed in on, it is lost for good. Nobody can recover it, NOTUA included.\n\nKeep this file safe (for example in a password manager). Never share the code and never show it on stream or in screenshots.\n'},
+  rc_enter_title:{de:'Wiederherstellungscode eingeben',en:'Enter recovery code'},
+  rc_enter_intro:{de:'Für dieses Outlook-Konto liegen schon verschlüsselte Daten in der Cloud. Gib deinen Wiederherstellungscode ein, um sie auf diesem Gerät zu öffnen.',en:'This Outlook account already has encrypted data in the cloud. Enter your recovery code to open it on this device.'},
+  rc_enter_placeholder:{de:'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',en:'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX'},
+  rc_enter_submit:{de:'Entsperren',en:'Unlock'},
+  rc_enter_invalid:{de:'Der Code hat 24 Zeichen (Buchstaben und Ziffern).',en:'The code has 24 characters (letters and digits).'},
+  rc_enter_wrong:{de:'Dieser Code passt nicht. Bitte noch einmal prüfen.',en:'This code does not match. Please check it again.'},
+  rc_enter_busy:{de:'Wird geprüft …',en:'Checking …'},
+  rc_enter_link:{de:'Stattdessen mit einem anderen Gerät verknüpfen',en:'Link with another device instead'},
+  rc_enter_lost:{de:'Code verloren?',en:'Lost the code?'},
+  rc_reset_title:{de:'Cloud-Daten löschen und neu anfangen?',en:'Delete cloud data and start over?'},
+  rc_reset_body:{de:'Ohne Code und ohne angemeldetes Gerät lassen sich die verschlüsselten Daten nicht mehr öffnen. Du kannst alles in der Cloud löschen und mit einem neuen Code von vorn anfangen. Lokale Boards auf diesem Gerät bleiben, Boards nur in der Cloud sind weg. Das lässt sich nicht rückgängig machen.',en:'Without the code and without a signed-in device, the encrypted data cannot be opened any more. You can delete everything in the cloud and start over with a new code. Local boards on this device stay; boards that exist only in the cloud are gone. This cannot be undone.'},
+  rc_reset_confirm:{de:'Cloud löschen und neu anfangen',en:'Delete cloud and start over'},
+  rc_scan_title:{de:'Wiederherstellungscode erkannt',en:'Recovery code detected'},
+  rc_scan_body:{de:'Melde dich mit Outlook an, um deine verschlüsselten Daten auf diesem Gerät zu öffnen.',en:'Sign in with Outlook to open your encrypted data on this device.'},
+  rc_scan_btn:{de:'Mit Outlook anmelden',en:'Sign in with Outlook'},
+  r2_ms_worker_old_toast:{de:'Der Cloud-Server kennt Outlook noch nicht. Bitte den neuen Worker einspielen.',en:'The cloud server does not support Outlook yet. Please deploy the new worker.'},
+  r2_ms_offline_toast:{de:'Cloud-Server nicht erreichbar. Bitte später noch einmal versuchen.',en:'Cloud server not reachable. Please try again later.'},
   acct_cap_account:{de:'Konto · neue Boards landen hier',en:'Account · new boards are saved here'},
   acct_cap_storage:{de:'Speicher & Sync',en:'Storage & sync'},
   acct_google_sync_on:{de:'Cloud Sync an',en:'Cloud sync on'},
@@ -8959,7 +9048,7 @@ async function r2Fetch(path,opts){
   let token=r2GetDeviceToken();
   const usingDeviceToken=!!token;
   if(!token){
-    try{ token=await ensureAccessToken(false); }catch(e){ token=driveState.accessToken; }
+    try{ token=await r2AuthToken(false); }catch(e){ token=r2CurrentLoginToken(); }
   }
   if(!token){ r2State.offline=true; throw new Error('r2-not-signed-in'); }
   let res;
@@ -8967,19 +9056,19 @@ async function r2Fetch(path,opts){
     res=await fetch(R2_SYNC_WORKER_URL+path,Object.assign({},opts,{headers:Object.assign({},opts.headers,{Authorization:'Bearer '+token})}));
   }catch(e){ r2State.offline=true; throw e; }
   if(res.status===401 && !usingDeviceToken){
-    const fresh=await ensureAccessToken(false).catch(()=>null);
+    const fresh=await r2AuthToken(false).catch(()=>null);
     if(fresh) res=await fetch(R2_SYNC_WORKER_URL+path,Object.assign({},opts,{headers:Object.assign({},opts.headers,{Authorization:'Bearer '+fresh})}));
   }else if(res.status===401 && usingDeviceToken){
     // Der gespeicherte Zugangstoken gilt nicht mehr (z. B. "Cloud-Daten zurücksetzen" auf einem anderen Gerät) — vergessen
     // und, falls möglich, einmal still mit Google weiterversuchen; ein neuer Token wird dann automatisch ausgestellt.
     try{ localStorage.removeItem('notua-r2-device-token'); }catch(e){}
-    const g=await ensureAccessToken(false).catch(()=>null);
+    const g=await r2AuthToken(false).catch(()=>null);
     if(g) res=await fetch(R2_SYNC_WORKER_URL+path,Object.assign({},opts,{headers:Object.assign({},opts.headers,{Authorization:'Bearer '+g})}));
   }
   r2State.offline=false;
   // Autologin: sobald eine Anfrage mit einer Google-Anmeldung durchgeht, bekommt dieses Gerät einmalig einen eigenen
   // Zugangstoken und bleibt damit angemeldet, auch wenn die Google-Sitzung (~1 Std.) abläuft.
-  if(res.ok && !usingDeviceToken && !r2GetDeviceToken() && path!=='/device-token' && !r2State.mintingToken && driveState.accessToken){
+  if(res.ok && !usingDeviceToken && !r2GetDeviceToken() && path!=='/device-token' && !r2State.mintingToken && r2CurrentLoginToken()){
     r2State.mintingToken=true;
     r2EnsureDeviceToken().finally(()=>{ r2State.mintingToken=false; });
   }
@@ -8991,8 +9080,8 @@ async function r2Fetch(path,opts){
 async function r2EnsureDeviceToken(){
   try{
     if(r2GetDeviceToken()) return true;
-    if(!driveState.accessToken) return false;
-    const res=await fetch(R2_SYNC_WORKER_URL+'/device-token',{method:'POST',headers:{Authorization:'Bearer '+driveState.accessToken}});
+    const loginTok=r2CurrentLoginToken(); if(!loginTok) return false;
+    const res=await fetch(R2_SYNC_WORKER_URL+'/device-token',{method:'POST',headers:{Authorization:'Bearer '+loginTok}});
     if(!res.ok) return false;
     const j=await res.json(); if(!j || !j.token) return false;
     r2SetDeviceToken(j.token);
@@ -9027,6 +9116,291 @@ function r2ReportQuotaExceeded(res,size,key){
   if(res && res.clone){
     res.clone().json().then(j=>finish(!!(j && /too large/i.test(j.error||''))),()=>finish(!!(size && size>8*1024*1024)));
   }else finish(false);
+}
+/* ---------- OUTLOOK-KONTEN: ECHTE ENDE-ZU-ENDE-VERSCHLÜSSELUNG (v2.4.195) ----------
+   Wer Cloud-Sync mit Outlook einschaltet, bekommt einen eigenen, im Browser erzeugten Datenschlüssel. Der Server (Worker)
+   sieht ihn nie: abgelegt wird nur eine Hülle (/recovery), in die der Schlüssel mit einem zufälligen Wiederherstellungscode
+   verpackt ist (PBKDF2 → AES-GCM). Den Code sieht der Nutzer genau einmal bei der Einrichtung (20 s nicht wegklickbar,
+   Kopieren + Textdatei Pflicht) — danach braucht jedes neue Gerät entweder den Code oder eine Verknüpfung (QR/Code) von
+   einem schon angemeldeten Gerät. Google-Konten bleiben beim bisherigen Schlüsseltresor. */
+const R2_PROVIDER_KEY='notua-r2-provider', R2_ACCT_TAG_KEY='notua-r2-acct-tag';
+function r2Provider(){ try{ return localStorage.getItem(R2_PROVIDER_KEY)==='microsoft' ? 'microsoft' : 'google'; }catch(e){ return 'google'; } }
+function r2IsMs(){ return r2Provider()==='microsoft'; }
+// Alles vergessen, was an das bisherige Cloud-Konto dieses Geräts gebunden war (Schlüssel, Zugangstoken, Sync-Stand).
+async function r2ForgetAccountBinding(){
+  r2State.cache.clear(); r2State.writers.clear(); r2State.boardIds=null; r2State.encKey=null;
+  r2State.vault=undefined; r2State.vaultStored=false; r2State.vaultMigrated=false;
+  r2ForgetLocalKey();
+  try{ localStorage.removeItem('notua-r2-device-token'); localStorage.removeItem(R2_ACCT_TAG_KEY); }catch(e){}
+  try{ clearTimeout(V2.timer); }catch(e){}
+  try{ await v2ResetLocalState(); }catch(e){}
+}
+async function r2UseProvider(p){
+  p=(p==='microsoft')?'microsoft':'google';
+  if(r2Provider()===p) return;
+  try{ localStorage.setItem('notua-r2-sync','0'); }catch(e){}
+  await r2ForgetAccountBinding();
+  try{ localStorage.setItem(R2_PROVIDER_KEY,p); }catch(e){}
+  try{ refreshR2SyncToggleUI(); refreshR2LinkDeviceUI(); }catch(e){}
+}
+// Zugangsnachweis fürs Cloud-Konto: Google-Zugriffstoken oder Microsoft-ID-Token (der Worker prüft beide selbst).
+async function ensureMsIdToken(interactive){
+  const fresh=()=>msState.idToken && msState.idExp>Date.now()+45000;
+  if(fresh()) return msState.idToken;
+  await ensureMsToken(interactive);
+  if(!fresh()){ msState.accessToken=null; await ensureMsToken(interactive); }
+  if(!msState.idToken) throw new Error('ms-signin-needed');
+  return msState.idToken;
+}
+function r2AuthToken(interactive){ return r2IsMs() ? ensureMsIdToken(interactive) : ensureAccessToken(interactive); }
+function r2CurrentLoginToken(){
+  if(r2IsMs()) return (msState.idToken && msState.idExp>Date.now()) ? msState.idToken : null;
+  return driveState.accessToken;
+}
+/* --- Wiederherstellungscode: erzeugen, Hülle packen/öffnen --- */
+const R2_RC_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', R2_RC_LEN=24, R2_RC_ITER=300000, R2_RC_AAD='notua-recovery-v1';
+function r2RecoveryNewCode(){
+  const rnd=crypto.getRandomValues(new Uint8Array(R2_RC_LEN)); let s='';
+  for(let i=0;i<R2_RC_LEN;i++) s+=R2_RC_ALPHA[rnd[i]%32]; // 256 % 32 == 0 → kein Rundungsfehler, 24 × 5 Bit = 120 Bit
+  return s;
+}
+function r2RecoveryPretty(code){ return String(code).replace(/(.{4})(?=.)/g,'$1-'); }
+function r2RecoveryNormalize(input){ return String(input||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function r2RecoveryValid(code){ return code.length===R2_RC_LEN && [...code].every(c=>R2_RC_ALPHA.indexOf(c)>=0); }
+async function r2RecoveryDeriveKey(code,salt,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode('notua-recovery-v1:'+code),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function r2RecoveryWrap(key,code){
+  const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const wk=await r2RecoveryDeriveKey(code,salt,R2_RC_ITER);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(R2_RC_AAD)},wk,raw));
+  return {v:1,kdf:'pbkdf2-sha256',iter:R2_RC_ITER,salt:r2B64FromBytes(salt),iv:r2B64FromBytes(iv),ct:r2B64FromBytes(ct)};
+}
+async function r2RecoveryUnwrap(env,code){
+  const wk=await r2RecoveryDeriveKey(code,r2BytesFromB64(env.salt),env.iter);
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:r2BytesFromB64(env.iv),additionalData:new TextEncoder().encode(R2_RC_AAD)},wk,r2BytesFromB64(env.ct));
+  return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},true,['encrypt','decrypt']);
+}
+/* --- Einschalten für Outlook-Konten (aus setR2SyncEnabled) --- */
+async function r2MsEnable(){
+  try{ await ensureMsIdToken(true); }
+  catch(e){
+    const m=(e&&e.message)||'';
+    showToast(t(m==='ms-popup-blocked'?'acct_outlook_popup_toast':m==='ms-popup-closed'?'acct_outlook_cancel_toast':'acct_outlook_failed_toast'));
+    console.warn('Outlook-Anmeldung (Cloud) fehlgeschlagen',e); return false;
+  }
+  const acc=msAccount(); const tag='ms:'+((acc&&acc.oid)||'');
+  let stored=''; try{ stored=localStorage.getItem(R2_ACCT_TAG_KEY)||''; }catch(e){}
+  if(stored!==tag) await r2ForgetAccountBinding(); // anderes Outlook-Konto als zuletzt: nichts vom alten Konto weiterverwenden
+  let ver=null; try{ ver=await r2Fetch('/version'); }catch(e){}
+  if(!ver){ showToast(t('r2_ms_offline_toast')); return false; }
+  if(ver.status===401){ showToast(t('r2_ms_worker_old_toast')); return false; }
+  if(!ver.ok){ showToast(t('r2_ms_offline_toast')); return false; }
+  r2State.vault=false;
+  let ready=!!r2State.encKey;
+  if(!ready){ const cached=await r2LoadCachedKey(); if(cached){ r2State.encKey=cached; ready=true; } }
+  if(!ready){
+    let rec=null; try{ rec=await r2Fetch('/recovery'); }catch(e){}
+    if(!rec){ showToast(t('r2_ms_offline_toast')); return false; }
+    if(rec.status===404){
+      ready = (await r2AccountAlreadySetUp()) ? await showR2JoinModal() : await r2MsFirstSetup();
+    }else if(rec.ok){
+      let env=null; try{ env=await rec.json(); }catch(e){}
+      if(!env || !env.ct){ showToast(t('r2_ms_offline_toast')); return false; }
+      ready=await showR2RecoveryEnterModal(env);
+    }else{ showToast(t('r2_ms_offline_toast')); return false; }
+  }
+  if(!ready) return false;
+  try{ localStorage.setItem(R2_ACCT_TAG_KEY,tag); }catch(e){}
+  return true;
+}
+// Erste Einrichtung: Schlüssel erzeugen, Code anzeigen (nicht wegklickbar), Hülle erst nach "Weiter" ablegen und Schlüssel erst dann behalten.
+async function r2MsFirstSetup(){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const code=r2RecoveryNewCode();
+  const done=await showR2RecoveryCodeModal(code,async()=>{
+    try{
+      const env=await r2RecoveryWrap(key,code);
+      const res=await r2Fetch('/recovery',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(env)});
+      if(!res.ok) return false;
+      await r2Fetch('/object/'+R2_SETUP_MARKER_KEY,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({createdAt:Date.now()})}).catch(()=>{});
+      return true;
+    }catch(e){ return false; }
+  });
+  if(!done) return false;
+  r2State.encKey=key; await r2CacheKeyLocally(key);
+  return true;
+}
+// Neuen Code erzeugen (der alte gilt danach nicht mehr) — für Geräte, die den Schlüssel schon haben.
+async function r2MsRenewRecovery(){
+  if(!r2State.encKey || !r2IsMs()){ return false; }
+  const key=r2State.encKey, code=r2RecoveryNewCode();
+  const done=await showR2RecoveryCodeModal(code,async()=>{
+    try{
+      const env=await r2RecoveryWrap(key,code);
+      const res=await r2Fetch('/recovery?replace=1',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(env)});
+      return !!res.ok;
+    }catch(e){ return false; }
+  });
+  if(done) showToast(t('rc_renew_done_toast'));
+  return done;
+}
+/* --- Fenster: Code anzeigen --- */
+function r2RcDownloadText(code){
+  const acc=msAccount();
+  return t('rc_txt',{code:r2RecoveryPretty(code),account:(acc&&acc.email)||'',date:new Date().toLocaleDateString(state.lang==='de'?'de-DE':undefined)});
+}
+// Nicht wegklickbar: weder Klick daneben noch Escape schließen es. "Weiter" geht erst nach 20 s UND nach Kopieren UND nach dem Speichern der Textdatei.
+function showR2RecoveryCodeModal(code,onConfirm){
+  return new Promise((resolve)=>{
+    const WAIT=20; let left=WAIT, copied=false, saved=false, busy=false, qrTimer=null;
+    const pretty=r2RecoveryPretty(code);
+    const scrim=document.createElement('div'); scrim.className='modal-scrim'; scrim.setAttribute('data-rc','1');
+    scrim.innerHTML=`<div class="modal rc-modal" role="dialog" aria-modal="true">
+      <h4>${t('rc_title')}</h4>
+      <p>${t('rc_lead')}</p>
+      <div class="rc-code mono" id="rcCode">${pretty}</div>
+      <div class="rc-actions">
+        <button type="button" data-a="copy">${t('rc_copy')}</button>
+        <button type="button" data-a="file">${t('rc_download')}</button>
+        <button type="button" data-a="qr">${t('rc_qr_show')}</button>
+      </div>
+      <div class="r2-link-qr rc-qr" id="rcQr" hidden></div>
+      <p class="rc-qr-warn" id="rcQrWarn" hidden>${t('rc_qr_warn')}</p>
+      <p class="rc-next">${t('rc_hint_next')}</p>
+      <ul class="rc-steps">
+        <li data-s="copy">${t('rc_step_copy')}</li>
+        <li data-s="file">${t('rc_step_file')}</li>
+        <li data-s="wait"></li>
+      </ul>
+      <p class="secret-error" id="rcErr"></p>
+      <div class="modal-actions"><button type="button" data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);" disabled></button></div>
+    </div>`;
+    const $=(s)=>scrim.querySelector(s);
+    const okBtn=$('[data-a="ok"]'), errEl=$('#rcErr');
+    const mark=(k,on)=>{ const li=scrim.querySelector('.rc-steps [data-s="'+k+'"]'); if(li) li.classList.toggle('done',!!on); };
+    function refresh(){
+      mark('copy',copied); mark('file',saved); mark('wait',left<=0);
+      scrim.querySelector('.rc-steps [data-s="wait"]').textContent=left>0?t('rc_step_wait',{s:left}):t('rc_step_wait_done');
+      const ready=copied&&saved&&left<=0&&!busy;
+      okBtn.disabled=!ready;
+      okBtn.textContent=busy?t('rc_saving'):(left>0?t('rc_continue_wait',{s:left}):t('rc_continue'));
+    }
+    const iv=setInterval(()=>{ if(left>0){ left--; refresh(); } },1000);
+    function finish(v){ clearInterval(iv); clearTimeout(qrTimer); scrim.remove(); resolve(v); }
+    function hideQr(){ const q=$('#rcQr'); if(!q) return; q.hidden=true; q.innerHTML=''; $('#rcQrWarn').hidden=true; $('[data-a="qr"]').textContent=t('rc_qr_show'); clearTimeout(qrTimer); }
+    $('[data-a="copy"]').addEventListener('click',async (e)=>{
+      let ok=false;
+      try{ await navigator.clipboard.writeText(pretty); ok=true; }catch(_){}
+      if(!ok){ try{ const ta=document.createElement('textarea'); ta.value=pretty; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(_){} }
+      if(!ok){ try{ const r=document.createRange(); r.selectNodeContents($('#rcCode')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); }catch(_){} errEl.textContent=t('rc_copy_fail'); }
+      else errEl.textContent='';
+      copied=true; e.currentTarget.textContent=ok?t('rc_copied'):t('rc_copy'); refresh();
+    });
+    $('[data-a="file"]').addEventListener('click',async (e)=>{
+      const okDl=await downloadOrSaveFile(t('rc_file_name'),r2RcDownloadText(code),'text/plain;charset=utf-8');
+      if(okDl!==false){ saved=true; e.currentTarget.textContent=t('rc_downloaded'); refresh(); }
+    });
+    // Der QR-Code erscheint nie von selbst — nur auf Knopfdruck, und verschwindet nach 30 s wieder (Schutz vor versehentlichem Zeigen/Streamen).
+    $('[data-a="qr"]').addEventListener('click',(e)=>{
+      const q=$('#rcQr');
+      if(!q.hidden){ hideQr(); return; }
+      q.innerHTML=''; q.hidden=false; $('#rcQrWarn').hidden=false; e.currentTarget.textContent=t('rc_qr_hide');
+      if(window.QRCode){ try{ new QRCode(q,{text:location.origin+'/#rc='+code,width:176,height:176,correctLevel:QRCode.CorrectLevel.M}); }catch(_){} }
+      clearTimeout(qrTimer); qrTimer=setTimeout(hideQr,30000);
+    });
+    okBtn.addEventListener('click',async ()=>{
+      if(okBtn.disabled) return;
+      busy=true; errEl.textContent=''; refresh();
+      let ok=false; try{ ok=await onConfirm(); }catch(_){ ok=false; }
+      busy=false;
+      if(ok) finish(true); else { errEl.textContent=t('rc_save_failed'); refresh(); }
+    });
+    document.body.appendChild(scrim);
+    refresh();
+  });
+}
+/* --- Fenster: Code eingeben (neues Gerät, Konto hat schon verschlüsselte Daten) --- */
+function showR2RecoveryEnterModal(env){
+  return new Promise((resolve)=>{
+    let pre=''; try{ pre=sessionStorage.getItem('notua-rc')||''; sessionStorage.removeItem('notua-rc'); }catch(e){}
+    const scrim=document.createElement('div'); scrim.className='modal-scrim';
+    scrim.innerHTML=`<div class="modal rc-modal">
+      <h4>${t('rc_enter_title')}</h4>
+      <p>${t('rc_enter_intro')}</p>
+      <div class="secret-password-form">
+        <input type="text" id="rcIn" class="mono" placeholder="${t('rc_enter_placeholder')}" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" value="${pre?r2RecoveryPretty(r2RecoveryNormalize(pre)):''}" style="text-transform:uppercase;letter-spacing:.06em;"/>
+        <p class="secret-error" id="rcInErr"></p>
+      </div>
+      <div class="modal-actions">
+        <button data-a="cancel">${t('modal_cancel')}</button>
+        <button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">${t('rc_enter_submit')}</button>
+      </div>
+      <button type="button" class="linklike" data-a="link">${t('rc_enter_link')}</button>
+      <button type="button" class="linklike" data-a="lost">${t('rc_enter_lost')}</button>
+    </div>`;
+    let settled=false;
+    function finish(v){ if(settled) return; settled=true; scrim.remove(); resolve(v); }
+    bindScrimDismiss(scrim,()=>finish(false));
+    const input=scrim.querySelector('#rcIn'), errEl=scrim.querySelector('#rcInErr'), okBtn=scrim.querySelector('[data-a="ok"]');
+    input.addEventListener('input',()=>{ const n=r2RecoveryNormalize(input.value).slice(0,R2_RC_LEN); input.value=r2RecoveryPretty(n); errEl.textContent=''; });
+    async function submit(){
+      const code=r2RecoveryNormalize(input.value);
+      if(!r2RecoveryValid(code)){ errEl.textContent=t('rc_enter_invalid'); return; }
+      okBtn.disabled=true; errEl.textContent=t('rc_enter_busy');
+      try{
+        const key=await r2RecoveryUnwrap(env,code);
+        r2State.encKey=key; await r2CacheKeyLocally(key);
+        finish(true);
+      }catch(e){ okBtn.disabled=false; errEl.textContent=t('rc_enter_wrong'); }
+    }
+    okBtn.addEventListener('click',submit);
+    input.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
+    scrim.querySelector('[data-a="cancel"]').addEventListener('click',()=>finish(false));
+    scrim.querySelector('[data-a="link"]').addEventListener('click',async ()=>{ settled=true; scrim.remove(); resolve(await showR2JoinModal()); });
+    scrim.querySelector('[data-a="lost"]').addEventListener('click',()=>{
+      scrim.querySelector('.modal > h4').textContent=t('rc_reset_title');
+      scrim.querySelector('.modal > p').textContent=t('rc_reset_body');
+      scrim.querySelector('.secret-password-form').remove();
+      scrim.querySelectorAll('.linklike').forEach(b=>b.remove());
+      const actions=scrim.querySelector('.modal-actions');
+      actions.innerHTML=`<button data-a="cancel2">${t('modal_cancel')}</button><button data-a="reset2" class="primary" style="background:var(--danger);border-color:var(--danger);">${t('rc_reset_confirm')}</button>`;
+      actions.querySelector('[data-a="cancel2"]').addEventListener('click',()=>finish(false));
+      actions.querySelector('[data-a="reset2"]').addEventListener('click',async ()=>{
+        actions.querySelector('[data-a="reset2"]').disabled=true;
+        try{ await ensureMsIdToken(true); }catch(e){ finish(false); return; } // Eigentum am Konto beweisen, bevor gelöscht wird
+        await r2ResetCloudData();
+        try{ localStorage.setItem(R2_PROVIDER_KEY,'microsoft'); }catch(e){}
+        settled=true; scrim.remove();
+        resolve(await r2MsFirstSetup());
+      });
+    });
+    document.body.appendChild(scrim);
+    setTimeout(()=>input.focus(),0);
+  });
+}
+/* --- QR vom anderen Gerät (…/#rc=CODE): Code merken, Fragment sofort aus der Adresse entfernen, zum Anmelden auffordern --- */
+function showR2RcScanModal(){
+  const scrim=document.createElement('div'); scrim.className='modal-scrim';
+  scrim.innerHTML=`<div class="modal rc-modal">
+    <h4>${t('rc_scan_title')}</h4>
+    <p>${t('rc_scan_body')}</p>
+    <div class="modal-actions">
+      <button data-a="cancel">${t('modal_cancel')}</button>
+      <button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">${t('rc_scan_btn')}</button>
+    </div>
+  </div>`;
+  const close=()=>{ scrim.remove(); try{ sessionStorage.removeItem('notua-rc'); }catch(e){} };
+  bindScrimDismiss(scrim,close);
+  scrim.querySelector('[data-a="cancel"]').addEventListener('click',close);
+  scrim.querySelector('[data-a="ok"]').addEventListener('click',async ()=>{
+    scrim.remove();
+    try{ await r2UseProvider('microsoft'); await setR2SyncEnabled(true); }catch(e){}
+    if(isR2SyncEnabled() && r2State.encKey){ try{ await r2RunFullCheckupOnce(); await refreshHome(); if(state.screen!=='home') revealToHome(document.getElementById('landingCircle')); }catch(e){} }
+  });
+  document.body.appendChild(scrim);
 }
 /* ---------- CLIENT-SIDE ENCRYPTION FOR R2 ----------
    Tom's clarification: local storage (IndexedDB, a connected folder) stays exactly as it always was —
@@ -9119,6 +9493,7 @@ async function r2EnsureEncryptionReady(){
   if(r2State.encKey) return true;
   const cached=await r2LoadCachedKey();
   if(cached){ r2State.encKey=cached; r2VaultStoreKey(cached); return true; }
+  if(r2IsMs()) return false; // Outlook: nur Wiederherstellungscode oder Geräte-Verknüpfung, nie still einen neuen Schlüssel erzeugen
   // Neues Gerät, nur mit Anmeldung: der Schlüssel liegt (falls der Worker den Tresor kann) beim Konto — selbst holen, kein Code.
   const vaulted=await r2VaultFetchKey();
   if(vaulted){ r2State.encKey=vaulted; await r2CacheKeyLocally(vaulted); return true; }
@@ -9135,6 +9510,7 @@ async function r2EnsureEncryptionReady(){
 const R2_EXPLAINER_KEY='notua-cloud-explainer-v2';
 function r2VaultAccepted(){ try{ return localStorage.getItem(R2_EXPLAINER_KEY)==='1'; }catch(e){ return false; } }
 async function r2VaultSupported(){
+  if(r2IsMs()) return false; // Outlook-Konten: nie ein Schlüssel auf dem Server
   if(typeof r2State.vault==='boolean') return r2State.vault;
   try{
     const res=await r2Fetch('/version'); if(!res.ok) return false;
@@ -9294,7 +9670,7 @@ async function r2OfferDeviceLink(onCodeReady,shouldCancel){
       // device, in his own hands, so an INTERACTIVE popup here is fair game and gives him a real
       // chance to fix it on the spot — the alternative is a failure that only ever shows up as an
       // endless, unexplained "Warte auf Verbindung" on the OTHER device.
-      try{ await ensureAccessToken(true); tokenRes=await r2Fetch('/device-token',{method:'POST'}); }
+      try{ await r2AuthToken(true); tokenRes=await r2Fetch('/device-token',{method:'POST'}); }
       catch(e){ tokenRes=null; }
     }
     if(!tokenRes || !tokenRes.ok) return false;
@@ -9537,7 +9913,8 @@ function isR2SyncEnabled(){
   try{ return R2_SYNC_SUPPORTED && localStorage.getItem('notua-r2-sync')==='1'; }catch(e){ return false; }
 }
 async function setR2SyncEnabled(on){
-  if(on){
+  if(on && r2IsMs()){ if(!await r2MsEnable()) return; }
+  else if(on){
     if(!r2VaultAccepted()){ if(!await showCloudSecurityExplainerModal()) return; } // Hinweis zur Schlüsselverwahrung einmal bestätigen
     // A device with no device token yet has never linked before (see QR/CODE DEVICE LINKING) — it
     // still needs SOME credential to even ask the Worker "does a key exist for this account yet?",
@@ -9606,11 +9983,11 @@ function refreshR2LinkDeviceUI(){
 // never got an R2 equivalent when Drive sync was removed, leaving pendingReconnect a dead end with no
 // visible way out except that off/on dance. r2Reconnect() below is that missing equivalent.
 function r2NeedsReconnect(){
-  return isR2SyncEnabled() && !r2GetDeviceToken() && !!driveState.pendingReconnect;
+  return isR2SyncEnabled() && !r2GetDeviceToken() && (r2IsMs() ? !msSignedIn() : !!driveState.pendingReconnect);
 }
 async function r2Reconnect(){
   try{
-    await ensureAccessToken(true);
+    await r2AuthToken(true);
     refreshR2SyncToggleUI();
     showToast(t('r2_reconnect_success_toast'));
     scheduleSyncSoon(200);
@@ -9665,6 +10042,7 @@ async function runSyncHintAction(act){
   if(syncHintBusy) return; syncHintBusy=true; updateSyncHint();
   try{
     if(act==='google'){ if(!isR2SyncEnabled() || !r2State.encKey){ await setR2SyncEnabled(true); } }
+    else if(act==='code' && r2IsMs()){ await setR2SyncEnabled(true); if(r2State.encKey){ try{ await r2RunFullCheckupOnce(); }catch(e){} } }
     else if(act==='code'){ const ok=await showR2JoinModal(); if(ok){ try{ await r2RunFullCheckupOnce(); }catch(e){} } }
     else if(act==='reconnect'){ await r2Reconnect(); }
     else if(act==='retry'){ V2.fail=0; v2Kick(); scheduleSyncSoon(200); }
@@ -9706,15 +10084,27 @@ function showR2LinkDeviceModal(){
   scrim.innerHTML=`<div class="modal">
     <h4>${t('r2_link_offer_title')}</h4>
     <p>${t('r2_link_offer_intro')}</p>
-    <div class="r2-link-qr" id="r2LinkQr"></div>
+    <div class="r2-link-qr" id="r2LinkQr" hidden></div>
+    <p class="r2-qr-warn" id="r2LinkQrWarn" hidden>${t('rc_qr_warn')}</p>
+    <button type="button" class="r2-qr-toggle" id="r2LinkQrBtn" disabled>${t('rc_qr_show')}</button>
     <p class="mono r2-link-code" id="r2LinkCodeText">…</p>
     <p class="secret-error" id="r2LinkOfferStatus">${t('r2_link_waiting')}</p>
     <div class="modal-actions">
       <button data-a="cancel">${t('modal_cancel')}</button>
     </div>
   </div>`;
-  let cancelled=false;
-  function finish(){ if(cancelled) return; cancelled=true; scrim.remove(); }
+  let cancelled=false, linkUrl=null, qrTimer=null;
+  function finish(){ if(cancelled) return; cancelled=true; clearTimeout(qrTimer); scrim.remove(); }
+  const qrBtn=scrim.querySelector('#r2LinkQrBtn');
+  function hideLinkQr(){ const q=scrim.querySelector('#r2LinkQr'); q.hidden=true; q.innerHTML=''; scrim.querySelector('#r2LinkQrWarn').hidden=true; qrBtn.textContent=t('rc_qr_show'); clearTimeout(qrTimer); }
+  qrBtn.addEventListener('click',()=>{
+    const q=scrim.querySelector('#r2LinkQr');
+    if(!q.hidden){ hideLinkQr(); return; }
+    if(!linkUrl || !window.QRCode) return;
+    q.innerHTML=''; q.hidden=false; scrim.querySelector('#r2LinkQrWarn').hidden=false; qrBtn.textContent=t('rc_qr_hide');
+    try{ new QRCode(q,{text:linkUrl,width:180,height:180,correctLevel:QRCode.CorrectLevel.M}); }catch(e){}
+    clearTimeout(qrTimer); qrTimer=setTimeout(hideLinkQr,30000);
+  });
   bindScrimDismiss(scrim,finish);
   scrim.querySelector('[data-a="cancel"]').addEventListener('click',finish);
   document.body.appendChild(scrim);
@@ -9722,8 +10112,7 @@ function showR2LinkDeviceModal(){
     (code,url)=>{
       if(cancelled) return;
       const codeEl=scrim.querySelector('#r2LinkCodeText'); if(codeEl) codeEl.textContent=code;
-      const qrEl=scrim.querySelector('#r2LinkQr');
-      if(qrEl && window.QRCode){ try{ new QRCode(qrEl,{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M}); }catch(e){} }
+      linkUrl=url; qrBtn.disabled=false; // der QR-Code erscheint erst auf Knopfdruck
     },
     ()=>cancelled
   ).then(ok=>{
@@ -9788,9 +10177,9 @@ function showR2JoinModal(prefillCode){
       actions.querySelector('[data-a="cancel2"]').addEventListener('click',()=>finish(false));
       actions.querySelector('[data-a="reset2"]').addEventListener('click',async ()=>{
         actions.querySelector('[data-a="reset2"]').disabled=true;
-        try{ await ensureAccessToken(true); }catch(e){ finish(false); return; } // must still prove ownership of the Google account before wiping it
+        try{ await r2AuthToken(true); }catch(e){ finish(false); return; } // must still prove ownership of the account before wiping it
         await r2ResetCloudData();
-        const key=await r2GenerateFirstKey();
+        const key=r2IsMs() ? await r2MsFirstSetup() : await r2GenerateFirstKey();
         if(key){ try{ localStorage.setItem('notua-r2-sync','1'); }catch(e){} refreshR2SyncToggleUI(); refreshR2LinkDeviceUI(); showToast(t('r2_link_reset_done_toast')); finish(true); }
         else finish(false);
       });
@@ -10702,6 +11091,30 @@ function applyDesign(){
   try{ refreshGridStyle(); }catch(e){}
   try{ gridDriftSync(); }catch(e){}
 }
+
+/* v2.4.195 — Alle einzeiligen Knöpfe/Felder in Fenstern folgen dem Look-Finder-Radius (siehe CSS "[data-ctl]"). Das Skript markiert sie
+   nach Größe: hohe Kacheln (>64 px), reine Icon-Knöpfe, Schalter, Farbfelder und Textlinks bleiben unberührt. */
+function markModalControls(root){
+  const SKIP=/swatch|switch|dot|tab|opt|tile|card|chip|ring|check|radio|linklike|lf-|dm-|insp-/i;
+  (root||document).querySelectorAll('.modal-scrim .modal :is(button,select,input,textarea)').forEach(el=>{
+    if(el.hasAttribute('data-ctl')) return;
+    const tp=(el.getAttribute('type')||'').toLowerCase();
+    if(el.tagName==='INPUT' && /^(range|checkbox|radio|color|file|hidden|image)$/.test(tp)) return;
+    if(SKIP.test(String(el.className))) return;
+    const r=el.getBoundingClientRect();
+    if(r.width<30 || r.height<24 || r.height>64) return;
+    const hasText=el.tagName!=='BUTTON' || (el.textContent||'').trim().length>0;
+    if(!hasText) return;
+    el.setAttribute('data-ctl',el.tagName==='SELECT'||el.tagName==='INPUT'||el.tagName==='BUTTON'?'t':'x');
+  });
+}
+(function(){
+  let q=false;
+  const run=()=>{ q=false; try{ markModalControls(); }catch(e){} };
+  try{
+    new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(()=>requestAnimationFrame(run)); } }).observe(document.body,{childList:true}); // nur direkte Kinder von <body> (Fenster-Hintergründe), kein Subtree
+  }catch(e){}
+})();
 // SVG-Markup einer Grid-Form, zentriert auf (cx,cy) mit "Radius" R — gemeinsam für die Maske (Canvas-Grid)
 // und die Vorschau-Buttons im Menü.
 function gridShapeMarkup(shape,cx,cy,R){
@@ -17587,7 +18000,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.194';
+const APP_VERSION='2.4.195';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
@@ -30416,9 +30829,11 @@ folderBtn.addEventListener('click',async ()=>{
 // handler, so they work independent of whether that sheet is ever opened at all.
 const homeR2SyncBtn=document.getElementById('homeR2SyncBtn');
 if(homeR2SyncBtn){
-  homeR2SyncBtn.addEventListener('click',()=>{
+  homeR2SyncBtn.addEventListener('click',async ()=>{
     if(r2NeedsReconnect()){ r2Reconnect(); return; } // see r2NeedsReconnect()'s own comment
-    setR2SyncEnabled(!isR2SyncEnabled());
+    const on=isR2SyncEnabled();
+    if(!on && r2IsMs()) await r2UseProvider('google'); // dieser Knopf = Google; Outlook-Cloud hat im Konto-Menü seinen eigenen Eintrag
+    setR2SyncEnabled(!on);
   });
 }
 const homeR2LinkBtn=document.getElementById('homeR2LinkBtn');
@@ -30441,7 +30856,7 @@ const MS_SCOPES='openid profile offline_access User.Read Calendars.ReadWrite';
 // Optionale Tester-Liste: leer = jedes Microsoft-Konto darf sich anmelden. Mit Einträgen (kleingeschrieben) lässt NOTUA nur diese zu.
 const MS_ALLOWED_EMAILS=[];
 const MS_RT_KEY='notua-ms-rt', MS_ACC_KEY='notua-ms-account';
-const msState={accessToken:null, expiresAt:0, promise:null};
+const msState={accessToken:null, expiresAt:0, promise:null, idToken:null, idExp:0};
 function msAccount(){ try{ return JSON.parse(localStorage.getItem(MS_ACC_KEY)||'null'); }catch(e){ return null; } }
 function msSignedIn(){ try{ return !!localStorage.getItem(MS_RT_KEY) && !!msAccount(); }catch(e){ return false; } }
 function msRedirectUri(){ return location.origin+'/'; }
@@ -30460,11 +30875,12 @@ function msStoreTokens(j){
   try{ if(j.refresh_token) localStorage.setItem(MS_RT_KEY,j.refresh_token); }catch(e){}
   if(j.id_token){
     const c=msDecodeJwt(j.id_token);
+    msState.idToken=j.id_token; msState.idExp=(c.exp||0)*1000;
     const email=String(c.preferred_username||c.email||'').toLowerCase();
     try{ localStorage.setItem(MS_ACC_KEY,JSON.stringify({email,name:c.name||'',oid:c.oid||c.sub||''})); }catch(e){}
   }
 }
-function msClear(){ msState.accessToken=null; msState.expiresAt=0; try{ localStorage.removeItem(MS_RT_KEY); localStorage.removeItem(MS_ACC_KEY); }catch(e){} }
+function msClear(){ msState.accessToken=null; msState.expiresAt=0; msState.idToken=null; msState.idExp=0; try{ localStorage.removeItem(MS_RT_KEY); localStorage.removeItem(MS_ACC_KEY); }catch(e){} }
 // Interaktive Anmeldung im Popup. MUSS direkt aus einem Klick aufgerufen werden (Popup-Blocker).
 async function msLogin(){
   const pop=window.open('about:blank','notua-ms-login','width=520,height=700,left='+Math.max(0,(screen.width-520)/2)+',top=60');
@@ -30595,7 +31011,7 @@ function acctActive(){ return (acctGet(ACCT_ACTIVE_KEY,'google')==='microsoft' &
 function acctShowAll(){ return acctOutlookOn() && acctGet(ACCT_SHOWALL_KEY,'1')==='1'; }
 function acctOfBoard(id){
   const m=acctMap()[id]; if(m) return m;
-  return (isR2SyncEnabled() && r2State.encKey) ? 'google' : 'local';
+  return (isR2SyncEnabled() && r2State.encKey) ? (r2IsMs()?'microsoft':'google') : 'local';
 }
 function applyAcctTileMarks(){
   const grid=document.getElementById('boardGrid'); if(!grid) return;
@@ -30613,9 +31029,11 @@ function refreshAcctUI(){
   const btn=document.getElementById('homeAcctBtn'); if(!btn) return;
   const outlook=acctOutlookOn();
   const act=acctActive();
-  const googleOn=isR2SyncEnabled() && !!r2State.encKey;
+  const googleOn=isR2SyncEnabled() && !!r2State.encKey && !r2IsMs();
+  const msCloudOn=isR2SyncEnabled() && !!r2State.encKey && r2IsMs();
   const badge=document.getElementById('homeAcctBadge'), label=document.getElementById('homeAcctLabel');
   if(outlook && act==='microsoft'){ badge.textContent='O'; badge.className='acct-badge o'; label.textContent='Outlook'; }
+  else if(msCloudOn){ badge.textContent='O'; badge.className='acct-badge o'; label.textContent='Outlook'; }
   else if(googleOn){ badge.textContent='G'; badge.className='acct-badge g'; label.textContent='Google'; }
   else { badge.textContent='N'; badge.className='acct-badge'; label.textContent=t('acct_title'); }
   btn.title=t('acct_title');
@@ -30626,6 +31044,9 @@ function refreshAcctUI(){
   { const acc=msSignedIn()?msAccount():null;
     set('acctOutlookSub',acc?(acc.email||acc.name||t('acct_outlook_on')):t('acct_outlook_off'));
     set('acctOutlookSignIn',acc?t('acct_signout'):t('acct_signin')); }
+  set('acctOutlookCloudLabel',(isR2SyncEnabled()&&r2IsMs())?t('acct_ms_cloud_on'):t('acct_ms_cloud_off'));
+  set('acctRecoveryLabel',t('acct_ms_recovery_new'));
+  { const rb=document.getElementById('acctRecoveryBtn'); if(rb) rb.hidden=!(isR2SyncEnabled() && r2IsMs() && !!r2State.encKey); }
   set('acctShowAllLabel',t('acct_showall')); set('acctShowAllSub',t('acct_showall_sub')); set('acctMigrateLabel',t('acct_migrate'));
   const ob=document.getElementById('acctOutlookBlock'); if(ob) ob.hidden=!outlook;
   const mb=document.getElementById('acctMigrateBlock'); if(mb) mb.hidden=!outlook;
@@ -30679,6 +31100,15 @@ function openAcctMenu(){
       console.warn('Outlook-Anmeldung fehlgeschlagen',err);
     }
   });
+  document.getElementById('acctOutlookCloudBtn').addEventListener('click',async ()=>{
+    closeAcctMenu();
+    if(isR2SyncEnabled() && r2IsMs()){ await setR2SyncEnabled(false); refreshAcctUI(); return; }
+    try{ await r2UseProvider('microsoft'); }catch(e){}
+    await setR2SyncEnabled(true);
+    if(isR2SyncEnabled() && r2State.encKey){ try{ await refreshHome(); }catch(e){} }
+    refreshAcctUI();
+  });
+  document.getElementById('acctRecoveryBtn').addEventListener('click',()=>{ closeAcctMenu(); r2MsRenewRecovery(); });
   document.getElementById('acctShowAllRow').addEventListener('click',()=>{ acctSet(ACCT_SHOWALL_KEY,acctShowAll()?'0':'1'); refreshAcctUI(); });
   document.getElementById('acctMigrateBtn').addEventListener('click',()=>{ closeAcctMenu(); showAcctMigrateModal(); });
 })();
@@ -32249,6 +32679,14 @@ if(window.visualViewport){
     if(linkCode && R2_SYNC_SUPPORTED){
       history.replaceState({},'',location.pathname);
       showR2JoinModal(linkCode).then(async ok=>{ if(ok){ await r2RunFullCheckupOnce(); await refreshHome(); revealToHome(document.getElementById('landingCircle')); } }); // see the landingGoogleBtn handler's own comment on why this refresh has to happen first
+    }
+  }catch(e){}
+  try{
+    const rcm=/[#&]rc=([A-Za-z0-9-]{20,40})/.exec(location.hash||'');
+    if(rcm && R2_SYNC_SUPPORTED){
+      try{ sessionStorage.setItem('notua-rc',rcm[1].toUpperCase()); }catch(e){}
+      history.replaceState({},'',location.pathname+location.search); // Code sofort aus der Adresse entfernen
+      setTimeout(showR2RcScanModal,900);
     }
   }catch(e){}
   document.addEventListener('contextmenu',(e)=>{ if(e.target.closest('#app')) e.preventDefault(); });

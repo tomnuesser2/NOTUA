@@ -54,6 +54,19 @@
  * Verschlüsselung mehr — wer den Worker samt Secret und Bucket kontrolliert, kann die Daten lesen.
  * ---------------------------------------------------------------------------------------------------
  *
+ * ---------------------------------------------------------------------------------------------------
+ * NEU (Version 2.4.195) — OUTLOOK-KONTEN MIT ECHTER ENDE-ZU-ENDE-VERSCHLÜSSELUNG
+ * Wer sich mit Microsoft/Outlook anmeldet, schickt als Zugangsnachweis das ID-Token von Microsoft. Der Worker prüft es
+ * selbst (RS256-Signatur gegen die öffentlichen Microsoft-Schlüssel, Empfänger = NOTUA-App-ID, Aussteller, Ablauf) und
+ * leitet daraus die Nutzer-ID "ms_<tenant>_<objekt>" ab. Optional (Standard ist die NOTUA-App-ID aus index.html):
+ *    Variable MS_CLIENT_ID = 7dec1c01-3598-4d7a-b9ec-a5e8f6351243
+ * Für diese Konten gibt es KEINEN Schlüsseltresor: /key antwortet 403. Stattdessen legt der Browser mit /recovery nur
+ * den Datenschlüssel ab, verpackt mit einem Wiederherstellungscode, den nur der Nutzer kennt (AES-GCM, Schlüssel per
+ * PBKDF2 aus dem Code). Der Worker speichert diese Hülle als undurchsichtigen Text und kann sie nicht öffnen.
+ * Ohne Code (und ohne ein bereits verknüpftes Gerät) sind die Daten nicht wiederherstellbar — auch nicht für den Betreiber.
+ * Google-Konten bleiben unverändert (Tresor wie bisher). Nach dem Einspielen dieses Workers nichts weiter einstellen.
+ * ---------------------------------------------------------------------------------------------------
+ *
  * Zur Verschlüsselung: jeder Account bekommt seinen AES-256-GCM-Schlüssel ausschließlich im Browser
  * (auf dem allerersten Gerät, das je eingerichtet wird — siehe r2GenerateFirstKey in index.html).
  * Dieser Worker ist daran nie beteiligt und sieht bei GET/PUT auf /object/... nur die fertig
@@ -157,6 +170,49 @@ async function vaultWrapKey(env, uid) {
     material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
+// ---------- Microsoft / Outlook: ID-Token prüfen ----------
+const MS_DEFAULT_CLIENT_ID = '7dec1c01-3598-4d7a-b9ec-a5e8f6351243';
+const MS_JWKS_URL = 'https://login.microsoftonline.com/common/discovery/v2.0/keys';
+let msJwksCache = { at: 0, keys: null };
+function b64urlToBytes(str) {
+  let b = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  while (b.length % 4) b += '=';
+  return Uint8Array.from(atob(b), c => c.charCodeAt(0));
+}
+function b64urlToJson(str) { return JSON.parse(new TextDecoder().decode(b64urlToBytes(str))); }
+async function msGetJwks(force) {
+  if (!force && msJwksCache.keys && Date.now() - msJwksCache.at < 3600 * 1000) return msJwksCache.keys;
+  const res = await fetch(MS_JWKS_URL);
+  if (!res.ok) throw new Error('jwks');
+  const j = await res.json();
+  msJwksCache = { at: Date.now(), keys: (j && j.keys) || [] };
+  return msJwksCache.keys;
+}
+// Gibt die stabile, pfadsichere Nutzer-ID zurück oder null.
+async function verifyMsIdToken(token, env) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const header = b64urlToJson(parts[0]), p = b64urlToJson(parts[1]);
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    if (p.aud !== (env.MS_CLIENT_ID || MS_DEFAULT_CLIENT_ID)) return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof p.exp !== 'number' || p.exp < now - 30) return null;
+    if (typeof p.nbf === 'number' && p.nbf > now + 120) return null;
+    const tid = String(p.tid || ''), oid = String(p.oid || p.sub || '');
+    if (!/^[0-9a-fA-F-]{36}$/.test(tid) || !/^[0-9a-zA-Z_-]{8,64}$/.test(oid)) return null;
+    if (p.iss !== 'https://login.microsoftonline.com/' + tid + '/v2.0') return null;
+    let keys = await msGetJwks(false);
+    let jwk = keys.find(k => k.kid === header.kid);
+    if (!jwk) { keys = await msGetJwks(true); jwk = keys.find(k => k.kid === header.kid); }
+    if (!jwk || jwk.kty !== 'RSA') return null;
+    const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlToBytes(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+    if (!ok) return null;
+    return 'ms_' + tid.replace(/[^0-9a-zA-Z]/g, '') + '_' + oid.replace(/[^0-9a-zA-Z]/g, '');
+  } catch (e) { return null; }
+}
+
 // Verifies whichever credential came with the request — a Google access token (the same one
 // index.html already gets for Drive) OR a NOTUA device token this Worker itself issued earlier (see
 // /device-token) — and returns the stable, path-safe user id either resolves to, or null if neither
@@ -172,6 +228,7 @@ async function verifyUser(request, env) {
     if (!obj) return null;
     try { const data = JSON.parse(await obj.text()); return data.uid || null; } catch (e) { return null; }
   }
+  if (token.startsWith('eyJ') && token.split('.').length === 3) return verifyMsIdToken(token, env); // Microsoft-ID-Token (JWT)
   let info;
   try {
     const res = await fetch('https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=' + encodeURIComponent(token));
@@ -270,13 +327,14 @@ export default {
     if (!uid) return err(401, 'unauthorized');
 
     if (url.pathname === '/version' && request.method === 'GET') {
-      return json({ proto: SYNC_PROTOCOL, keyvault: !!env.KEY_WRAP_SECRET });
+      return json({ proto: SYNC_PROTOCOL, keyvault: !!env.KEY_WRAP_SECRET && !uid.startsWith('ms_'), e2e: true, ms: true });
     }
 
     // Schlüsseltresor (siehe Kopfkommentar): der Datenschlüssel des Kontos, vom Worker verschlüsselt abgelegt,
     // damit sich ein neues Gerät nur mit Google-Login (oder Device Token) den Schlüssel selbst holen kann.
     // PUT legt ihn nur an, wenn noch keiner existiert (409 sonst) — ein bestehender wird nie überschrieben.
     if (url.pathname === '/key') {
+      if (uid.startsWith('ms_')) return err(403, 'end-to-end account: no server-side key vault'); // Outlook-Konten: der Server hält NIE einen lesbaren Schlüssel
       if (!env.KEY_WRAP_SECRET) return err(501, 'keyvault not configured');
       const vaultObjKey = 'users/' + uid + '/keyvault/key.json';
       if (request.method === 'GET') {
@@ -295,6 +353,33 @@ export default {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultWrapKey(env, uid), raw));
         const written = await env.NOTUA_BUCKET.put(vaultObjKey, JSON.stringify({ v: 1, iv: bytesToB64(iv), ct: bytesToB64(ct) }), { onlyIf: { etagDoesNotMatch: '*' } });
+        if (written === null) return json({ error: 'already exists' }, 409);
+        return json({ ok: true });
+      }
+      return err(405, 'method not allowed');
+    }
+
+    // Wiederherstellungs-Hülle (nur Outlook-Konten): der Datenschlüssel, im Browser mit dem Wiederherstellungscode des
+    // Nutzers verpackt. Der Worker speichert nur diesen undurchsichtigen JSON-Text. PUT legt ihn an (409, wenn schon
+    // einer da ist); mit ?replace=1 darf ein angemeldetes Gerät ihn durch eine neue Hülle ersetzen (neuer Code).
+    if (url.pathname === '/recovery') {
+      if (!uid.startsWith('ms_')) return err(403, 'recovery envelopes are for end-to-end accounts only');
+      const recKey = 'users/' + uid + '/recovery/key.json';
+      if (request.method === 'GET') {
+        const obj = await env.NOTUA_BUCKET.get(recKey);
+        if (!obj) return err(404, 'not found');
+        return new Response(obj.body, { status: 200, headers: Object.assign({ 'Content-Type': 'application/json' }, corsHeaders()) });
+      }
+      if (request.method === 'PUT') {
+        const body = await request.arrayBuffer();
+        if (body.byteLength > 2048) return err(413, 'too large');
+        let rec;
+        try { rec = JSON.parse(new TextDecoder().decode(body)); } catch (e) { return err(400, 'bad envelope'); }
+        const okStr = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
+        if (!rec || rec.v !== 1 || !okStr(rec.salt, 64) || !okStr(rec.iv, 32) || !okStr(rec.ct, 200) || !Number.isInteger(rec.iter) || rec.iter < 100000 || rec.iter > 5000000) return err(400, 'bad envelope');
+        const clean = JSON.stringify({ v: 1, kdf: 'pbkdf2-sha256', iter: rec.iter, salt: rec.salt, iv: rec.iv, ct: rec.ct });
+        const replace = url.searchParams.get('replace') === '1';
+        const written = await env.NOTUA_BUCKET.put(recKey, clean, replace ? { httpMetadata: { contentType: 'application/json' } } : { httpMetadata: { contentType: 'application/json' }, onlyIf: { etagDoesNotMatch: '*' } });
         if (written === null) return json({ error: 'already exists' }, 409);
         return json({ ok: true });
       }
