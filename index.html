@@ -45,6 +45,19 @@
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-750x1334-dark.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-750x1334-light.png">
 <script>
+// v2.4.192 — Microsoft-Anmeldung (Popup): Kommt das Popup mit ?code=…&state=notuams… zurück auf notua.site, soll NICHT die ganze App
+// starten. Es schickt die Adresse per BroadcastChannel ans Hauptfenster (funktioniert auch, wenn Microsofts Seite die Opener-Verbindung kappt) und schließt sich.
+try{
+  if(/[?&]state=notuams/.test(location.search) && /[?&](code|error)=/.test(location.search)){
+    window.__notuaMsPopup=true;
+    try{ var bc=new BroadcastChannel('notua-ms-auth'); bc.postMessage({q:location.search}); setTimeout(function(){ bc.close(); },1000); }catch(e){}
+    window.stop();
+    document.documentElement.innerHTML='<head><meta charset="utf-8"><title>NOTUA</title></head><body style="font:15px system-ui,sans-serif;padding:28px;background:#14161c;color:#e8e9ee">Anmeldung läuft … dieses Fenster schließt sich gleich.</body>';
+    setTimeout(function(){ try{ window.close(); }catch(e){} },1500);
+  }
+}catch(e){}
+</script>
+<script>
 // Animierter Start-Ladebildschirm: AUS für Browser, installierte Verknüpfungen und die Handy-Apps — nur die
 // Desktop-App (Windows/macOS) hat noch ihr eigenes, schwebendes Startfenster (desktop/splash). Zum Ansehen: ?bootsplash=1
 try{
@@ -4768,6 +4781,103 @@ try{
     #bootSplash .bs-el{transform:rotate(var(--r));}
     #bootSplash svg path{animation:none; stroke-dashoffset:0;}
   }
+  /* ---------- v2.4.191 KOPFZEILE + KONTO-MENÜ ---------- */
+  .home-header > div:first-child{flex:1 1 100%;}
+  #homeView .home-header-right{flex:1 1 100%; width:100%; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px; margin-top:2px;}
+  #homeView .home-header-right .board-count{text-align:left; margin-right:auto;}
+  #homeView .folder-toolbar{flex-wrap:nowrap; width:auto; justify-content:flex-end; margin-left:auto;}
+  #homeView .folder-toolbar .folder-btn{flex:0 0 auto;}
+  .acct-btn{gap:8px; padding:4px 11px 4px 5px; min-height:34px; color:var(--ink);}
+  .acct-btn svg{transition:transform .18s ease;}
+  .acct-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .acct-badge{width:22px; height:22px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:#fff; background:var(--muted); flex:none; line-height:1;}
+  .acct-badge.g{background:#4285F4;} .acct-badge.o{background:#0F6CBD;}
+  .acct-backdrop{position:fixed; inset:0; z-index:59; background:transparent;}
+  .acct-menu{position:fixed; z-index:60; width:min(350px,calc(100vw - 24px)); box-sizing:border-box; max-height:calc(100vh - 100px); overflow-y:auto;
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:16px; box-shadow:0 22px 50px -12px var(--shadow-lg,rgba(0,0,0,.35)); padding:12px;
+    opacity:0; transform:translateY(-6px); transition:opacity .16s ease, transform .18s var(--ease-out,ease);}
+  .acct-menu.show{opacity:1; transform:none;}
+  .acct-cap{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:0.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); padding:2px 6px 6px;}
+  .acct-sep{height:1px; background:var(--border); margin:10px 0;}
+  .acct-row{display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; padding:9px 10px; margin-bottom:6px; border:1px solid var(--border); border-radius:12px; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:var(--custom-pointer-cursor,pointer); min-height:48px;}
+  .acct-row:hover{border-color:var(--border-strong);}
+  .acct-row.sel{border-color:var(--accent); background:var(--accent-soft);}
+  .acct-row-text{display:flex; flex-direction:column; flex:1 1 auto; min-width:0;}
+  .acct-row-text b{font-size:0.86rem; font-weight:600;}
+  .acct-row-text small{font-size:0.72rem; color:var(--muted); font-family:'IBM Plex Mono',ui-monospace,monospace;}
+  .acct-radio{width:16px; height:16px; border-radius:50%; border:2px solid var(--border-strong); box-sizing:border-box; flex:none; position:relative;}
+  .acct-row.sel .acct-radio{border-color:var(--accent);}
+  .acct-row.sel .acct-radio::after{content:''; position:absolute; inset:2px; border-radius:50%; background:var(--accent);}
+  .acct-link{border:0; background:transparent; color:var(--accent); font:inherit; font-size:0.78rem; text-decoration:underline; cursor:var(--custom-pointer-cursor,pointer); padding:8px 4px; min-height:36px;}
+  .acct-switch-row{display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:8px 10px; border:0; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:var(--custom-pointer-cursor,pointer); min-height:48px; border-radius:12px;}
+  .acct-switch-row:hover{background:var(--surface-2);}
+  .acct-switch{width:42px; height:24px; border-radius:12px; background:var(--border-strong); position:relative; flex:none; transition:background .16s ease;}
+  .acct-switch i{position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .16s ease;}
+  .acct-switch-row[aria-checked="true"] .acct-switch{background:var(--accent);}
+  .acct-switch-row[aria-checked="true"] .acct-switch i{transform:translateX(18px);}
+  .acct-menu .folder-btn{display:flex; width:100%; max-width:none; box-sizing:border-box; justify-content:flex-start; margin-bottom:6px; min-height:44px; padding:9px 12px; font-size:0.84rem;}
+  .acct-item{display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box; padding:10px 10px; border:0; border-radius:10px; background:transparent; color:var(--ink); font:inherit; font-size:0.86rem; font-weight:500; text-align:left; cursor:var(--custom-pointer-cursor,pointer); min-height:44px;}
+  .acct-item:hover{background:var(--surface-2);}
+  .acct-item > span:first-child{flex:1;}
+  .acct-beta{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:0.64rem; color:var(--accent); border:1px solid var(--accent-soft); border-radius:6px; padding:2px 6px;}
+  @media (max-width:640px){
+    #homeView .home-header-right{flex-wrap:nowrap;}
+    #homeView .folder-toolbar{width:auto; gap:6px;}
+    #homeView .folder-toolbar .folder-btn.acct-btn{flex:0 0 auto; max-width:none;}
+    .acct-menu{left:12px !important; right:12px !important; width:auto;}
+  }
+  /* Konten-Markierung an den Kacheln (nur bei "Alle anzeigen"): Google = Regenbogen-Ring, Outlook = blauer Ring, lokal = gestrichelt */
+  .acct-ring{position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3; box-sizing:border-box;}
+  .acct-ring.g{padding:2.5px; background:linear-gradient(120deg,#4285F4,#EA4335,#FBBC05,#34A853);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;}
+  .acct-ring.o{border:2.5px solid #2b88d8;}
+  .acct-ring.l{border:2px dashed var(--border-strong);}
+  /* Look-Finder: die Ecken-Rundung (--d-radius, 0 bis 64 px = Rechteck bis Kreis) gilt jetzt auch für die Kopfzeilen-Buttons und das Konto-Menü */
+  html[data-d-radius] .folder-btn, html[data-d-radius] .icon-btn.import-btn, html[data-d-radius] .acct-btn{border-radius:var(--d-radius);}
+  html[data-d-radius] .acct-menu{border-radius:min(var(--d-radius),24px);}
+  html[data-d-radius] .acct-row, html[data-d-radius] .acct-switch-row, html[data-d-radius] .acct-item{border-radius:min(var(--d-radius),18px);}
+  html[data-d-radius] .acct-badge{border-radius:min(calc(var(--d-radius) * .5),50%);}
+  html[data-d-radius] .tools-sheet-card{border-radius:min(var(--d-radius),22px);}
+  html[data-d-radius] .acct-mig-tile{border-radius:var(--d-radius);}
+  /* Migrations-Dialog */
+  .modal.modal-wide.acct-mig{max-width:920px; width:min(920px,calc(100vw - 24px));}
+  .acct-mig h4{margin:0 0 6px; font-size:1.15rem;}
+  .acct-mig-sub{color:var(--muted); font-size:0.84rem; margin:0 0 16px;}
+  .acct-mig-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; max-height:46vh; overflow-y:auto; padding:3px;}
+  .acct-mig-tile{position:relative; border:2px solid var(--border); border-radius:10px; background:var(--surface); padding:12px 14px; height:146px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; user-select:none;}
+  .acct-mig-tile.on{border-color:#2b88d8;}
+  .acct-mig-tile.proj{box-shadow:6px 6px 0 -2px var(--surface-2), 6px 6px 0 0 var(--border);}
+  .acct-mig-name{font-weight:600; font-size:0.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .acct-mig-meta{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:0.7rem; color:var(--muted); margin-top:3px;}
+  .acct-mig-chip{display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:0.68rem; color:var(--muted);}
+  .acct-check{position:absolute; left:50%; top:58%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:3px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer); color:#fff; padding:0;}
+  .acct-check svg{opacity:0;}
+  .acct-mig-tile.on .acct-check{background:#2b88d8; border-color:#2b88d8;}
+  .acct-mig-tile.on .acct-check svg{opacity:1;}
+  .acct-mig-foot{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .acct-mig-foot .acct-mig-count{flex:1 1 200px; font-weight:600; font-size:0.9rem;}
+  .acct-mig-foot .acct-mig-count small{display:block; font-weight:400; font-size:0.72rem; color:var(--muted); margin-top:2px;}
+
+  /* ---------- v2.4.191 START-ANIMATION der Boardübersicht (nach dem Klick auf der Landingpage) ----------
+     Ablauf: Logo-Zeichen poppt → "NOTUA" wird aufgezogen → Tagline wird getippt → Buttons blenden ein → die Boards
+     hüpfen einmal kurz nacheinander hoch und runter → fertig. Alle Klassen werden danach wieder entfernt. */
+  #homeView.home-intro .logo-dot, #homeView.home-intro #homeWordmark h1,
+  #homeView.home-intro .board-count, #homeView.home-intro .folder-toolbar > *{opacity:0;}
+  #homeView.home-intro .tagline{visibility:hidden;}
+  #homeView.home-intro.hi-type .tagline{visibility:visible;}
+  #homeView.hi-dot .logo-dot{animation:hiDot .75s cubic-bezier(.34,1.56,.64,1) both;}
+  #homeView.hi-title #homeWordmark h1{animation:hiTitle .6s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-btns .board-count, #homeView.hi-btns .folder-toolbar > *{animation:hiFade .55s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(2){animation-delay:.08s;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(3){animation-delay:.16s;}
+  .tagline.hi-typing::after{content:''; display:inline-block; width:2px; height:1em; margin-left:2px; background:var(--accent); vertical-align:-0.15em; animation:hiCaret .6s steps(1) infinite;}
+  .hi-wave{animation:hiWave .6s cubic-bezier(.45,0,.25,1) both;}
+  @keyframes hiDot{0%{opacity:0; transform:scale(0) rotate(-120deg); border-radius:50%;} 55%{opacity:1; transform:scale(1.55) rotate(10deg); border-radius:50%;} 100%{opacity:1; transform:scale(1) rotate(0); border-radius:3px;}}
+  @keyframes hiTitle{0%{opacity:0; clip-path:inset(0 100% 0 0); transform:translateX(-10px);} 100%{opacity:1; clip-path:inset(0 -6px 0 0); transform:none;}}
+  @keyframes hiFade{0%{opacity:0; transform:translateY(8px);} 100%{opacity:1; transform:none;}}
+  @keyframes hiCaret{50%{opacity:0;}}
+  @keyframes hiWave{0%{transform:translateY(0);} 38%{transform:translateY(-8px);} 100%{transform:translateY(0);}}
+
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -4834,6 +4944,41 @@ try{
        sein als Overlay über der Boardübersicht". Replaces the old small dropdown under the gear icon
        (#toolsBtn) — see the "TOOLS BOTTOM SHEET" JS section for the open/close logic and what each
        card does. Lives at the #app level so it overlays the whole Home screen, not just the grid. -->
+  <div class="acct-backdrop" id="homeAcctBackdrop" hidden></div>
+  <div class="acct-menu" id="homeAcctMenu" hidden role="dialog" aria-label="Konto">
+    <div class="acct-cap" id="acctCapAccount">Konto</div>
+    <button type="button" class="acct-row" id="acctRowGoogle" data-acct="google">
+      <span class="acct-badge g">G</span>
+      <span class="acct-row-text"><b>Google</b><small id="acctGoogleSub"></small></span>
+      <span class="acct-radio" aria-hidden="true"></span>
+    </button>
+    <div id="acctOutlookBlock" hidden>
+      <div class="acct-row" id="acctRowOutlook" data-acct="microsoft" role="button" tabindex="0">
+        <span class="acct-badge o">O</span>
+        <span class="acct-row-text"><b>Outlook</b><small id="acctOutlookSub"></small></span>
+        <button type="button" class="acct-link" id="acctOutlookSignIn"></button>
+        <span class="acct-radio" aria-hidden="true"></span>
+      </div>
+      <button type="button" class="acct-switch-row" id="acctShowAllRow" role="switch" aria-checked="true">
+        <span class="acct-row-text"><b id="acctShowAllLabel">Alle anzeigen</b><small id="acctShowAllSub"></small></span>
+        <span class="acct-switch" aria-hidden="true"><i></i></span>
+      </button>
+    </div>
+    <div class="acct-sep"></div>
+    <div class="acct-cap" id="acctCapStorage">Speicher &amp; Sync</div>
+    <button class="folder-btn" id="homeR2SyncBtn" title="Cloud Sync" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+            <span id="homeR2SyncLabel">Cloud Sync</span>
+          </button>
+    <button class="folder-btn" id="folderBtn" title="Speicherordner verbinden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v9A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>
+            <span id="folderLabel">Ordner wählen</span>
+          </button>
+    <div id="acctMigrateBlock" hidden>
+      <div class="acct-sep"></div>
+      <button type="button" class="acct-item" id="acctMigrateBtn"><span id="acctMigrateLabel">Boards migrieren …</span><span class="acct-beta">Beta</span></button>
+    </div>
+  </div>
   <div class="tools-sheet-backdrop" id="toolsSheetBackdrop" hidden></div>
   <div class="tools-sheet" id="toolsSheet" hidden>
     <div class="tools-sheet-handle"></div>
@@ -4881,6 +5026,10 @@ try{
       <button type="button" class="tools-sheet-card" id="toolsLookItem">
         <span class="tools-sheet-card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.6 0-.9.7-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span>
         <span class="tools-sheet-card-label"></span>
+      </button>
+      <button type="button" class="tools-sheet-card" id="homeR2LinkBtn" title="Gerät verknüpfen" hidden>
+        <span class="tools-sheet-card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 20h.01M17 20h.01M14 20v.01M20 17h.01"/></svg></span>
+        <span class="tools-sheet-card-label" id="homeR2LinkLabel">Gerät verknüpfen</span>
       </button>
       <button type="button" class="tools-sheet-card" id="toolsStorageItem">
         <span class="tools-sheet-card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V5.5"/><path d="M4.5 12v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12"/></svg></span>
@@ -5079,52 +5228,13 @@ try{
       </div>
       <div class="home-header-right">
         <div class="board-count mono" id="boardCountLabel"></div>
-        <!-- "DE/EN soll nur auf der Landing Page sein" — the Home header's own copy of the language
-             switch is gone; the landing page's (see .lang-switch above, near landingGoogleBtn) is the
-             only one left. syncLangUI() below already just does `querySelectorAll('.lang-switch')`, so
-             it needed no change at all — it simply finds one fewer element to keep in sync now. -->
+        <!-- v2.4.191 — Neue Kopfzeile: "26 Boards" links; rechts nur noch Kalender, Einstellungen (Werkzeuge) und der
+             Konto-Button. Ordner und Cloud Sync wohnen jetzt im Konto-Menü (#homeAcctMenu), "Gerät verknüpfen" in den
+             Einstellungen (#toolsSheet). Die Elemente behalten ihre IDs und damit ihre gesamte bestehende Logik. -->
         <div class="folder-toolbar">
-          <button class="folder-btn" id="folderBtn" title="Speicherordner verbinden">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v9A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>
-            <span id="folderLabel">Ordner wählen</span>
-          </button>
-          <!-- Cloud Sync, Gerät verknüpfen und Alle synchronisieren used to be three cards buried inside
-               the Werkzeuge sheet, mixed in among Vorlagen/Import/Export/Papierkorb/etc. — "das Menü
-               besser sortiert... einen eigenen Button im Boardübersicht bekommen, damit man das
-               ordentlich machen kann". They now live here instead, right next to the folder button they
-               conceptually belong with (another storage/sync target), same on/off + "needs reconnect"
-               styling as folderBtn's own connected/pending pill (see refreshR2SyncToggleUI()). -->
-          <button class="folder-btn" id="homeR2SyncBtn" title="Cloud Sync" hidden>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
-            <span id="homeR2SyncLabel">Cloud Sync</span>
-          </button>
-          <!-- "über einen QR-Code seinen Account autoverknüpfen... ohne Google OAuth" — opens
-               showR2LinkDeviceModal() (a QR/code this device generates for ANOTHER device to join with,
-               see the QR/CODE DEVICE LINKING section in the JS). Only ever visible once THIS device
-               already has a working key of its own to hand out — see refreshR2LinkDeviceUI(). A plain
-               text pill (like folderBtn/homeR2SyncBtn) instead of an unlabeled icon — "Gerät verknüpfen
-               Button soll ein Text-Button sein", since a bare QR-code glyph with no label wasn't
-               self-explanatory at a glance. -->
-          <button class="folder-btn" id="homeR2LinkBtn" title="Gerät verknüpfen" hidden>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 20h.01M17 20h.01M14 20v.01M20 17h.01"/></svg>
-            <span id="homeR2LinkLabel">Gerät verknüpfen</span>
-          </button>
-          <!-- "Alle synchronisieren" button removed again — "der Syncbutton soll weg und das syncen
-               soll komplett automatisch passieren", now that the automatic engine (steady 30s cadence
-               plus the one-time per-device full checkup, see r2RunFullCheckupOnce()) actually keeps
-               everything current on its own without a manual nudge. syncAllBoards() itself stays in
-               the code (still used by that automatic checkup, silently) — just nothing in the UI calls
-               it as a user-facing button anymore. -->
-          <!-- Board-independent calendar (see the CALENDAR section in the script) is reachable from
-               here too, not just from inside a board — same panel, same button behavior as the one in
-               the board top bar. -->
           <button class="icon-btn import-btn" id="homeCalendarBtn" title="Kalender">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
           </button>
-          <!-- Werkzeuge now opens the bottom tools sheet (see #toolsSheet at the #app level, and the
-               "TOOLS BOTTOM SHEET" JS section) instead of a small dropdown right here — Papierkorb's
-               own top-bar icon moved into that sheet too, as one more card among Vorlagen/Import/
-               Export/Sync. -->
           <button class="icon-btn import-btn" id="toolsBtn" title="Werkzeuge">
             <!-- Echtes Zahnrad (Ring + Nabenloch + 6 abgerundete Zähne ringsherum) statt des vorherigen
                  Sonne/Asterisk-Symbols — liest sich eindeutig als "Einstellungen", bleibt aber im selben
@@ -5139,6 +5249,11 @@ try{
               <rect x="10.6" y="1.6" width="2.8" height="5" rx="1.3" transform="rotate(240 12 12)"/>
               <rect x="10.6" y="1.6" width="2.8" height="5" rx="1.3" transform="rotate(300 12 12)"/>
             </svg>
+          </button>
+          <button class="folder-btn acct-btn" id="homeAcctBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Konto">
+            <span class="acct-badge" id="homeAcctBadge">N</span>
+            <span id="homeAcctLabel">Konto</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
       </div>
@@ -6906,6 +7021,39 @@ const I18N={
   empty_trash_action:{de:'Ja, alle endgültig löschen',en:'Yes, delete all for good',es:'Sí, eliminar todos definitivamente',da:'Ja, slet alle permanent'},
   toast_trash_emptied:{de:'Papierkorb geleert',en:'Trash emptied',es:'Papelera vaciada',da:'Papirkurv tømt'},
   template_btn_title:{de:'Vorlagen',en:'Templates',es:'Plantillas',da:'Skabeloner'},
+  beta_outlook_unlocked_toast:{de:'Outlook-Beta freigeschaltet — im Konto-Menü oben rechts',en:'Outlook beta unlocked — in the account menu at the top right'},
+  acct_title:{de:'Konto',en:'Account'},
+  acct_cap_account:{de:'Konto · neue Boards landen hier',en:'Account · new boards are saved here'},
+  acct_cap_storage:{de:'Speicher & Sync',en:'Storage & sync'},
+  acct_google_sync_on:{de:'Cloud Sync an',en:'Cloud sync on'},
+  acct_google_sync_off:{de:'Cloud Sync aus',en:'Cloud sync off'},
+  acct_google_reconnect:{de:'Neu anmelden nötig',en:'Sign-in needed again'},
+  acct_outlook_off:{de:'Nicht angemeldet',en:'Not signed in'},
+  acct_outlook_on:{de:'Angemeldet',en:'Signed in'},
+  acct_signin:{de:'Anmelden',en:'Sign in'},
+  acct_signout:{de:'Abmelden',en:'Sign out'},
+  acct_outlook_signedout_toast:{de:'Von Outlook abgemeldet',en:'Signed out of Outlook'},
+  acct_outlook_connected_toast:{de:'Outlook verbunden: {e}',en:'Outlook connected: {e}'},
+  acct_outlook_notallowed_toast:{de:'Dieses Konto ist für die Outlook-Beta nicht freigeschaltet',en:'This account is not enabled for the Outlook beta'},
+  acct_outlook_popup_toast:{de:'Das Anmeldefenster wurde blockiert — bitte Popups für notua.site erlauben',en:'The sign-in window was blocked — please allow popups for notua.site'},
+  acct_outlook_cancel_toast:{de:'Anmeldung abgebrochen',en:'Sign-in cancelled'},
+  acct_outlook_failed_toast:{de:'Outlook-Anmeldung fehlgeschlagen',en:'Outlook sign-in failed'},
+  acct_outlook_pending_toast:{de:'Outlook-Anmeldung wird gerade eingerichtet — sobald die Microsoft-App-ID eingetragen ist, geht es hier los',en:'Outlook sign-in is being set up — it starts working here once the Microsoft app ID is added'},
+  acct_showall:{de:'Alle anzeigen',en:'Show all'},
+  acct_showall_sub:{de:'Google- und Outlook-Boards zusammen',en:'Google and Outlook boards together'},
+  acct_migrate:{de:'Boards migrieren …',en:'Move boards …'},
+  acct_mig_title:{de:'Welche Boards möchtest du in Outlook übernehmen?',en:'Which boards do you want to move to Outlook?'},
+  acct_mig_sub:{de:'Nur der Haken zählt. Kacheln öffnen hier nichts. Projekte wandern komplett mit allen Boards.',en:'Only the checkmark counts. Tiles open nothing here. Projects move with all their boards.'},
+  acct_mig_project_sub:{de:'Projekt · {n} Boards',en:'Project · {n} boards'},
+  acct_mig_count:{de:'{a} von {b} ausgewählt',en:'{a} of {b} selected'},
+  acct_mig_all:{de:'Alle auswählen',en:'Select all'},
+  acct_mig_none:{de:'Auswahl aufheben',en:'Clear selection'},
+  acct_mig_later:{de:'Später',en:'Later'},
+  acct_mig_save:{de:'Speichern und verschieben',en:'Save and move'},
+  acct_mig_note:{de:'Termine dieser Boards landen im Outlook-Kalender. Der eigene Cloud-Ordner pro Konto folgt noch.',en:'Events of these boards go to your Outlook calendar. A separate cloud folder per account follows.'},
+  acct_mig_done_toast:{de:'{n} Boards zu Outlook verschoben',en:'{n} boards moved to Outlook'},
+  acct_mig_empty:{de:'Keine Boards vorhanden',en:'No boards yet'},
+  acct_local_chip:{de:'Nur dieses Gerät',en:'This device only'},
   tools_btn_title:{de:'Werkzeuge',en:'Tools',es:'Herramientas',da:'Værktøjer'},
   tools_templates_item:{de:'Vorlagen',en:'Templates',es:'Plantillas',da:'Skabeloner'},
   tools_import_item:{de:'Board importieren',en:'Import board',es:'Importar tablero',da:'Importér tavle'},
@@ -12777,6 +12925,7 @@ function showSecretPasswordModal(){
     // invisible to every normal user until this code is entered once, same unlock-forever-on-this-
     // device pattern as strava/wow/control/template above.
     else if(v==='functionlook'){ scrim.remove(); unlockBetaFeature('look'); showToast(t('beta_look_unlocked_toast')); }
+    else if(v==='functionoutlook'){ scrim.remove(); unlockBetaFeature('outlook'); showToast(t('beta_outlook_unlocked_toast')); if(typeof refreshAcctUI==='function') refreshAcctUI(); }
     else if(v==='functionzoomnote'){ scrim.remove(); unlockBetaFeature('zoomnote'); showToast(t('beta_zoomnote_unlocked_toast')); }
     else if(v==='functioninstalls' || v==='functiondownload'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
     else if(v==='functionupdate'){ scrim.remove(); unlockBetaFeature('update'); showToast(t('beta_update_unlocked_toast')); checkForAppUpdate(true); }
@@ -13731,8 +13880,8 @@ applyDynamicAnimSettings();
 // tour moves through these steps, so nothing ever points at a hidden, invisible element.
 const TOUR_STEPS=[
   {id:'newboard', target:()=>document.querySelector('#boardGrid .board-tile.new-tile')||document.querySelector('#boardGrid .board-tile'), textKey:'tour_newboard'},
-  {id:'folder', target:()=>document.getElementById('folderBtn'), textKey:'tour_folder'},
-  {id:'sync', target:()=>{ const b=document.getElementById('homeR2SyncBtn'); return (b&&!b.hidden) ? b : null; }, textKey:'tour_sync'},
+  {id:'folder', target:()=>document.getElementById('homeAcctBtn'), textKey:'tour_folder'},
+  {id:'sync', target:()=>{ const b=document.getElementById('homeR2SyncBtn'); return (b&&!b.hidden) ? document.getElementById('homeAcctBtn') : null; }, textKey:'tour_sync'},
   {id:'settings', target:()=>document.getElementById('toolsBtn'), textKey:'tour_settings'},
   {id:'calendar', target:()=>document.getElementById('homeCalendarBtn'), textKey:'tour_calendar'},
   {id:'toboard_intro', target:null, textKey:'tour_toboard_intro', transition:'toBoard'},
@@ -15452,6 +15601,7 @@ async function paintHomeGrid(allIn){
   standaloneTiles.forEach(el=>{ if(el) frag.appendChild(el); });
   if(paintSeq!==homePaintSeq) return; // a newer paint started meanwhile — it owns the grid now
   boardGrid.replaceChildren(frag);
+  try{ applyAcctTileMarks(); }catch(e){}
   homePaintDoneAt=Date.now(); stopHomeLoading();
   emptyHome.hidden=roots.length>0; // set together with the swap, so "no boards yet" never flashes while loading
   playHomeGridFlip(prevRects);
@@ -15471,6 +15621,7 @@ function showHomeSkeleton(){
   }
   emptyHome.hidden=true;
   boardGrid.replaceChildren(frag);
+  try{ applyAcctTileMarks(); }catch(e){}
 }
 function playHomeGridFlip(prevRects){
   try{
@@ -16476,6 +16627,7 @@ async function createBoardFlow(){
   const b={id:uid(), name:t('untitled_board'), color:null, colorCustom:false, parentBoardId:null, parentCardId:null,
     createdAt:Date.now(), updatedAt:Date.now(), view:{x:0,y:0,zoom:defaultCanvasZoom()}, gridEnabled:true, snapEnabled:true};
   await IDB_DB.putBoard(b);
+  try{ if(acctOutlookOn() && acctActive()==='microsoft'){ const m=acctMap(); m[b.id]='microsoft'; localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); } }catch(e){}
   if(!state.boardSources) state.boardSources=new Map();
   state.boardSources.set(b.id,{sources:new Set(['idb']),bestSrc:'idb'});
   // Open the new board right away instead of awaiting refreshHome() first — the board itself is
@@ -16947,6 +17099,49 @@ function irisTransition(fromEl, swapViews, toAnchor){
   })();
   return true;
 }
+
+/* ============================================================
+   START-ANIMATION der Boardübersicht (v2.4.191) — läuft nur nach dem Klick auf den Landingpage-Button, nicht bei jedem
+   Neuzeichnen, und nur bei eingeschalteter Dynamic UI (Werkzeuge → Dynamic UI / Systemeinstellung "Bewegung reduzieren").
+   ============================================================ */
+let homeIntroRun=0;
+function playHomeIntro(){
+  if(!isUiDynamicEnabled()) return;
+  const hv=document.getElementById('homeView'); if(!hv) return;
+  const run=++homeIntroRun;
+  const tg=document.getElementById('homeTagline');
+  const full=tg?tg.textContent:'';
+  const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+  const alive=()=>run===homeIntroRun;
+  const cleanup=()=>{
+    hv.classList.remove('home-intro','hi-dot','hi-title','hi-type','hi-btns');
+    if(tg){ tg.classList.remove('hi-typing'); tg.style.minHeight=''; if(full) tg.textContent=full; }
+    document.querySelectorAll('#boardGrid .hi-wave').forEach(el=>{ el.classList.remove('hi-wave'); el.style.animationDelay=''; });
+  };
+  hv.classList.add('home-intro');
+  if(tg){ tg.style.minHeight=tg.offsetHeight+'px'; tg.textContent=''; }
+  const safety=setTimeout(()=>{ if(alive()) cleanup(); },6500); // Notbremse (z. B. wenn der Tab im Hintergrund pausiert)
+  (async()=>{
+    try{
+      await wait(380);                 if(!alive()) return; hv.classList.add('hi-dot');
+      await wait(160);                 if(!alive()) return; hv.classList.add('hi-title');
+      await wait(380);                 if(!alive()) return; hv.classList.add('hi-type');
+      if(tg && full){
+        tg.classList.add('hi-typing');
+        const step=Math.max(10,Math.min(22,1100/full.length));
+        for(let k=1;k<=full.length;k++){ if(!alive()) return; tg.textContent=full.slice(0,k); await wait(step); }
+        tg.classList.remove('hi-typing');
+      }
+      await wait(120);                 if(!alive()) return; hv.classList.add('hi-btns');
+      await wait(650);                 if(!alive()) return;
+      const tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0).slice(0,16);
+      tiles.forEach((el,k)=>{ el.style.animationDelay=(k*0.06)+'s'; el.classList.add('hi-wave'); });
+      await wait(600+tiles.length*60+100);
+    }catch(e){}
+    clearTimeout(safety);
+    if(alive()) cleanup();
+  })();
+}
 function revealToHome(originEl){
   if(state.screen==='home' && !homeView.hidden) return;
   const started=irisTransition(originEl, ()=>{
@@ -16965,8 +17160,9 @@ function revealToHome(originEl){
     setTimeout(()=>homeView.classList.remove('home-view-enter'),900);
     state.screen='home';
     pushNavState();
+    try{ playHomeIntro(); }catch(e){}
   }, ()=>document.querySelector('#homeWordmark .logo-dot'));
-  if(started) setTimeout(()=>runFirstRunFlow(),1300);
+  if(started) setTimeout(()=>runFirstRunFlow(), isUiDynamicEnabled()?4200:1300); // nach der Start-Animation (siehe playHomeIntro)
 }
 function revealToLanding(originEl){
   if(state.screen==='landing' && !landingView.hidden) return;
@@ -17087,7 +17283,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.190';
+const APP_VERSION='2.4.192';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
@@ -26833,6 +27029,7 @@ async function ensureGcalAccessToken(interactive){
   return gcalState.authPromise;
 }
 async function gcalInsertEvent(eventBody){
+  if(gcalNewProv==='ms') return msInsertEvent(eventBody);
   const token=await ensureGcalAccessToken(true);
   const res=await fetch(GCAL_EVENTS_API,{
     method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
@@ -26850,7 +27047,7 @@ async function gcalInsertEvent(eventBody){
 const gcalSigOf=c=>(c&&c.date?c.date:'')+'|'+(c&&c.time?c.time:'');
 function gcalLinkOf(card){ return card && card.gcal && card.gcal.id ? card.gcal : null; }
 function gcalIsStale(card){ const g=gcalLinkOf(card); return !!(g && card.date && (g.dirty || g.sig!==gcalSigOf(card))); }
-function gcalEventUrl(id){ return GCAL_EVENTS_API+'/'+encodeURIComponent(id); }
+function gcalEventUrl(id){ return String(id).indexOf('ms:')===0 ? String(id) : GCAL_EVENTS_API+'/'+encodeURIComponent(id); }
 function gcalPad(n){ return String(n).padStart(2,'0'); }
 function gcalTokenWithTimeout(interactive){
   if(interactive) return ensureGcalAccessToken(true);
@@ -26860,6 +27057,7 @@ function gcalTokenWithTimeout(interactive){
   ]);
 }
 async function gcalApi(method,url,body,interactive){
+  if(typeof url==='string' && url.indexOf('ms:')===0) return msEventApi(method,url.slice(3),body,interactive);
   for(let attempt=0;attempt<2;attempt++){
     const token=await gcalTokenWithTimeout(interactive);
     const headers={Authorization:'Bearer '+token}; if(body) headers['Content-Type']='application/json';
@@ -26877,6 +27075,7 @@ async function gcalGetEvent(id,interactive){
   return ev;
 }
 async function gcalListDay(dateStr,interactive){
+  if(gcalNewProv==='ms') return msListDay(dateStr,interactive);
   const [y,m,d]=dateStr.split('-').map(Number);
   const a=new Date(y,m-1,d), b=new Date(y,m-1,d+1);
   const url=GCAL_EVENTS_API+'?singleEvents=true&orderBy=startTime&maxResults=50&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString());
@@ -26933,11 +27132,12 @@ function gcalActionToast(msg,label,fn){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.remove(),12000);
 }
 async function gcalHandleGone(card){ card.gcal=null; await gcalCommitCard(card); showToast(t('toast_gcal_gone')); }
+function gcalToastT(card,k){const x=t(k);return (card&&card.gcal&&/^ms:/.test(card.gcal.id||''))?x.replace(/Google Kalender/g,'Outlook-Kalender').replace(/Google Calendar/g,'Outlook Calendar').replace(/Google/g,'Outlook'):x;}
 async function gcalSyncNowInteractive(card){
-  try{ await gcalSyncCardTimes(card,true); showToast(t('toast_gcal_updated')); }
+  try{ await gcalSyncCardTimes(card,true); showToast(gcalToastT(card,'toast_gcal_updated')); }
   catch(e){
     if(e && e.message==='gcal-gone') return gcalHandleGone(card);
-    showToast(t((e&&/gis|no-token|popup|access_denied|timeout/i.test(e.message||''))?'toast_gcal_signin_failed':'toast_gcal_update_failed'));
+    showToast(gcalToastT(card,(e&&/gis|no-token|popup|access_denied|timeout|ms-/i.test(e.message||''))?'toast_gcal_signin_failed':'toast_gcal_update_failed'));
   }
 }
 const gcalSyncTimers=new Map();
@@ -26986,6 +27186,8 @@ const GCAL_REMINDER_PRESETS=[
 function showGcalEventModal(card){
   if(!GCAL_SUPPORTED){ showToast(t('toast_gcal_no_client_id')); return; }
   const link=gcalLinkOf(card);
+  const prov=calProviderForCard(card); gcalNewProv=prov;
+  const tp=k=>{const x=t(k);return prov==='ms'?x.replace(/Google Kalender/g,'Outlook-Kalender').replace(/Google Calendar/g,'Outlook Calendar').replace(/Google/g,'Outlook'):x;};
   const scrim=document.createElement('div'); scrim.className='modal-scrim';
   const hasTime=!!card.time;
   const initialDate=card.date||todayKey();
@@ -27025,6 +27227,10 @@ function showGcalEventModal(card){
     </div>
   </div>`;
   bindScrimDismiss(scrim,()=>scrim.remove());
+  if(prov==='ms'){ // Outlook: sichtbare Texte von Google auf Outlook umstellen
+    const w=document.createTreeWalker(scrim,NodeFilter.SHOW_TEXT); let n;
+    while((n=w.nextNode())){ n.nodeValue=n.nodeValue.replace(/Google[- ]Kalender|Google Calendar/g,'Outlook-Kalender').replace(/Google/g,'Outlook'); }
+  }
   document.body.appendChild(scrim);
 
   const typeBtns=[...scrim.querySelectorAll('.gcal-type-btn')];
@@ -27139,7 +27345,7 @@ function showGcalEventModal(card){
           });
           findList.appendChild(b);
         });
-      }catch(e){ findList.textContent=''; showToast(t((e&&/gis|no-token|popup|access_denied/i.test(e.message||''))?'toast_gcal_signin_failed':'toast_gcal_update_failed')); }
+      }catch(e){ findList.textContent=''; showToast(tp((e&&/gis|no-token|popup|access_denied|ms-/i.test(e.message||''))?'toast_gcal_signin_failed':'toast_gcal_update_failed')); }
     };
     scrim.querySelector('.gcal-link-existing').addEventListener('click',()=>{ findBox.hidden=false; scrim.querySelector('.gcal-link-existing').hidden=true; runFind(); });
     scrim.querySelector('.gcal-find-go').addEventListener('click',runFind);
@@ -27179,13 +27385,13 @@ function showGcalEventModal(card){
       card.date=dateVal; card.time=timeVal;           // Karte und Google-Eintrag bleiben deckungsgleich
       await gcalSaveLink(card,ev,dateVal,timeVal);
       scrim.remove();
-      showToast(t(link?'toast_gcal_updated':'toast_gcal_success'));
+      showToast(tp(link?'toast_gcal_updated':'toast_gcal_success'));
     }catch(e){
       okBtn.disabled=false; okBtn.textContent=t(link?'gcal_update_btn':'gcal_submit_btn');
       const msg=(e && e.message)||'';
       if(msg==='gcal-gone'){ scrim.remove(); await gcalHandleGone(card); return; }
-      if(msg==='gis-not-loaded' || msg==='gis-error' || msg==='no-token') showToast(t('toast_gcal_signin_failed'));
-      else showToast(t(link?'toast_gcal_update_failed':'toast_gcal_insert_failed'));
+      if(msg==='gis-not-loaded' || msg==='gis-error' || msg==='no-token' || msg.indexOf('ms-')===0) showToast(t('toast_gcal_signin_failed'));
+      else showToast(tp(link?'toast_gcal_update_failed':'toast_gcal_insert_failed'));
     }
   });
 }
@@ -29912,8 +30118,309 @@ if(homeR2SyncBtn){
   });
 }
 const homeR2LinkBtn=document.getElementById('homeR2LinkBtn');
-if(homeR2LinkBtn) homeR2LinkBtn.addEventListener('click',()=>showR2LinkDeviceModal());
+if(homeR2LinkBtn) homeR2LinkBtn.addEventListener('click',()=>{ closeToolsSheet(); showR2LinkDeviceModal(); });
 
+
+
+/* ============================================================
+   MICROSOFT / OUTLOOK (v2.4.192, Beta hinter 'functionoutlook')
+   Anmeldung: OAuth-Code-Flow mit PKCE im Popup (kein Client-Secret, reine Browser-App, SPA-Registrierung in Entra).
+   Kalender: Microsoft Graph /me/events. Die bestehende Google-Kalender-Oberfläche (showGcalEventModal) bleibt dieselbe;
+   Outlook-Einträge werden darunter in die Google-Form übersetzt und über die ID-Vorsilbe "ms:" erkannt.
+   Tokens: Access-Token nur im Speicher, Refresh-Token in localStorage (SPA-Refresh-Tokens laufen nach ~24 h ab → dann
+   fragt NOTUA beim nächsten Termin-Vorgang per Popup neu an).
+   ============================================================ */
+const MS_CLIENT_ID='7dec1c01-3598-4d7a-b9ec-a5e8f6351243';
+const MS_AUTH_URL='https://login.microsoftonline.com/common/oauth2/v2.0';
+const MS_GRAPH='https://graph.microsoft.com/v1.0';
+const MS_SCOPES='openid profile offline_access User.Read Calendars.ReadWrite';
+// Optionale Tester-Liste: leer = jedes Microsoft-Konto darf sich anmelden. Mit Einträgen (kleingeschrieben) lässt NOTUA nur diese zu.
+const MS_ALLOWED_EMAILS=[];
+const MS_RT_KEY='notua-ms-rt', MS_ACC_KEY='notua-ms-account';
+const msState={accessToken:null, expiresAt:0, promise:null};
+function msAccount(){ try{ return JSON.parse(localStorage.getItem(MS_ACC_KEY)||'null'); }catch(e){ return null; } }
+function msSignedIn(){ try{ return !!localStorage.getItem(MS_RT_KEY) && !!msAccount(); }catch(e){ return false; } }
+function msRedirectUri(){ return location.origin+'/'; }
+function msB64url(bytes){ let s=''; bytes.forEach(b=>{ s+=String.fromCharCode(b); }); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function msRandom(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return msB64url(a); }
+async function msChallenge(verifier){ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)); return msB64url(new Uint8Array(d)); }
+function msDecodeJwt(tok){ try{ const p=tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); }catch(e){ return {}; } }
+async function msTokenRequest(params){
+  const res=await fetch(MS_AUTH_URL+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:MS_CLIENT_ID,scope:MS_SCOPES},params)).toString()});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok || !j.access_token) throw Object.assign(new Error('ms-token-'+(j.error||res.status)),{ms:j});
+  return j;
+}
+function msStoreTokens(j){
+  msState.accessToken=j.access_token; msState.expiresAt=Date.now()+((j.expires_in||3300)*1000);
+  try{ if(j.refresh_token) localStorage.setItem(MS_RT_KEY,j.refresh_token); }catch(e){}
+  if(j.id_token){
+    const c=msDecodeJwt(j.id_token);
+    const email=String(c.preferred_username||c.email||'').toLowerCase();
+    try{ localStorage.setItem(MS_ACC_KEY,JSON.stringify({email,name:c.name||'',oid:c.oid||c.sub||''})); }catch(e){}
+  }
+}
+function msClear(){ msState.accessToken=null; msState.expiresAt=0; try{ localStorage.removeItem(MS_RT_KEY); localStorage.removeItem(MS_ACC_KEY); }catch(e){} }
+// Interaktive Anmeldung im Popup. MUSS direkt aus einem Klick aufgerufen werden (Popup-Blocker).
+async function msLogin(){
+  const pop=window.open('about:blank','notua-ms-login','width=520,height=700,left='+Math.max(0,(screen.width-520)/2)+',top=60');
+  if(!pop) throw new Error('ms-popup-blocked');
+  const verifier=msRandom(48), state='notuams'+msRandom(12);
+  const challenge=await msChallenge(verifier);
+  const url=MS_AUTH_URL+'/authorize?'+new URLSearchParams({client_id:MS_CLIENT_ID,response_type:'code',redirect_uri:msRedirectUri(),response_mode:'query',scope:MS_SCOPES,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'}).toString();
+  pop.location.href=url;
+  const result=await new Promise((resolve,reject)=>{
+    const t0=Date.now(); let bc=null, iv=null;
+    const done=(fn,v)=>{ clearInterval(iv); try{ if(bc) bc.close(); }catch(e){} fn(v); };
+    try{
+      bc=new BroadcastChannel('notua-ms-auth');
+      bc.onmessage=(ev)=>{ const q=new URLSearchParams((ev.data&&ev.data.q)||''); if(q.get('state')!==state) return; try{ pop.close(); }catch(e){} done(resolve,q); };
+    }catch(e){}
+    iv=setInterval(()=>{
+      if(Date.now()-t0>5*60*1000){ try{ pop.close(); }catch(e){} done(reject,new Error('ms-timeout')); return; }
+      let closed=false; try{ closed=pop.closed; }catch(e){}
+      if(closed && Date.now()-t0>1500){ // Fenster zu: kurz Zeit lassen, falls die Antwort noch per Kanal kommt
+        setTimeout(()=>done(reject,new Error('ms-popup-closed')),1500); clearInterval(iv); return;
+      }
+      let href=''; try{ href=pop.location.href; }catch(e){ return; }
+      if(href.indexOf(location.origin)===0 && /[?&]state=notuams/.test(href)){ const q=new URL(href).searchParams; try{ pop.close(); }catch(e){} done(resolve,q); }
+    },300);
+  });
+  if(result.get('state')!==state) throw new Error('ms-state-mismatch');
+  if(result.get('error')) throw new Error('ms-auth-'+result.get('error'));
+  const j=await msTokenRequest({grant_type:'authorization_code',code:result.get('code'),redirect_uri:msRedirectUri(),code_verifier:verifier});
+  msStoreTokens(j);
+  const acc=msAccount();
+  if(MS_ALLOWED_EMAILS.length && !(acc && MS_ALLOWED_EMAILS.includes(acc.email))){ msClear(); throw new Error('ms-not-allowed'); }
+  return acc;
+}
+async function ensureMsToken(interactive){
+  if(msState.accessToken && Date.now()<msState.expiresAt-60000) return msState.accessToken;
+  if(msState.promise) return msState.promise;
+  msState.promise=(async()=>{
+    let rt=null; try{ rt=localStorage.getItem(MS_RT_KEY); }catch(e){}
+    if(rt){
+      try{ const j=await msTokenRequest({grant_type:'refresh_token',refresh_token:rt}); msStoreTokens(j); return msState.accessToken; }
+      catch(e){ const code=(e&&e.ms&&e.ms.error)||''; if(code==='invalid_grant' || code==='interaction_required'){ try{ localStorage.removeItem(MS_RT_KEY); }catch(e2){} } if(!interactive) throw new Error('ms-signin-needed'); }
+    }
+    if(!interactive) throw new Error('ms-signin-needed');
+    await msLogin(); return msState.accessToken;
+  })().finally(()=>{ msState.promise=null; });
+  return msState.promise;
+}
+async function msApi(method,path,body,interactive){
+  for(let attempt=0;attempt<2;attempt++){
+    const token=await ensureMsToken(interactive);
+    const headers={Authorization:'Bearer '+token, Prefer:'outlook.timezone="UTC", outlook.body-content-type="text"'};
+    if(body) headers['Content-Type']='application/json';
+    const res=await fetch(MS_GRAPH+path,{method,headers,body:body?JSON.stringify(body):undefined});
+    if(res.status===401 && attempt===0){ msState.accessToken=null; continue; }
+    if(res.status===404 || res.status===410) throw new Error('gcal-gone');
+    if(!res.ok) throw new Error('ms-api-failed-'+res.status);
+    return res.status===204 ? null : res.json();
+  }
+  throw new Error('ms-api-failed-401');
+}
+function msUtcIso(dt){ return new Date(String(dt).replace(/(\.\d+)?$/,'')+'Z').toISOString(); }
+// Graph-Eintrag -> Form, die die bestehende Kalender-Oberfläche (Google-Struktur) versteht
+function msToGoogleEv(e){
+  if(!e) return e;
+  const allDay=!!e.isAllDay;
+  const mk=(x)=>allDay ? {date:String(x.dateTime).slice(0,10)} : {dateTime:msUtcIso(x.dateTime)};
+  const out={ id:'ms:'+e.id, summary:e.subject||'', location:(e.location&&e.location.displayName)||'',
+    description:(e.body&&e.body.content)||'', start:e.start?mk(e.start):{}, end:e.end?mk(e.end):{},
+    htmlLink:e.webLink||'', status:e.isCancelled?'cancelled':'confirmed' };
+  if(e.recurrence && e.recurrence.pattern && /yearly/i.test(e.recurrence.pattern.type||'')) out.recurrence=['RRULE:FREQ=YEARLY'];
+  out.reminders=e.isReminderOn ? {useDefault:false,overrides:[{method:'popup',minutes:e.reminderMinutesBeforeStart||0}]} : {useDefault:true};
+  return out;
+}
+// Google-förmiger Body (auch Teil-Updates) -> Graph-Body
+function msFromGoogleBody(b){
+  const o={};
+  if('summary' in b) o.subject=b.summary||'';
+  if('location' in b) o.location={displayName:b.location||''};
+  if('description' in b) o.body={contentType:'text',content:b.description||''};
+  const tzOf=(x)=>(x&&x.timeZone)||'UTC';
+  const side=(x)=>{ if(!x) return null; if(x.date) return {allDay:true,v:{dateTime:x.date+'T00:00:00',timeZone:'UTC'}}; if(x.dateTime) return {allDay:false,v:{dateTime:x.dateTime,timeZone:tzOf(x)}}; return null; };
+  const st=side(b.start), en=side(b.end);
+  if(st){ o.isAllDay=st.allDay; o.start=st.v; }
+  if(en){ o.end=en.v; }
+  if(b.reminders){
+    if(b.reminders.useDefault){ o.isReminderOn=true; }
+    else{ const mins=(b.reminders.overrides||[]).map(r=>r.minutes).filter(n=>typeof n==='number'); o.isReminderOn=mins.length>0; if(mins.length) o.reminderMinutesBeforeStart=Math.min.apply(null,mins); }
+  }
+  if(Array.isArray(b.recurrence) && /FREQ=YEARLY/.test(b.recurrence.join(' ')) && st && st.allDay){
+    const d=b.start.date; o.recurrence={pattern:{type:'absoluteYearly',interval:1,dayOfMonth:+d.slice(8,10),month:+d.slice(5,7)},range:{type:'noEnd',startDate:d}};
+  }else if(b.recurrence===null) o.recurrence=null;
+  return o;
+}
+async function msEventApi(method,id,body,interactive){
+  const p='/me/events/'+encodeURIComponent(id);
+  if(method==='GET') return msToGoogleEv(await msApi('GET',p,null,interactive));
+  if(method==='DELETE'){ await msApi('DELETE',p,null,interactive); return null; }
+  return msToGoogleEv(await msApi('PATCH',p,msFromGoogleBody(body),interactive));
+}
+async function msInsertEvent(body){ return msToGoogleEv(await msApi('POST','/me/events',msFromGoogleBody(body),true)); }
+async function msListDay(dateStr,interactive){
+  const [y,m,d]=dateStr.split('-').map(Number);
+  const a=new Date(y,m-1,d), b=new Date(y,m-1,d+1);
+  const r=await msApi('GET','/me/calendarView?startDateTime='+encodeURIComponent(a.toISOString())+'&endDateTime='+encodeURIComponent(b.toISOString())+'&$orderby='+encodeURIComponent('start/dateTime')+'&$top=50',null,interactive);
+  return ((r&&r.value)||[]).filter(e=>!e.isCancelled).map(msToGoogleEv);
+}
+// Welcher Kalender gehört zur Karte? Verknüpfte Einträge: nach ID. Neue Einträge: nach dem Konto des Boards (oberstes Board).
+function calRootBoardId(id){ let b=boardById(id), n=0; while(b && b.parentBoardId && n++<20){ const p=boardById(b.parentBoardId); if(!p) break; b=p; } return b?b.id:id; }
+function calProviderForCard(card){
+  const l=card && card.gcal;
+  if(l && l.id) return String(l.id).indexOf('ms:')===0 ? 'ms' : 'google';
+  return (acctOutlookOn() && acctMap()[calRootBoardId(card.boardId)]==='microsoft') ? 'ms' : 'google';
+}
+let gcalNewProv='google';
+/* ============================================================
+   KONTO-MENÜ (v2.4.191) — Kopfzeile: Kalender · Einstellungen · Konto
+   Ordner und Cloud Sync sind in dieses Menü umgezogen (gleiche Elemente, gleiche Logik), "Gerät verknüpfen" in die
+   Einstellungen. Der Outlook-Teil (Konten, "Alle anzeigen", Migration) hängt hinter dem Geheimcode functionoutlook.
+   Die Konto-Zuordnung der Boards steht vorerst nur lokal in localStorage ('notua-acct-map') und ändert noch
+   nichts am Cloud-Speicher — der Outlook-Login und der getrennte Cloud-Ordner pro Konto folgen mit der Microsoft-App-ID.
+   ============================================================ */
+const ACCT_ACTIVE_KEY='notua-acct-active', ACCT_SHOWALL_KEY='notua-acct-showall', ACCT_MAP_KEY='notua-acct-map';
+function acctOutlookOn(){ return isBetaFeatureActive('outlook'); }
+function acctGet(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
+function acctSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function acctMap(){ try{ return JSON.parse(localStorage.getItem(ACCT_MAP_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function acctActive(){ return (acctGet(ACCT_ACTIVE_KEY,'google')==='microsoft' && acctOutlookOn()) ? 'microsoft' : 'google'; }
+function acctShowAll(){ return acctOutlookOn() && acctGet(ACCT_SHOWALL_KEY,'1')==='1'; }
+function acctOfBoard(id){
+  const m=acctMap()[id]; if(m) return m;
+  return (isR2SyncEnabled() && r2State.encKey) ? 'google' : 'local';
+}
+function applyAcctTileMarks(){
+  const grid=document.getElementById('boardGrid'); if(!grid) return;
+  grid.querySelectorAll('.acct-ring').forEach(el=>el.remove());
+  if(!acctShowAll()) return;
+  const ringFor=(a)=>{ const r=document.createElement('i'); r.className='acct-ring '+(a==='microsoft'?'o':a==='google'?'g':'l'); r.setAttribute('aria-hidden','true'); return r; };
+  grid.querySelectorAll('.board-tile[data-board-id]').forEach(el=>{ if(el.classList.contains('new-tile')) return; el.appendChild(ringFor(acctOfBoard(el.dataset.boardId))); });
+  grid.querySelectorAll('.project-tile[data-project-id], .project-panel[data-project-id]').forEach(el=>{
+    const p=(state.projects||[]).find(x=>x.id===el.dataset.projectId); if(!p||!p.boardIds||!p.boardIds.length) return;
+    if(el.classList.contains('project-panel')) return; // im geöffneten Panel tragen die Board-Kacheln schon ihren eigenen Ring
+    el.appendChild(ringFor(acctOfBoard(p.boardIds[0])));
+  });
+}
+function refreshAcctUI(){
+  const btn=document.getElementById('homeAcctBtn'); if(!btn) return;
+  const outlook=acctOutlookOn();
+  const act=acctActive();
+  const googleOn=isR2SyncEnabled() && !!r2State.encKey;
+  const badge=document.getElementById('homeAcctBadge'), label=document.getElementById('homeAcctLabel');
+  if(outlook && act==='microsoft'){ badge.textContent='O'; badge.className='acct-badge o'; label.textContent='Outlook'; }
+  else if(googleOn){ badge.textContent='G'; badge.className='acct-badge g'; label.textContent='Google'; }
+  else { badge.textContent='N'; badge.className='acct-badge'; label.textContent=t('acct_title'); }
+  btn.title=t('acct_title');
+  const needs=isR2SyncEnabled() && r2NeedsReconnect();
+  const gs=document.getElementById('acctGoogleSub'); if(gs) gs.textContent=needs?t('acct_google_reconnect'):(googleOn?t('acct_google_sync_on'):t('acct_google_sync_off'));
+  const set=(id,txt)=>{ const e=document.getElementById(id); if(e) e.textContent=txt; };
+  set('acctCapAccount',t('acct_cap_account')); set('acctCapStorage',t('acct_cap_storage'));
+  { const acc=msSignedIn()?msAccount():null;
+    set('acctOutlookSub',acc?(acc.email||acc.name||t('acct_outlook_on')):t('acct_outlook_off'));
+    set('acctOutlookSignIn',acc?t('acct_signout'):t('acct_signin')); }
+  set('acctShowAllLabel',t('acct_showall')); set('acctShowAllSub',t('acct_showall_sub')); set('acctMigrateLabel',t('acct_migrate'));
+  const ob=document.getElementById('acctOutlookBlock'); if(ob) ob.hidden=!outlook;
+  const mb=document.getElementById('acctMigrateBlock'); if(mb) mb.hidden=!outlook;
+  const rg=document.getElementById('acctRowGoogle'), ro=document.getElementById('acctRowOutlook');
+  if(rg) rg.classList.toggle('sel',act==='google');
+  if(ro) ro.classList.toggle('sel',act==='microsoft');
+  const sw=document.getElementById('acctShowAllRow'); if(sw) sw.setAttribute('aria-checked',acctShowAll()?'true':'false');
+  applyAcctTileMarks();
+}
+function positionAcctMenu(){
+  const btn=document.getElementById('homeAcctBtn'), m=document.getElementById('homeAcctMenu'); if(!btn||!m) return;
+  const r=btn.getBoundingClientRect();
+  m.style.top=(r.bottom+8)+'px';
+  m.style.right=Math.max(12, window.innerWidth-r.right)+'px';
+  m.style.left='auto';
+}
+function closeAcctMenu(){
+  const m=document.getElementById('homeAcctMenu'), bd=document.getElementById('homeAcctBackdrop'), btn=document.getElementById('homeAcctBtn');
+  if(!m||m.hidden) return;
+  m.classList.remove('show'); if(btn) btn.setAttribute('aria-expanded','false');
+  setTimeout(()=>{ if(!m.classList.contains('show')){ m.hidden=true; if(bd) bd.hidden=true; } },190);
+}
+function openAcctMenu(){
+  const m=document.getElementById('homeAcctMenu'), bd=document.getElementById('homeAcctBackdrop'), btn=document.getElementById('homeAcctBtn'); if(!m) return;
+  refreshR2SyncToggleUI(); refreshAcctUI(); positionAcctMenu();
+  m.hidden=false; if(bd) bd.hidden=false; void m.offsetHeight;
+  m.classList.add('show'); if(btn) btn.setAttribute('aria-expanded','true');
+}
+(function wireAcctMenu(){
+  const btn=document.getElementById('homeAcctBtn'); if(!btn) return;
+  btn.addEventListener('click',(e)=>{ e.stopPropagation(); const m=document.getElementById('homeAcctMenu'); if(m.hidden) openAcctMenu(); else closeAcctMenu(); });
+  const bd=document.getElementById('homeAcctBackdrop'); if(bd) bd.addEventListener('click',closeAcctMenu);
+  document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeAcctMenu(); });
+  window.addEventListener('resize',()=>{ const m=document.getElementById('homeAcctMenu'); if(m&&!m.hidden) positionAcctMenu(); });
+  const pick=(a)=>{ acctSet(ACCT_ACTIVE_KEY,a); refreshAcctUI(); };
+  document.getElementById('acctRowGoogle').addEventListener('click',()=>pick('google'));
+  const ro=document.getElementById('acctRowOutlook');
+  ro.addEventListener('click',(e)=>{ if(e.target.closest('#acctOutlookSignIn')) return; pick('microsoft'); });
+  ro.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick('microsoft'); } });
+  document.getElementById('acctOutlookSignIn').addEventListener('click',async (e)=>{
+    e.stopPropagation();
+    if(msSignedIn()){ msClear(); if(acctGet(ACCT_ACTIVE_KEY,'google')==='microsoft') acctSet(ACCT_ACTIVE_KEY,'google'); refreshAcctUI(); showToast(t('acct_outlook_signedout_toast')); return; }
+    try{
+      const acc=await msLogin();
+      acctSet(ACCT_ACTIVE_KEY,'microsoft'); refreshAcctUI();
+      showToast(t('acct_outlook_connected_toast',{e:(acc&&acc.email)||''}));
+      if(!acctGet('notua-ms-migrate-offered','')){ acctSet('notua-ms-migrate-offered','1'); closeAcctMenu(); setTimeout(showAcctMigrateModal,400); }
+    }catch(err){
+      const m=(err&&err.message)||'';
+      showToast(t(m==='ms-not-allowed'?'acct_outlook_notallowed_toast':m==='ms-popup-blocked'?'acct_outlook_popup_toast':m==='ms-popup-closed'?'acct_outlook_cancel_toast':'acct_outlook_failed_toast'));
+      console.warn('Outlook-Anmeldung fehlgeschlagen',err);
+    }
+  });
+  document.getElementById('acctShowAllRow').addEventListener('click',()=>{ acctSet(ACCT_SHOWALL_KEY,acctShowAll()?'0':'1'); refreshAcctUI(); });
+  document.getElementById('acctMigrateBtn').addEventListener('click',()=>{ closeAcctMenu(); showAcctMigrateModal(); });
+})();
+// Die bestehenden Aktualisierer (Ordner/Cloud-Sync) stoßen auch das Konto-Menü an
+(function hookAcctRefresh(){
+  const orig=refreshR2SyncToggleUI;
+  window.refreshR2SyncToggleUI=function(){ const r=orig.apply(this,arguments); try{ refreshAcctUI(); }catch(e){} return r; };
+})();
+
+function showAcctMigrateModal(){
+  const roots=(state.boards||[]).filter(b=>!b.trashed && !b.parentBoardId);
+  const inProject=new Set(); (state.projects||[]).forEach(p=>(p.boardIds||[]).forEach(id=>inProject.add(id)));
+  const items=[];
+  (state.projects||[]).forEach(p=>{
+    const ids=(p.boardIds||[]).filter(id=>roots.some(b=>b.id===id));
+    if(ids.length) items.push({name:p.name||t('project_untitled'), sub:t('acct_mig_project_sub',{n:ids.length}), ids, project:true});
+  });
+  roots.filter(b=>!inProject.has(b.id)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(b=>items.push({name:b.name||'…', sub:'', ids:[b.id]}));
+  const sel=new Set();
+  const scrim=document.createElement('div'); scrim.className='modal-scrim';
+  const chip=(a)=>a==='microsoft'?'<span class="acct-badge o">O</span>Outlook':a==='google'?'<span class="acct-badge g">G</span>Google':'<span class="acct-badge">L</span>'+escapeHtml(t('acct_local_chip'));
+  const check='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  scrim.innerHTML=`<div class="modal modal-wide acct-mig"><h4>${escapeHtml(t('acct_mig_title'))}</h4><p class="acct-mig-sub">${escapeHtml(t('acct_mig_sub'))}</p>
+    <div class="acct-mig-grid">${items.length?items.map((it,i)=>`<div class="acct-mig-tile${it.project?' proj':''}" data-i="${i}"><div><div class="acct-mig-name">${escapeHtml(it.name)}</div><div class="acct-mig-meta">${escapeHtml(it.sub)}</div></div><span class="acct-mig-chip">${chip(acctOfBoard(it.ids[0]))}</span><button type="button" class="acct-check" role="checkbox" aria-checked="false" aria-label="${escapeHtml(it.name)}">${check}</button></div>`).join(''):`<p class="acct-mig-sub">${escapeHtml(t('acct_mig_empty'))}</p>`}</div>
+    <div class="acct-mig-foot"><div class="acct-mig-count"><span id="acctMigCount"></span><small>${escapeHtml(t('acct_mig_note'))}</small></div></div>
+    <div class="modal-actions"><button type="button" data-a="all">${escapeHtml(t('acct_mig_all'))}</button><button type="button" data-a="later">${escapeHtml(t('acct_mig_later'))}</button><button type="button" data-a="save" class="primary">${escapeHtml(t('acct_mig_save'))}</button></div></div>`;
+  document.body.appendChild(scrim);
+  const countEl=scrim.querySelector('#acctMigCount'), saveBtn=scrim.querySelector('[data-a="save"]'), allBtn=scrim.querySelector('[data-a="all"]');
+  const upd=()=>{
+    countEl.textContent=t('acct_mig_count',{a:sel.size,b:items.length});
+    saveBtn.disabled=!sel.size;
+    allBtn.textContent=sel.size===items.length&&items.length?t('acct_mig_none'):t('acct_mig_all');
+    scrim.querySelectorAll('.acct-mig-tile').forEach(el=>{ const on=sel.has(+el.dataset.i); el.classList.toggle('on',on); el.querySelector('.acct-check').setAttribute('aria-checked',on?'true':'false'); });
+  };
+  scrim.querySelectorAll('.acct-check').forEach(b=>b.addEventListener('click',(e)=>{ e.stopPropagation(); const i=+b.closest('.acct-mig-tile').dataset.i; if(sel.has(i)) sel.delete(i); else sel.add(i); upd(); }));
+  allBtn.addEventListener('click',()=>{ if(sel.size===items.length) sel.clear(); else items.forEach((_,i)=>sel.add(i)); upd(); });
+  scrim.querySelector('[data-a="later"]').addEventListener('click',()=>scrim.remove());
+  bindScrimDismiss(scrim,()=>scrim.remove());
+  saveBtn.addEventListener('click',()=>{
+    const m=acctMap(); let n=0;
+    sel.forEach(i=>items[i].ids.forEach(id=>{ m[id]='microsoft'; n++; }));
+    try{ localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); }catch(e){}
+    scrim.remove(); showToast(t('acct_mig_done_toast',{n})); refreshAcctUI();
+  });
+  upd();
+}
 /* ============================================================
    BOARD IMPORT / EXPORT
    ============================================================ */
