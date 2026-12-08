@@ -201,6 +201,7 @@ try{
   }
 }catch(e){}
 </script>
+<script>try{if(localStorage.getItem('notua-g2')==='1')document.documentElement.setAttribute('data-g2','1');}catch(e){}</script>
 <style>
   :root{
     --vv-top:0px; --vv-height:100%;
@@ -4862,22 +4863,217 @@ try{
      Ablauf: Logo-Zeichen poppt → "NOTUA" wird aufgezogen → Tagline wird getippt → Buttons blenden ein → die Boards
      hüpfen einmal kurz nacheinander hoch und runter → fertig. Alle Klassen werden danach wieder entfernt. */
   #homeView.home-intro .logo-dot, #homeView.home-intro #homeWordmark h1,
-  #homeView.home-intro .board-count, #homeView.home-intro .folder-toolbar > *{opacity:0;}
+  #homeView.home-intro .board-count, #homeView.home-intro .folder-toolbar > *,
+  #homeView.home-intro .sync-hint-banner, #homeView.home-intro #boardGrid > *{opacity:0;}
   #homeView.home-intro .tagline{visibility:hidden;}
   #homeView.home-intro.hi-type .tagline{visibility:visible;}
-  #homeView.hi-dot .logo-dot{animation:hiDot .75s cubic-bezier(.34,1.56,.64,1) both;}
-  #homeView.hi-title #homeWordmark h1{animation:hiTitle .6s cubic-bezier(.22,1,.36,1) both;}
-  #homeView.hi-btns .board-count, #homeView.hi-btns .folder-toolbar > *{animation:hiFade .55s cubic-bezier(.22,1,.36,1) both;}
-  #homeView.hi-btns .folder-toolbar > :nth-child(2){animation-delay:.08s;}
-  #homeView.hi-btns .folder-toolbar > :nth-child(3){animation-delay:.16s;}
+  #homeView.home-intro.home-view-enter .home-header, #homeView.home-intro.home-view-enter .home-main{animation:none;}
+  /* 1) Das Logo-Zeichen schießt als Kreis herein, quetscht sich, springt einmal hoch, landet als Quadrat und sendet einen Ring aus */
+  #homeView.hi-dot .logo-dot{animation:hiDot .78s cubic-bezier(.3,1.2,.4,1) both, hiRing .6s .36s ease-out both;}
+  /* 2) "NOTUA" wird von links aufgezogen */
+  #homeView.hi-title #homeWordmark h1{animation:hiTitle .46s cubic-bezier(.22,1,.36,1) both;}
+  /* 3) Buttons federn nacheinander herein */
+  #homeView.hi-btns .board-count{animation:hiFade .35s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-btns .folder-toolbar > *{animation:hiPop .4s cubic-bezier(.34,1.56,.64,1) both;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(2){animation-delay:.06s;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(3){animation-delay:.12s;}
+  #homeView.hi-btns .sync-hint-banner{animation:hiFade .4s .15s cubic-bezier(.22,1,.36,1) both;}
   .tagline.hi-typing::after{content:''; display:inline-block; width:2px; height:1em; margin-left:2px; background:var(--accent); vertical-align:-0.15em; animation:hiCaret .6s steps(1) infinite;}
-  .hi-wave{animation:hiWave .6s cubic-bezier(.45,0,.25,1) both;}
-  @keyframes hiDot{0%{opacity:0; transform:scale(0) rotate(-120deg); border-radius:50%;} 55%{opacity:1; transform:scale(1.55) rotate(10deg); border-radius:50%;} 100%{opacity:1; transform:scale(1) rotate(0); border-radius:3px;}}
-  @keyframes hiTitle{0%{opacity:0; clip-path:inset(0 100% 0 0); transform:translateX(-10px);} 100%{opacity:1; clip-path:inset(0 -6px 0 0); transform:none;}}
-  @keyframes hiFade{0%{opacity:0; transform:translateY(8px);} 100%{opacity:1; transform:none;}}
+  /* 4) Boards blenden nacheinander ein (Reihenfolge per Inline-Verzögerung) */
+  .hi-tile{animation:hiTile .4s cubic-bezier(.22,1,.36,1) both;}
+  @keyframes hiDot{
+    0%{opacity:0; transform:scale(0) rotate(-200deg); border-radius:50%;}
+    30%{opacity:1; transform:scale(1.7) rotate(20deg); border-radius:50%;}
+    48%{transform:scale(.8,1.15) rotate(0); border-radius:40%;}
+    66%{transform:translateY(-12px) scale(1.08,.94); border-radius:30%;}
+    82%{transform:translateY(0) scale(1.14,.86); border-radius:3px;}
+    100%{opacity:1; transform:none; border-radius:3px;}}
+  @keyframes hiRing{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent);} 100%{box-shadow:0 0 0 18px color-mix(in srgb, var(--accent) 0%, transparent);}}
+  @keyframes hiTitle{0%{opacity:0; clip-path:inset(0 100% 0 0); transform:translateX(-18px); letter-spacing:.18em;} 100%{opacity:1; clip-path:inset(0 -6px 0 0); transform:none; letter-spacing:inherit;}}
+  @keyframes hiFade{0%{opacity:0; transform:translateY(6px);} 100%{opacity:1; transform:none;}}
+  @keyframes hiPop{0%{opacity:0; transform:scale(.6) translateY(6px);} 100%{opacity:1; transform:none;}}
+  @keyframes hiTile{0%{opacity:0; transform:translateY(14px) scale(.96);} 100%{opacity:1; transform:none;}}
   @keyframes hiCaret{50%{opacity:0;}}
-  @keyframes hiWave{0%{transform:translateY(0);} 38%{transform:translateY(-8px);} 100%{transform:translateY(0);}}
 
+
+
+  /* =====================================================================================================
+     v2.4.193 — FORM-SYSTEM: Apple-Kurve + Platz für Text
+     1) Standard sind normale Kreisbogen-Ecken (G1). Mit dem Geheimcode "functiong2" (nochmal eingeben = aus) laufen
+        alle Ecken als "Superellipse" (corner-shape, html[data-g2]): die Krümmung läuft zur geraden Kante hin auf 0 aus
+        (G2/C2-stetig, wie Apples kontinuierliche Ecken). Echte Kreise (border-radius:50%) und Kapseln (999px) bleiben
+        dabei rund. Browser ohne corner-shape zeigen weiter normale Rundungen.
+     2) Der Look-Finder-Radius (--d-radius, 0–64 px) gilt für alle Flächen UND alle Knöpfe/Felder. Der Innenabstand
+        (--d-inset) wächst mit, damit Text und Icons nie in eine Kurve laufen; Knöpfe bekommen mehr Luft nach links/rechts.
+     ===================================================================================================== */
+  :root{ --sq:superellipse(2.3); --pad-ctl:calc(var(--d-inset,0px) * .55); }
+  @supports (corner-shape:squircle){
+    html[data-g2] *{corner-shape:var(--sq);}
+    html[data-g2] :is(#bootSplash .bs-pic em,
+      #drawerBlanketSection .dsm-layer-bg-color,
+      .acct-check,
+      .acct-radio,
+      .acct-switch i,
+      .blanket-bg-input,
+      .blanket-colorwheel-pop #bcwCanvas,
+      .blanket-dock-wheel-swatch,
+      .blanket-pen,
+      .blanket-thickness-dot,
+      .board-color-dot,
+      .busy-bar,
+      .busy-bar-spinner,
+      .cal-day-dots span,
+      .cal-item-dot,
+      .carousel-dot,
+      .carousel-nav,
+      .cc-add-cover-btn,
+      .cc-remove-cover,
+      .cluster-outline-badge,
+      .col-add-btn,
+      .connect-source-badge,
+      .cp-history-swatch,
+      .date-badge .gcal-mark,
+      .dm-switch i,
+      .dm-tab,
+      .dp-card .dp-chip,
+      .dp-lcircle,
+      .drag-ripple,
+      .eyedrop-pill,
+      .eyedrop-pill-dot,
+      .family-btn,
+      .family-ring,
+      .family-thumb-remove,
+      .field-done-btn,
+      .folder-reconnect-close,
+      .gcal-linkbar .gcal-linkdot,
+      .gs-dots i,
+      .gs-finger,
+      .gs-ripple,
+      .home-bulk-bar,
+      .home-bulk-bar button,
+      .home-loading,
+      .home-loading-spin,
+      .ig-tab,
+      .imgdrop-demo-tray,
+      .insp-close,
+      .insp-switch,
+      .insp-trash-btn,
+      .lf-bgp-aurora i,
+      .lf-bgp-bubbles i,
+      .lf-bgp-fireflies i,
+      .lf-bgp-liquid i,
+      .lf-bgp-space i,
+      .lf-pal .d,
+      .lf-prev .lf-spark,
+      .lf-sw i,
+      .lp-ring,
+      .psp-sw,
+      .pt-dot,
+      .reveal-overlay,
+      .strava-reload-btn,
+      .swatch,
+      .sync-chip-dot,
+      .sync-hint-actions .sh-close,
+      .sync-now,
+      .sync-panel-state,
+      .sync-row-dot,
+      .table-ampel-dot,
+      .table-ampel-popover button,
+      .table-tint-popover button,
+      .theme-preset-btn .tp-sw i,
+      .tile-go-btn,
+      .tile-logo-remove-btn,
+      .tools-sheet-handle,
+      .tour-tooltip-close,
+      .update-pill,
+      .wn-demo-colors .wn-swatch,
+      .wn-demo-dragfolder .wn-drop-dot,
+      .wordmark:active .logo-dot,
+      .wordmark:hover .logo-dot,
+      .wow-portrait){corner-shape:round;}
+    html[data-g2] :is([style*="border-radius:50%"], [style*="border-radius: 50%"], [style*="border-radius:999"], [style*="border-radius: 999"], [style*="border-radius:100%"]){corner-shape:round;}
+  }
+
+  /* --- Knöpfe: gleiche Höhe-Grundlage, Rundung folgt dem Look-Finder, seitlicher Abstand wächst mit --- */
+  html[data-d-radius] :is(.modal-actions button, .sh-primary, .sh-secondary, .gcal-type-btn, .gcal-reminder-chip, .acct-link, .btn){
+    border-radius:var(--d-radius);}
+  html[data-d-radius] :is(.modal-actions button, .sh-primary, .sh-secondary, .gcal-reminder-chip, .acct-link, .btn){padding-inline:calc(var(--pad-x,14px) + var(--pad-ctl));}
+  html[data-d-radius] .modal-actions button{--pad-x:16px; min-height:38px;}
+  html[data-d-radius] .sh-primary, html[data-d-radius] .sh-secondary{--pad-x:12px; min-height:30px;}
+  html[data-d-radius] .gcal-type-btn{--pad-x:6px; padding-inline:6px; min-height:38px;}
+  html[data-d-radius] .gcal-reminder-chip{--pad-x:12px; min-height:30px;}
+  html[data-d-radius] :is(.icon-btn, .sh-close, .sync-btn, .del-btn){border-radius:var(--d-radius);}
+  html[data-d-radius] .acct-btn{padding-inline:calc(5px + var(--pad-ctl)) calc(11px + var(--pad-ctl));}
+  html[data-d-radius] .folder-btn:not(.acct-btn){padding-inline:calc(11px + var(--pad-ctl));}
+
+  /* --- Felder: einzeilig folgen dem Radius (Kapsel), mehrzeilig bleiben maßvoll --- */
+  html[data-d-radius] :is(.date-badge, .gcal-field-input, .modal input[type="text"], .modal input[type="search"], .modal input[type="email"], .modal input[type="url"], .modal input[type="number"], .modal input[type="date"], .modal input[type="time"], .modal select){
+    border-radius:var(--d-radius); padding-inline:calc(11px + var(--pad-ctl));}
+  html[data-d-radius] :is(.gcal-modal textarea, .modal textarea){border-radius:min(var(--d-radius),22px); padding:calc(9px + var(--pad-ctl) * .6) calc(11px + var(--pad-ctl));}
+
+  /* --- Flächen, die bisher keinen Radius vom Look-Finder bekamen --- */
+  html[data-d-radius] .sync-hint-banner{border-radius:min(var(--d-radius),26px); padding:calc(8px + var(--d-inset,0px) * .25) calc(14px + var(--d-inset,0px) * .45);}
+  @media (max-width:640px){ html[data-d-radius] .tools-sheet{border-radius:min(var(--d-radius),32px) min(var(--d-radius),32px) 0 0; padding-inline:calc(16px + var(--d-inset,0px) * .4);} }
+  @media (min-width:641px){
+    html[data-d-radius] .tools-sheet{border-radius:min(var(--d-radius),28px); padding:calc(6px + var(--d-inset,0px) * .3);}
+    html[data-d-radius] .tools-sheet-card{border-radius:min(var(--d-radius),22px); padding-inline:calc(9px + var(--d-inset,0px) * .45);}
+    html[data-g2][data-d-pill] .tools-sheet-card{corner-shape:round;}
+  }
+  html[data-d-radius] .acct-menu{width:min(calc(350px + var(--d-inset,0px) * 1.3),calc(100vw - 24px)); border-radius:min(var(--d-radius),36px); padding:calc(10px + var(--d-inset,0px) * .3) calc(10px + var(--d-inset,0px) * .3);}
+  html[data-d-radius] .acct-row, html[data-d-radius] .acct-switch-row, html[data-d-radius] .acct-item{border-radius:min(var(--d-radius),26px); padding-inline:calc(10px + var(--d-inset,0px) * .25);}
+  html[data-d-radius] .tools-sheet-card{border-radius:min(var(--d-radius),26px);}
+  html[data-d-radius] .acct-mig-tile{border-radius:min(var(--d-radius),44px); padding:calc(12px + var(--d-inset,0px) * .8) calc(14px + var(--d-inset,0px) * .8);}
+  html[data-d-radius] .acct-mig-grid{padding:calc(3px + var(--d-inset,0px) * .2);}
+  html[data-d-radius] .acct-beta, html[data-d-radius] .acct-badge{border-radius:min(calc(var(--d-radius) * .5),50%);}
+
+  /* --- Kapsel-Modus: ab ~20 px Radius sind einzeilige Knöpfe/Felder echte Kapseln (Halbkreis-Enden wie bei Apple).
+     Eine Superellipse mit vollem Radius würde sie sonst zu runden Rechtecken machen. --- */
+  @supports (corner-shape:squircle){
+    html[data-g2][data-d-pill] :is(.modal-actions button, .sh-primary, .sh-secondary, .gcal-type-btn, .gcal-reminder-chip, .acct-link,
+      .gcal-field-input, .modal input[type="text"], .modal input[type="search"], .modal input[type="email"], .modal input[type="url"], .modal input[type="number"], .modal input[type="date"], .modal input[type="time"], .modal select){corner-shape:round;}
+  }
+
+  /* --- Dialoge: Wörter nie mitten im Wort trennen, Datum/Uhrzeit haben immer Platz (brechen sonst in die nächste Zeile) --- */
+  .modal button, .modal .gcal-type-btn{overflow-wrap:normal; word-break:normal; hyphens:none;}
+  .gcal-datetime-row{flex-wrap:wrap; row-gap:8px;}
+  .gcal-datetime-row input[type="date"]{flex:1 1 100%;}
+  .gcal-datetime-row input[type="time"]{flex:1 1 6.2em;}
+  .gcal-modal .gcal-field-input, .gcal-modal textarea{background:var(--surface-2);}
+  .acct-check{top:calc(50% + 4px);}
+  html[data-d-radius] .acct-mig-tile{padding:calc(12px + var(--d-inset,0px) * .5) calc(14px + var(--d-inset,0px) * .8);}
+  /* Datum-Plakette über der Karte: rückt mit runderen Ecken am oberen Rand nach innen, statt in der leeren Ecke zu hängen */
+  html[data-d-radius] .date-badge{left:calc(8px + var(--d-radius) * .5); border-radius:var(--d-radius); padding-inline:calc(10px + var(--d-inset,0px) * .2);}
+  /* Kachel-Icons (Sync, Exportieren, Löschen): rücken mit dem Radius von der Ecke weg und werden mit rund */
+  html[data-d-radius] .tile-actions{top:max(10px, calc(var(--d-radius) * .3)); right:max(10px, calc(var(--d-radius) * .3));}
+  html[data-d-radius] .tile-actions button{border-radius:var(--d-radius);}
+  .acct-row-text{min-width:0;} .acct-row-text > *{overflow:hidden; text-overflow:ellipsis;}
+  .acct-link{flex:none; white-space:nowrap;}
+  html[data-d-radius] .gcal-modal.modal{padding:calc(20px + var(--d-inset,0px) * .3);}
+  html[data-d-radius] .gcal-modal :is(input[type="date"], input[type="time"]){padding-inline:calc(9px + var(--pad-ctl) * .35);}
+  .gcal-datetime-row input[type="time"]{flex:1 1 7.6em;}
+  /* Board-Symbol auf der Kachel und Werkzeug-Leiste am Handy folgen ebenfalls dem Look-Finder */
+  html[data-d-radius] .board-badge{border-radius:min(calc(var(--d-radius) * .55),50%);}
+  html[data-d-radius] .mobile-drawer .drawer-btn{border-radius:min(var(--d-radius),24px); padding-inline:calc(10px + var(--d-inset,0px) * .3);}
+  html[data-d-radius] .mobile-drawer .drawer-section{padding-inline:calc(10px + var(--d-inset,0px) * .2);}
+  html[data-d-radius] .mobile-drawer button:not(.drawer-btn){border-radius:min(var(--d-radius),24px);}
+  .gcal-modal input[type="time"]{font-size:.8rem;}
+
+  /* --- Sync-Hinweis ("Dieser Browser gleicht nicht mit deinem Konto ab"): dezent, eine schmale Zeile; der lange Text steht als Tooltip --- */
+  .sync-hint-banner{gap:6px 12px; margin:0 auto 14px; padding:7px 10px 7px 14px; border-radius:12px; background:transparent; border:1px solid var(--border); font-size:.8rem;}
+  .sync-hint-banner > svg{width:16px; height:16px; color:var(--muted);}
+  .sync-hint-text{flex-direction:row; align-items:center; gap:8px; min-width:0; flex:1 1 220px;}
+  .sync-hint-text strong{font-size:.8rem; font-weight:500; color:var(--muted);}
+  .sync-hint-text span{display:none;}
+  .sync-hint-actions{gap:6px;}
+  .sync-hint-actions button{padding:5px 11px; font-size:.76rem; border-radius:8px; min-height:30px;}
+  .sync-hint-actions .sh-primary{background:var(--accent-soft); color:var(--accent);}
+  .sync-hint-actions .sh-secondary{border-color:transparent; color:var(--muted);}
+  .sync-hint-actions .sh-close{width:26px; height:26px; min-height:0; padding:0;}
+  @media (max-width:600px){
+    .sync-hint-actions{flex:1 1 100%; justify-content:space-between;}
+    .sync-hint-actions .sh-secondary{display:none;}
+    .sync-hint-banner{padding:8px 10px 8px 12px;}
+  }
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -7021,6 +7217,8 @@ const I18N={
   empty_trash_action:{de:'Ja, alle endgültig löschen',en:'Yes, delete all for good',es:'Sí, eliminar todos definitivamente',da:'Ja, slet alle permanent'},
   toast_trash_emptied:{de:'Papierkorb geleert',en:'Trash emptied',es:'Papelera vaciada',da:'Papirkurv tømt'},
   template_btn_title:{de:'Vorlagen',en:'Templates',es:'Plantillas',da:'Skabeloner'},
+  beta_g2_on_toast:{de:'G2-Kurve an: weiche Apple-Ecken. Code nochmal eingeben schaltet zurück.',en:'G2 curve on: smooth Apple-style corners. Enter the code again to switch back.'},
+  beta_g2_off_toast:{de:'Normale Ecken (G1) wieder an.',en:'Normal corners (G1) back on.'},
   beta_outlook_unlocked_toast:{de:'Outlook-Beta freigeschaltet — im Konto-Menü oben rechts',en:'Outlook beta unlocked — in the account menu at the top right'},
   acct_title:{de:'Konto',en:'Account'},
   acct_cap_account:{de:'Konto · neue Boards landen hier',en:'Account · new boards are saved here'},
@@ -9406,7 +9604,7 @@ function updateSyncHint(){
   if(!st || syncHintSnoozed(st.k)){ el.hidden=true; return; }
   el.dataset.k=st.k;
   document.getElementById('syncHintTitle').textContent=st.title;
-  document.getElementById('syncHintBody').textContent=st.body;
+  document.getElementById('syncHintBody').textContent=st.body; el.title=st.body;
   const label={google:'synchint_btn_google',code:'synchint_btn_code',reconnect:'synchint_btn_reconnect',retry:'synchint_btn_retry'};
   const p=document.getElementById('syncHintPrimary'), s2=document.getElementById('syncHintSecondary');
   p.textContent=t(label[st.primary]); p.dataset.act=st.primary; p.disabled=syncHintBusy;
@@ -10436,6 +10634,7 @@ function applyDesign(){
   const set=(name,on,val)=>{ if(on) root.setAttribute(name,val); else root.removeAttribute(name); };
   const sv=(n,v)=>{ if(v==null) root.style.removeProperty(n); else root.style.setProperty(n,v); };
   set('data-d-radius',D.radius!==null,'1');
+  set('data-d-pill',D.radius!==null && D.radius>=20,'1');
   sv('--d-radius',D.radius!==null?D.radius+'px':null);
   // Ecken → Innenabstand: je runder die Ecken, desto mehr Luft zwischen Text/Icons und dem Rand
   sv('--d-inset',D.radius!==null?(Math.max(0,D.radius-6)*0.4).toFixed(1)+'px':null);
@@ -12308,6 +12507,14 @@ try{
     localStorage.setItem('notua-installs-reset-2411','1');
   }
 }catch(e){}
+// v2.4.193 — Geheimcode "functiong2": schaltet zwischen normalen Kreisbogen-Ecken (G1, Standard) und der weichen
+// Apple-Kurve (G2) um. Der Code funktioniert als Schalter: nochmal eingeben = wieder aus. Gespeichert in notua-g2.
+function toggleG2Curve(){
+  let on=false;
+  try{ on=localStorage.getItem('notua-g2')!=='1'; if(on) localStorage.setItem('notua-g2','1'); else localStorage.removeItem('notua-g2'); }catch(e){}
+  if(on) document.documentElement.setAttribute('data-g2','1'); else document.documentElement.removeAttribute('data-g2');
+  showToast(t(on?'beta_g2_on_toast':'beta_g2_off_toast'));
+}
 function unlockBetaFeature(key){
   try{ localStorage.setItem('notua-beta-'+key,'1'); localStorage.removeItem('notua-betaoff-'+key); }catch(e){}
   applyBetaFeatureVisibility();
@@ -12925,6 +13132,7 @@ function showSecretPasswordModal(){
     // invisible to every normal user until this code is entered once, same unlock-forever-on-this-
     // device pattern as strava/wow/control/template above.
     else if(v==='functionlook'){ scrim.remove(); unlockBetaFeature('look'); showToast(t('beta_look_unlocked_toast')); }
+    else if(v==='functiong2' || v==='functioncurve'){ scrim.remove(); toggleG2Curve(); }
     else if(v==='functionoutlook'){ scrim.remove(); unlockBetaFeature('outlook'); showToast(t('beta_outlook_unlocked_toast')); if(typeof refreshAcctUI==='function') refreshAcctUI(); }
     else if(v==='functionzoomnote'){ scrim.remove(); unlockBetaFeature('zoomnote'); showToast(t('beta_zoomnote_unlocked_toast')); }
     else if(v==='functioninstalls' || v==='functiondownload'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
@@ -17116,27 +17324,30 @@ function playHomeIntro(){
   const cleanup=()=>{
     hv.classList.remove('home-intro','hi-dot','hi-title','hi-type','hi-btns');
     if(tg){ tg.classList.remove('hi-typing'); tg.style.minHeight=''; if(full) tg.textContent=full; }
-    document.querySelectorAll('#boardGrid .hi-wave').forEach(el=>{ el.classList.remove('hi-wave'); el.style.animationDelay=''; });
+    document.querySelectorAll('#boardGrid .hi-tile').forEach(el=>{ el.classList.remove('hi-tile'); el.style.animationDelay=''; });
   };
   hv.classList.add('home-intro');
+  // Den Sync-Hinweis vorher einplanen: sein Platz ist von Anfang an da (unsichtbar), damit beim Einblenden nichts nach unten rutscht.
+  try{ updateSyncHint(); }catch(e){}
   if(tg){ tg.style.minHeight=tg.offsetHeight+'px'; tg.textContent=''; }
   const safety=setTimeout(()=>{ if(alive()) cleanup(); },6500); // Notbremse (z. B. wenn der Tab im Hintergrund pausiert)
   (async()=>{
     try{
-      await wait(380);                 if(!alive()) return; hv.classList.add('hi-dot');
-      await wait(160);                 if(!alive()) return; hv.classList.add('hi-title');
-      await wait(380);                 if(!alive()) return; hv.classList.add('hi-type');
+      await wait(200);                 if(!alive()) return; hv.classList.add('hi-dot');
+      await wait(340);                 if(!alive()) return; hv.classList.add('hi-title');
+      await wait(260);                 if(!alive()) return; hv.classList.add('hi-type');
       if(tg && full){
         tg.classList.add('hi-typing');
-        const step=Math.max(10,Math.min(22,1100/full.length));
+        const step=Math.max(7,Math.min(13,650/full.length));
         for(let k=1;k<=full.length;k++){ if(!alive()) return; tg.textContent=full.slice(0,k); await wait(step); }
         tg.classList.remove('hi-typing');
       }
-      await wait(120);                 if(!alive()) return; hv.classList.add('hi-btns');
-      await wait(650);                 if(!alive()) return;
-      const tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0).slice(0,16);
-      tiles.forEach((el,k)=>{ el.style.animationDelay=(k*0.06)+'s'; el.classList.add('hi-wave'); });
-      await wait(600+tiles.length*60+100);
+      await wait(40);                  if(!alive()) return; hv.classList.add('hi-btns');
+      await wait(280);                 if(!alive()) return;
+      // Boards: kurz warten, falls die Liste noch lädt; dann nacheinander einblenden
+      let tiles=[]; for(let w=0;w<6;w++){ tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0).slice(0,20); if(tiles.length) break; await wait(120); if(!alive()) return; }
+      tiles.forEach((el,k)=>{ el.style.animationDelay=(k*0.06)+'s'; el.classList.add('hi-tile'); });
+      await wait(420+tiles.length*60);
     }catch(e){}
     clearTimeout(safety);
     if(alive()) cleanup();
@@ -17162,7 +17373,7 @@ function revealToHome(originEl){
     pushNavState();
     try{ playHomeIntro(); }catch(e){}
   }, ()=>document.querySelector('#homeWordmark .logo-dot'));
-  if(started) setTimeout(()=>runFirstRunFlow(), isUiDynamicEnabled()?4200:1300); // nach der Start-Animation (siehe playHomeIntro)
+  if(started) setTimeout(()=>runFirstRunFlow(), isUiDynamicEnabled()?4300:1300); // nach der Start-Animation (siehe playHomeIntro)
 }
 function revealToLanding(originEl){
   if(state.screen==='landing' && !landingView.hidden) return;
@@ -17283,7 +17494,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.192';
+const APP_VERSION='2.4.193';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
