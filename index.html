@@ -4869,18 +4869,19 @@ try{
   #homeView.home-intro.hi-type .tagline{visibility:visible;}
   #homeView.home-intro.home-view-enter .home-header, #homeView.home-intro.home-view-enter .home-main{animation:none;}
   /* 1) Das Logo-Zeichen schießt als Kreis herein, quetscht sich, springt einmal hoch, landet als Quadrat und sendet einen Ring aus */
-  #homeView.hi-dot .logo-dot{animation:hiDot .78s cubic-bezier(.3,1.2,.4,1) both, hiRing .6s .36s ease-out both;}
+  #homeView.hi-dot .logo-dot{animation:hiDot .6s cubic-bezier(.3,1.2,.4,1) both, hiRing .45s .26s ease-out both;}
   /* 2) "NOTUA" wird von links aufgezogen */
-  #homeView.hi-title #homeWordmark h1{animation:hiTitle .46s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-title #homeWordmark h1{animation:hiTitle .34s .04s cubic-bezier(.22,1,.36,1) both;}
   /* 3) Buttons federn nacheinander herein */
-  #homeView.hi-btns .board-count{animation:hiFade .35s cubic-bezier(.22,1,.36,1) both;}
-  #homeView.hi-btns .folder-toolbar > *{animation:hiPop .4s cubic-bezier(.34,1.56,.64,1) both;}
-  #homeView.hi-btns .folder-toolbar > :nth-child(2){animation-delay:.06s;}
-  #homeView.hi-btns .folder-toolbar > :nth-child(3){animation-delay:.12s;}
-  #homeView.hi-btns .sync-hint-banner{animation:hiFade .4s .15s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-btns .board-count{animation:hiFade .3s .05s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-btns .folder-toolbar > *{animation:hiPop .32s .06s cubic-bezier(.34,1.56,.64,1) both;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(2){animation-delay:.1s;}
+  #homeView.hi-btns .folder-toolbar > :nth-child(3){animation-delay:.14s;}
+  #homeView.hi-btns .sync-hint-banner{animation:hiFade .3s .12s cubic-bezier(.22,1,.36,1) both;}
+  #homeView.hi-type .tagline{animation:hiFade .3s .1s cubic-bezier(.22,1,.36,1) both;}
   .tagline.hi-typing::after{content:''; display:inline-block; width:2px; height:1em; margin-left:2px; background:var(--accent); vertical-align:-0.15em; animation:hiCaret .6s steps(1) infinite;}
   /* 4) Boards blenden nacheinander ein (Reihenfolge per Inline-Verzögerung) */
-  .hi-tile{animation:hiTile .4s cubic-bezier(.22,1,.36,1) both;}
+  .hi-tile{animation:hiTile .34s cubic-bezier(.22,1,.36,1) both;}
   @keyframes hiDot{
     0%{opacity:0; transform:scale(0) rotate(-200deg); border-radius:50%;}
     30%{opacity:1; transform:scale(1.7) rotate(20deg); border-radius:50%;}
@@ -17418,25 +17419,14 @@ function playHomeIntro(){
   hv.classList.add('home-intro');
   // Den Sync-Hinweis vorher einplanen: sein Platz ist von Anfang an da (unsichtbar), damit beim Einblenden nichts nach unten rutscht.
   try{ updateSyncHint(); }catch(e){}
-  if(tg){ tg.style.minHeight=tg.offsetHeight+'px'; tg.textContent=''; }
-  const safety=setTimeout(()=>{ if(alive()) cleanup(); },9500); // Notbremse (z. B. wenn der Tab im Hintergrund pausiert)
+  const safety=setTimeout(()=>{ if(alive()) cleanup(); },4000); // Notbremse
   (async()=>{
     try{
-      await wait(200);                 if(!alive()) return; hv.classList.add('hi-dot');
-      await wait(340);                 if(!alive()) return; hv.classList.add('hi-title');
-      await wait(260);                 if(!alive()) return; hv.classList.add('hi-type');
-      if(tg && full){
-        tg.classList.add('hi-typing');
-        const step=Math.max(7,Math.min(13,650/full.length));
-        for(let k=1;k<=full.length;k++){ if(!alive()) return; tg.textContent=full.slice(0,k); await wait(step); }
-        tg.classList.remove('hi-typing');
-      }
-      await wait(40);                  if(!alive()) return; hv.classList.add('hi-btns');
-      await wait(280);                 if(!alive()) return;
-      // Boards: kurz warten, falls die Liste noch lädt; dann nacheinander einblenden
-      let tiles=[]; for(let w=0;w<30;w++){ tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0 && !el.classList.contains('skeleton-tile')); if(tiles.length) break; await wait(100); if(!alive()) return; }
-      tiles.forEach((el,k)=>{ el.style.animationDelay=(Math.min(k,12)*0.06)+'s'; el.classList.add('hi-tile'); });
-      await wait(420+Math.min(tiles.length,13)*60);
+      // Alles startet sofort und gleichzeitig: Logo, Titel, Buttons – und die Boards sind gleich von Anfang an dabei (kein Warten).
+      hv.classList.add('hi-dot','hi-title','hi-type','hi-btns');
+      let tiles=[]; for(let w=0;w<30;w++){ tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0 && !el.classList.contains('skeleton-tile')); if(tiles.length) break; await wait(50); if(!alive()) return; }
+      tiles.forEach((el,k)=>{ el.style.animationDelay=(Math.min(k,9)*0.04)+'s'; el.classList.add('hi-tile'); });
+      await wait(700+Math.min(tiles.length,10)*40);
     }catch(e){}
     clearTimeout(safety);
     if(alive()) cleanup();
@@ -17452,8 +17442,8 @@ function playHomeTilesIn(){
   const hv=document.getElementById('homeView'); if(!hv || hv.hidden || hv.classList.contains('home-intro')) return;
   const tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0 && !el.classList.contains('skeleton-tile'));
   if(!tiles.length) return;
-  tiles.forEach((el,k)=>{ el.style.animationDelay=(Math.min(k,12)*0.06)+'s'; el.classList.add('hi-tile'); });
-  setTimeout(()=>{ tiles.forEach(el=>{ el.classList.remove('hi-tile'); el.style.animationDelay=''; }); }, 500+Math.min(tiles.length,13)*60);
+  tiles.forEach((el,k)=>{ el.style.animationDelay=(Math.min(k,9)*0.04)+'s'; el.classList.add('hi-tile'); });
+  setTimeout(()=>{ tiles.forEach(el=>{ el.classList.remove('hi-tile'); el.style.animationDelay=''; }); }, 600+Math.min(tiles.length,10)*40);
 }
 function revealToHome(originEl){
   if(state.screen==='home' && !homeView.hidden) return;
@@ -17476,7 +17466,7 @@ function revealToHome(originEl){
     try{ playHomeIntro(); }catch(e){}
     try{ if(!isUiDynamicEnabled()) playHomeTilesIn(); }catch(e){}
   }, ()=>document.querySelector('#homeWordmark .logo-dot'));
-  if(started) setTimeout(()=>runFirstRunFlow(), isUiDynamicEnabled()?4300:1300); // nach der Start-Animation (siehe playHomeIntro)
+  if(started) setTimeout(()=>runFirstRunFlow(), isUiDynamicEnabled()?1800:1300); // nach der Start-Animation (siehe playHomeIntro)
 }
 function revealToLanding(originEl){
   if(state.screen==='landing' && !landingView.hidden) return;
@@ -17533,8 +17523,8 @@ function showImpressum(){
   scrim.innerHTML=`<div class="modal modal-wide">
     <h4>${t('impressum_title')}</h4>
     <div class="impressum-block">
-      <p>Tom Nüßer<br>Breedlandweg 27<br>24944 Flensburg<br>Deutschland</p>
-      <p style="margin-top:10px;">${t('impressum_contact_label')}: nuessertom@gmail.com</p>
+      <p>Tom Nüßer<br>Toosbüystraße 16<br>24939 Flensburg<br>Deutschland</p>
+      <p style="margin-top:10px;">${t('impressum_contact_label')}: tom@notua.site</p>
       <p style="margin-top:14px;font-size:0.78rem;color:var(--faint);">${t('impressum_legal_note')}</p>
     </div>
     <div class="modal-actions">
