@@ -5169,6 +5169,11 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
 .style-range-row input[type="range"]{flex:1 1 110px; min-width:110px;}
 .dm-val{width:auto; min-width:42px; white-space:nowrap;}
 .modal label, .modal h4, .modal h5{overflow-wrap:break-word;}
+
+/* v2.4.196 — "Neu"-Plakette auf dem zuletzt erstellten Board */
+.board-tile .new-board-pill{flex:none; margin:0 auto 0 10px; padding:2px 9px; border-radius:999px; background:var(--accent); color:var(--accent-ink,#fff); font-size:.66rem; font-weight:650; letter-spacing:.03em; line-height:1.45; white-space:nowrap; animation:newPillIn .4s cubic-bezier(.22,1,.36,1) both;}
+@keyframes newPillIn{from{opacity:0; transform:scale(.7);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion:reduce){ .board-tile .new-board-pill{animation:none;} }
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -6963,6 +6968,7 @@ const I18N={
   r2_link_reset_confirm_body:{de:'Ohne ein Gerät, das den Schlüssel schon kennt, lassen sich die bisherigen Cloud-Daten nicht mehr entschlüsseln — das gilt auch für uns. Zurücksetzen löscht sie endgültig und lässt dieses Gerät frisch starten. Lokal gespeicherte Boards sind davon nicht betroffen.',en:'Without a device that already knows the key, the existing cloud data can no longer be decrypted — by anyone, us included. Resetting deletes it permanently and lets this device start fresh. Locally stored boards are unaffected either way.',es:'Sin un dispositivo que ya conozca la clave, los datos en la nube existentes ya no se pueden descifrar — ni siquiera nosotros podemos hacerlo. Restablecer los elimina definitivamente y permite que este dispositivo empiece de cero. Los tableros guardados localmente no se ven afectados.',da:'Uden en enhed, der allerede kender nøglen, kan de eksisterende cloud-data ikke længere dekrypteres — det gælder også for os. Nulstilling sletter dem permanent og lader denne enhed starte forfra. Lokalt gemte tavler berøres ikke.'},
   r2_link_reset_confirm_submit:{de:'Endgültig zurücksetzen',en:'Reset permanently',es:'Restablecer definitivamente',da:'Nulstil permanent'},
   r2_link_reset_done_toast:{de:'Cloud-Daten zurückgesetzt — dieses Gerät ist jetzt neu eingerichtet',en:'Cloud data reset — this device is now freshly set up',es:'Datos en la nube restablecidos — este dispositivo está recién configurado',da:'Cloud-data nulstillet — denne enhed er nu sat op på ny'},
+  new_board_pill:{de:'Neu',en:'New',es:'Nuevo',da:'Ny'},
   recently_restored_badge:{de:'Kürzlich wiederhergestellt',en:'Recently restored',es:'Restaurado recientemente',da:'Nyligt gendannet'},
   insp_multi_count:{de:'{n} Elemente ausgewählt',en:'{n} items selected',es:'{n} elementos seleccionados',da:'{n} elementer valgt'},
   insp_color_label:{de:'Farbe',en:'Color',es:'Color',da:'Farve'},
@@ -10429,7 +10435,10 @@ function applyBoardOverrides(list){
   if(state.boardOverrides && state.boardOverrides.size){
     for(const b of list){
       const ov=state.boardOverrides.get(b.id);
-      if(ov) Object.assign(b,ov);
+      if(!ov) continue;
+      // Neuere Daten (z. B. später erneut umbenannt, auch auf einem anderen Gerät) gewinnen; eingeholte Overlays verschwinden
+      if((b.updatedAt||0)>(ov.updatedAt||0) || ((b.updatedAt||0)===(ov.updatedAt||0) && b.name===ov.name)){ state.boardOverrides.delete(b.id); continue; }
+      Object.assign(b,ov);
     }
   }
   return list;
@@ -16211,6 +16220,48 @@ function refreshAllTileBadges(){
     renderSourceBadges(tile.querySelector('.tile-source-badges'), tile.dataset.boardId);
   });
 }
+
+/* v2.4.196 — Reihenfolge in der Übersicht
+   - Einzelne Boards: zuletzt geändert zuerst (wie gewohnt), hinter den Projekten.
+   - Während man auf der Übersicht ist, bleibt die Reihenfolge eingefroren: ein Hintergrund-Sync, der ein Board aktualisiert,
+     lässt keine Kachel mehr unter dem Mauszeiger wegspringen. Neu sortiert wird beim nächsten Besuch der Übersicht.
+   - Ein gerade erstelltes Board steht EINMAL ganz vorn (noch vor den Projekten): beim ersten Zurückkehren zur Übersicht nach
+     dem Erstellen. Danach sortiert es sich normal ein (zuletzt geändert, hinter den Projekten).
+   - "Neu"-Plakette: 3 Sitzungen lang (Neustarts mit mindestens 20 Minuten Abstand) oder bis ein weiteres Board erstellt wird. */
+const NEWEST_BOARD_KEY='notua-newest-board';
+const HOME_SESSION_ID=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let homeVisit=0, homeOrderFreeze=null;
+function newestBoardInfo(){ try{ return JSON.parse(localStorage.getItem(NEWEST_BOARD_KEY)||'null'); }catch(e){ return null; } }
+function saveNewestBoardInfo(i){ try{ localStorage.setItem(NEWEST_BOARD_KEY,JSON.stringify(i)); }catch(e){} }
+function markNewestBoard(id){ saveNewestBoardInfo({id,createdSession:HOME_SESSION_ID,createdVisit:homeVisit,sessions:1,lastAt:Date.now()}); }
+(function countNewestBoardSession(){
+  try{
+    const i=newestBoardInfo(); if(!i || i.createdSession===HOME_SESSION_ID) return;
+    if(Date.now()-(i.lastAt||0)>=20*60*1000){ i.sessions=(i.sessions||1)+1; i.lastAt=Date.now(); saveNewestBoardInfo(i); }
+  }catch(e){}
+})();
+function newestBadgeFor(id){ const i=newestBoardInfo(); return !!(i && i.id===id && (i.sessions||1)<=3); }
+// Ganz vorn nur beim ersten Übersichts-Besuch nach dem Erstellen (gleiche Sitzung). Festgehalten wird dieser Besuch erst,
+// wenn die Übersicht wirklich zu sehen ist.
+function newestFrontId(){
+  const i=newestBoardInfo(); if(!i || i.createdSession!==HOME_SESSION_ID) return null;
+  if(i.frontVisit==null){
+    if(state.screen==='home' && homeVisit>(i.createdVisit||0)){ i.frontVisit=homeVisit; saveNewestBoardInfo(i); return i.id; }
+    return i.id;
+  }
+  return i.frontVisit===homeVisit ? i.id : null;
+}
+function homeBoardOrder(a,b){ return ((b.updatedAt||0)-(a.updatedAt||0)) || ((b.createdAt||0)-(a.createdAt||0)) || String(a.id).localeCompare(String(b.id)); }
+function applyHomeOrderFreeze(roots){
+  if(homeOrderFreeze && homeOrderFreeze.visit===homeVisit){
+    const idx=homeOrderFreeze.idx;
+    roots.sort((a,b)=>{ const ia=idx.get(a.id), ib=idx.get(b.id);
+      if(ia==null && ib==null) return homeBoardOrder(a,b);
+      if(ia==null) return -1; if(ib==null) return 1; return ia-ib; });
+  }
+  homeOrderFreeze={visit:homeVisit, idx:new Map(roots.map((b,i)=>[b.id,i]))};
+  return roots;
+}
 let lastHomePaintSig=null;
 async function paintHomeGrid(allIn){
   // Projekte gegen kaputte Einträge absichern (fehlende boardIds o. Ä. hätten die ganze Übersicht abgebrochen)
@@ -16221,13 +16272,13 @@ async function paintHomeGrid(allIn){
   // Boards mid-flight in an optimistic delete (see trashBoard) are excluded here too — otherwise
   // this merge (which still sees the old backend state until the background write lands) would
   // make the tile flicker right back after it was already removed from the UI.
-  const roots=all.filter(b=>!b.parentBoardId && !state.optimisticHidden.has(b.id)).sort((a,b)=>b.updatedAt-a.updatedAt);
+  const roots=applyHomeOrderFreeze(all.filter(b=>!b.parentBoardId && !state.optimisticHidden.has(b.id)).sort(homeBoardOrder));
   // Skip the rebuild entirely if nothing actually changed since the last paint. refreshHome() paints
   // TWICE when a remote source is connected (once instantly from cache, once again once the fresh
   // merge lands — see there) — without this check, that second paint would tear down and recreate
   // every tile's DOM node even when the merge came back identical, which is what made a selected
   // tile's frame flicker off and back on for no visible reason.
-  const sig=roots.map(b=>b.id+':'+(b.updatedAt||0)).join('|')+'##'+state.projects.map(p=>p.id+':'+(p.collapsed?1:0)+':'+(p.color||'')+':'+(p.icon||'')+':'+(p.logo?p.logo.length+p.logo.slice(-16):'')+':'+p.boardIds.join(',')).join('|');
+  const sig=roots.map(b=>b.id+':'+(b.updatedAt||0)).join('|')+'##'+state.projects.map(p=>p.id+':'+(p.collapsed?1:0)+':'+(p.color||'')+':'+(p.icon||'')+':'+(p.logo?p.logo.length+p.logo.slice(-16):'')+':'+p.boardIds.join(',')).join('|')+'##'+(roots.map(b=>b.name).join('|'))+'##'+JSON.stringify(newestBoardInfo())+(newestFrontId()||'');
   if(sig===lastHomePaintSig) return;
   lastHomePaintSig=sig;
   const paintSeq=++homePaintSeq;
@@ -16307,8 +16358,11 @@ async function paintHomeGrid(allIn){
   newTile.innerHTML=`${iconPlus()}<span>${t('new_board_tile')}</span>`;
   newTile.addEventListener('click',createBoardFlow);
   frag.appendChild(newTile);
+  // Gerade erstelltes Board (nur in der Sitzung, in der es erstellt wurde): ganz vorn, noch vor den Projekten
+  const frontId=newestFrontId(), frontIdx=frontId ? standaloneRoots.findIndex(b=>b.id===frontId) : -1;
+  if(frontIdx>=0 && standaloneTiles[frontIdx]) frag.appendChild(standaloneTiles[frontIdx]);
   projectEls.forEach(el=>{ if(el) frag.appendChild(el); });
-  standaloneTiles.forEach(el=>{ if(el) frag.appendChild(el); });
+  standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx) frag.appendChild(el); });
   if(paintSeq!==homePaintSeq) return; // a newer paint started meanwhile — it owns the grid now
   boardGrid.replaceChildren(frag);
   try{ applyAcctTileMarks(); }catch(e){}
@@ -16470,6 +16524,7 @@ async function buildBoardTile(b,opts){
     <div>
       <div class="spine-row">
         <div class="board-badge"></div>
+        ${(!opts.trash && newestBadgeFor(b.id)) ? `<span class="new-board-pill">${escapeHtml(t('new_board_pill'))}</span>` : ''}
         <div class="tile-logo-wrap" ${b.logoImageId?'':'hidden'}>
           <img class="tile-logo" alt="">
           <button class="tile-logo-remove-btn" title="${t('tile_logo_remove_title')}">${iconCross()}</button>
@@ -17338,6 +17393,7 @@ async function createBoardFlow(){
   const b={id:uid(), name:t('untitled_board'), color:null, colorCustom:false, parentBoardId:null, parentCardId:null,
     createdAt:Date.now(), updatedAt:Date.now(), view:{x:0,y:0,zoom:defaultCanvasZoom()}, gridEnabled:true, snapEnabled:true};
   await IDB_DB.putBoard(b);
+  markNewestBoard(b.id);
   try{ if(acctOutlookOn() && acctActive()==='microsoft'){ const m=acctMap(); m[b.id]='microsoft'; localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); } }catch(e){}
   if(!state.boardSources) state.boardSources=new Map();
   state.boardSources.set(b.id,{sources:new Set(['idb']),bestSrc:'idb'});
@@ -17600,6 +17656,16 @@ function promptNewBoardSetup(board){
     scrim.remove();
     board.name=name; board.updatedAt=Date.now();
     if(chosenColor){ board.color=chosenColor; board.colorCustom=true; }
+    // v2.4.196 — Die Übersicht hielt noch die Kopie von VOR dem Umbenennen (refreshHome lief schon beim Erstellen los) und zeigte
+    // beim Zurückgehen kurz "Unbenanntes Board". Jetzt: Kopie in state.boards sofort angleichen und die Änderung als Overlay
+    // merken, bis die gelesenen Daten sie eingeholt haben (applyBoardOverrides räumt es dann selbst weg).
+    const ov={name:board.name, updatedAt:board.updatedAt, color:board.color, colorCustom:board.colorCustom};
+    const ix=state.boards.findIndex(x=>x.id===board.id);
+    if(ix!==-1){ if(state.boards[ix]!==board) Object.assign(state.boards[ix],ov); } else state.boards.push(board);
+    state.boardOverrides.set(board.id,ov);
+    lastHomePaintSig=null;
+    // Die Übersicht liegt (versteckt) noch mit der alten Kachel im DOM und wird beim Zurückgehen erst gezeigt, dann neu gebaut
+    try{ const h=boardGrid.querySelector('.board-tile[data-board-id="'+board.id+'"] h3'); if(h) h.textContent=dispName(board.name); }catch(e){}
     await DB.putBoard(board);
     // Only touch the currently-visible board chrome if this is still the board being looked at —
     // the popup's own async DB write shouldn't stomp on a UI the user has since navigated away from.
@@ -17626,6 +17692,7 @@ async function goHome(){
   applyBlanketBoardChrome(null); // leaving whatever board was open — stop any running stop-motion playback and restore the normal dock/viewctl
   closeMobileCrumbMenu();
   state.screen='home';
+  homeVisit++; // neuer Besuch der Übersicht: Reihenfolge darf sich jetzt neu sortieren
   state.selection.clear();
   closeInspector();
   closeSearchBar();
@@ -18000,7 +18067,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.195';
+const APP_VERSION='2.4.196';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
