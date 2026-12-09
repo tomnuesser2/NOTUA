@@ -5174,6 +5174,166 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
 .board-tile .new-board-pill{flex:none; margin:0 auto 0 10px; padding:2px 9px; border-radius:999px; background:var(--accent); color:var(--accent-ink,#fff); font-size:.66rem; font-weight:650; letter-spacing:.03em; line-height:1.45; white-space:nowrap; animation:newPillIn .4s cubic-bezier(.22,1,.36,1) both;}
 @keyframes newPillIn{from{opacity:0; transform:scale(.7);} to{opacity:1; transform:none;}}
 @media (prefers-reduced-motion:reduce){ .board-tile .new-board-pill{animation:none;} }
+
+/* ===== v2.4.197 — Konten: Status-Ringe, Konto-Knopf, kein eigener Cloud-Sync-Knopf mehr ===== */
+#homeR2SyncBtn{display:none !important;}
+.acct-btn .acct-person{flex:none; opacity:.85;}
+.acct-btn[aria-expanded="true"] svg.acct-person{transform:none;}
+.acct-now{position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 4px; box-sizing:border-box; border-radius:999px; font-size:.62rem; font-weight:800; letter-spacing:.01em; color:#fff; background:#4285F4; line-height:1;}
+.acct-now.o{background:#0F6CBD;}
+.acct-now, .acct-row .acct-badge{--st-c:transparent; box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--st-c); transition:box-shadow .25s;}
+.acct-now.st-green, .acct-row .acct-badge[data-st="green"]{--st-c:#34A853;}
+.acct-now.st-yellow, .acct-row .acct-badge[data-st="yellow"]{--st-c:#F4B400; animation:acctPulse 1.2s ease-in-out infinite;}
+.acct-now.st-red, .acct-row .acct-badge[data-st="red"]{--st-c:#E5484D;}
+.acct-row .acct-badge[data-st="idle"]{--st-c:color-mix(in srgb,#34A853 50%,transparent);}
+@keyframes acctPulse{50%{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px transparent;}}
+@media (prefers-reduced-motion:reduce){ .acct-now.st-yellow, .acct-row .acct-badge[data-st="yellow"]{animation:none;} }
+.acct-row .acct-badge{position:relative; overflow:visible;}
+.acct-row .acct-badge > span{font-size:.66rem;}
+.acct-sup{position:absolute; top:-8px; right:-9px; font:700 10px/1 'IBM Plex Sans',system-ui,sans-serif; color:var(--ink); text-shadow:0 0 2px var(--surface),0 0 2px var(--surface),0 0 3px var(--surface); pointer-events:none;}
+.acct-btn .acct-now{margin-right:6px; overflow:visible; text-overflow:clip;}
+.acct-row .acct-badge{margin-right:5px;}
+html.acct-glogo .acct-now.g, html.acct-glogo .acct-row .acct-badge.g{background:#fff url(/google-g.svg) center/60% no-repeat;}
+html.acct-glogo .acct-now.g .ab-l, html.acct-glogo .acct-row .acct-badge.g .ab-l{visibility:hidden;}
+.acct-row.warn{border-color:color-mix(in srgb,#E5484D 55%,var(--border)); background:color-mix(in srgb,#E5484D 9%,transparent);}
+.acct-row.warn small{color:#E5484D;}
+.acct-ring.g2{border:2.5px solid #34A853;}
+
+/* ===== v2.4.197 — Neue Elemente 2.0 (To-Do, Tabelle, Karte) — ruhiger Look: eine Akzentfarbe, feine Linien ===== */
+.card-ne2{overflow:visible;}
+.card-ne2.tag-none{background:rgba(var(--surface-rgb), var(--tag-alpha));}
+html[data-d-radius] .card-ne2{padding:var(--d-inset);}
+.card-ne2 .ne2-head{padding:9px 12px 2px;}
+.card-ne2 .ne2-head .ne2-title{flex:1; min-width:0; font:inherit; font-size:.88rem; font-weight:700; color:var(--ink); background:none; border:none; outline:none; padding:2px 0;}
+.card-ne2 .ne2-title::placeholder, .card-ne2 .c2-title::placeholder, .card-ne2 input::placeholder{color:var(--card-placeholder-color,var(--faint));}
+.ne2-count{flex:none; font-size:.72rem; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums;}
+.ne2-spacer{flex:1;}
+.ne2-bar{height:3px; margin:6px 12px 4px; border-radius:99px; background:color-mix(in srgb,var(--ink) 9%,transparent); overflow:hidden;}
+.ne2-bar i{display:block; height:100%; width:0; border-radius:inherit; background:var(--accent); transition:width .35s cubic-bezier(.22,1,.36,1);}
+.ne2-list{display:flex; flex-direction:column; padding:2px 6px; position:relative;}
+.ne2-row{position:relative; display:flex; align-items:flex-start; gap:6px; padding:4px 6px; border-radius:7px; transition:background .12s;}
+.ne2-row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);}
+.ne2-row.sub{margin-left:22px;}
+.ne2-row.dragging{opacity:.35;}
+.ne2-grip{flex:none; width:12px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--faint); opacity:0; cursor:grab; touch-action:none; margin-left:-4px;}
+.ne2-row:hover .ne2-grip{opacity:.8;}
+@media (pointer:coarse){ .ne2-grip{opacity:.55;} }
+.ne2-fold, .ne2-fold-sp{flex:none; width:16px; height:20px;}
+.ne2-fold{display:flex; align-items:center; justify-content:center; padding:0; border:0; background:none; color:var(--muted); cursor:var(--custom-pointer-cursor,pointer); transform:rotate(90deg); transition:transform .18s;}
+.ne2-row.folded .ne2-fold{transform:none;}
+.ne2-check{flex:none; width:18px; height:18px; margin-top:1px; padding:0; border-radius:50%; border:1.6px solid color-mix(in srgb,var(--muted) 75%,transparent); background:transparent; color:transparent; display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer); transition:background .15s,border-color .15s,color .15s,transform .15s cubic-bezier(.34,1.56,.64,1);}
+.ne2-check:active{transform:scale(.82);}
+.ne2-check[aria-checked="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink,#fff);}
+.ne2-check.pop{animation:ne2Pop .32s cubic-bezier(.34,1.56,.64,1);}
+@keyframes ne2Pop{40%{transform:scale(1.22);}}
+.ne2-text{flex:1; min-width:0; min-height:20px; font-size:.86rem; line-height:1.45; color:var(--ink); outline:none; white-space:pre-wrap; overflow-wrap:anywhere; cursor:text;}
+.ne2-text:empty::before{content:attr(data-placeholder); color:var(--card-placeholder-color,var(--faint));}
+.ne2-row.done > .ne2-text{color:var(--muted); text-decoration:line-through; text-decoration-color:color-mix(in srgb,var(--muted) 70%,transparent);}
+.ne2-sub{flex:none; font-size:.7rem; font-weight:600; color:var(--muted); padding:2px 7px; border-radius:99px; background:color-mix(in srgb,var(--ink) 7%,transparent); font-variant-numeric:tabular-nums;}
+.ne2-note-btn{flex:none; width:24px; height:22px; margin:-1px -2px 0 0; padding:0; border:0; border-radius:6px; background:none; color:var(--faint); display:flex; align-items:center; justify-content:center; opacity:0; cursor:var(--custom-pointer-cursor,pointer); position:relative; transition:opacity .12s,color .12s,background .12s;}
+.ne2-row:hover .ne2-note-btn, .ne2-note-btn.has, .ne2-note-btn.open, .ne2-head .ne2-note-btn{opacity:1;}
+@media (pointer:coarse){ .ne2-note-btn{opacity:.6;} }
+.ne2-note-btn:hover, .ne2-note-btn.open{color:var(--ink); background:color-mix(in srgb,var(--ink) 8%,transparent);}
+.ne2-note-btn.has{color:var(--accent);}
+.ne2-note-btn.has::after{content:''; position:absolute; top:2px; right:3px; width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 1.5px var(--surface);}
+.ne2-drop{position:absolute; left:10px; right:10px; height:2px; border-radius:2px; background:var(--accent); opacity:0; pointer-events:none; transform:translateY(-1px);}
+.ne2-drop.on{opacity:1;}
+.ne2-add{display:flex; align-items:center; gap:8px; margin:2px 6px 8px; padding:5px 8px; border-radius:7px; color:var(--faint); cursor:text;}
+.ne2-add:focus-within{background:color-mix(in srgb,var(--ink) 5%,transparent);}
+.ne2-add-ico{flex:none; width:18px; display:flex; justify-content:center;}
+.ne2-add input{flex:1; min-width:0; border:0; background:none; outline:none; font:inherit; font-size:.86rem; color:var(--ink); padding:0;}
+.card-todo2.ne2-alldone .ne2-bar i{background:#34A853;}
+
+/* Anmerkung: gleitet aus der Karte heraus */
+.ne2-note{position:absolute; top:0; width:280px; box-sizing:border-box; padding:12px 12px 10px; display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:inherit; box-shadow:0 18px 44px -14px var(--shadow-lg,rgba(0,0,0,.35)); z-index:5; cursor:default; animation:ne2NoteIn .3s cubic-bezier(.22,1,.36,1) both;}
+.ne2-note[data-side="right"]{left:calc(100% + 10px); transform-origin:left top; --ne2-from:translateX(-26px);}
+.ne2-note[data-side="left"]{right:calc(100% + 10px); transform-origin:right top; --ne2-from:translateX(26px);}
+.ne2-note[data-side="below"]{top:calc(100% + 10px); left:0; width:100%; transform-origin:top center; --ne2-from:translateY(-18px);}
+.ne2-note.closing{animation:ne2NoteOut .2s ease both;}
+@keyframes ne2NoteIn{from{opacity:0; transform:var(--ne2-from) scale(.97); clip-path:inset(0 0 0 0 round 12px);} to{opacity:1; transform:none;}}
+@keyframes ne2NoteOut{to{opacity:0; transform:var(--ne2-from) scale(.97);}}
+@media (prefers-reduced-motion:reduce){ .ne2-note, .ne2-note.closing{animation:none;} }
+.ne2-note-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.ne2-note-kicker{font-size:.66rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+.ne2-note-close{width:24px; height:24px; padding:0; border:0; border-radius:50%; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer);}
+.ne2-note-close:hover{background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink);}
+.ne2-note-for{font-size:.9rem; color:var(--ink); overflow-wrap:anywhere;}
+.ne2-note textarea{width:100%; box-sizing:border-box; min-height:120px; resize:none; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink); font:inherit; font-size:.85rem; line-height:1.5; padding:9px 10px; outline:none;}
+.ne2-note textarea:focus{border-color:color-mix(in srgb,var(--accent) 60%,var(--border));}
+html[data-d-radius] .ne2-note textarea{border-radius:min(var(--d-radius),14px);}
+.ne2-note-foot{font-size:.7rem; color:var(--faint);}
+
+/* Tabelle 2.0 */
+.t2-wrap{margin:6px 8px 0; overflow-x:auto; overflow-y:visible; scrollbar-width:thin;}
+.t2{border-collapse:separate; border-spacing:0; width:100%; font-size:.84rem; color:var(--ink);}
+.t2 th, .t2 td{text-align:left; vertical-align:top; padding:0;}
+.t2-th{border-bottom:1px solid var(--border); min-width:84px; max-width:320px;}
+.t2-hcell{display:flex; align-items:center; gap:2px; padding:6px 4px 6px 8px;}
+.t2-hname{flex:1; min-width:0; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); outline:none; cursor:text; overflow-wrap:anywhere;}
+.t2-hname:empty::before{content:attr(data-placeholder); color:var(--faint);}
+.t2-hmenu{flex:none; width:20px; height:20px; padding:0; border:0; border-radius:5px; background:none; color:var(--faint); display:flex; align-items:center; justify-content:center; opacity:0; cursor:var(--custom-pointer-cursor,pointer);}
+.t2-th:hover .t2-hmenu, .t2-hmenu:focus{opacity:1;}
+@media (pointer:coarse){ .t2-hmenu{opacity:.7;} }
+.t2-hmenu:hover{background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink);}
+.t2-td{border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent); min-width:84px; max-width:320px;}
+.t2 tbody tr:hover .t2-td{background:color-mix(in srgb,var(--ink) 3.5%,transparent);}
+.t2 tbody tr:last-child .t2-td{border-bottom:0;}
+.t2 tbody tr.dragging{opacity:.4;}
+.t2 tbody tr.drop-before .t2-td{box-shadow:inset 0 2px 0 var(--accent);}
+.t2-c{padding:6px 8px; min-height:20px; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; cursor:text; border-radius:4px;}
+.t2-c:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent); background:color-mix(in srgb,var(--accent) 6%,transparent);}
+.t2-number .t2-c, .t2-number .t2-hname, td.t2-sum{text-align:right; font-variant-numeric:tabular-nums;}
+.t2-c.bad{color:#E5484D;}
+.t2-check{text-align:center !important;}
+.t2-check .ne2-check{margin:6px auto;}
+.t2-date{width:100%; box-sizing:border-box; border:0; background:none; color:var(--ink); font:inherit; font-size:.82rem; padding:5px 6px; outline:none; border-radius:4px; color-scheme:light dark;}
+.t2-date:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent);}
+.t2-rh{width:14px; padding:0 !important;}
+.t2-grip{display:flex; align-items:center; justify-content:center; width:14px; height:30px; color:var(--faint); opacity:0; cursor:grab; touch-action:none;}
+.t2 tbody tr:hover .t2-grip{opacity:.8;}
+.t2-rowdel{width:22px;}
+.t2-rowdel button{width:22px; height:30px; padding:0; border:0; background:none; color:var(--faint); opacity:0; display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer);}
+.t2 tbody tr:hover .t2-rowdel button{opacity:.8;}
+.t2-rowdel button:hover{color:#E5484D;}
+.t2-addcol{width:28px; border-bottom:1px solid var(--border); vertical-align:middle !important;}
+.t2-addcol button{width:24px; height:24px; margin:3px 2px; padding:0; border:0; border-radius:6px; background:none; color:var(--faint); display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer);}
+.t2-addcol button:hover, .t2-addrow:hover{color:var(--ink); background:color-mix(in srgb,var(--ink) 7%,transparent);}
+td.t2-sum{padding:6px 8px; font-size:.76rem; font-weight:700; color:var(--muted); border-top:1px solid var(--border);}
+.t2-addrow{display:flex; align-items:center; gap:6px; margin:4px 10px 10px; padding:5px 8px; border:0; border-radius:7px; background:none; color:var(--faint); font:inherit; font-size:.8rem; cursor:var(--custom-pointer-cursor,pointer); align-self:flex-start;}
+.t2-menu{position:absolute; z-index:20; min-width:170px; padding:6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 16px 38px -12px var(--shadow-lg,rgba(0,0,0,.35)); display:flex; flex-direction:column; animation:modalIn .16s ease both;}
+.t2-menu button{border:0; background:none; text-align:left; font:inherit; font-size:.8rem; color:var(--ink); padding:7px 9px; border-radius:6px; cursor:var(--custom-pointer-cursor,pointer);}
+.t2-menu button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);}
+.t2-menu button.sel{color:var(--accent); font-weight:700;}
+.t2-menu button.sel::after{content:' ✓';}
+.t2-menu button.danger{color:#E5484D;}
+.t2-menu-cap{font-size:.64rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:4px 9px 3px;}
+.t2-menu-sep{height:1px; background:var(--border); margin:4px 2px;}
+html[data-d-radius] .t2-menu{border-radius:min(var(--d-radius),16px);}
+html[data-d-radius] .t2-menu button{border-radius:min(calc(var(--d-radius) * .6),10px);}
+
+/* Karte 2.0 */
+.c2-cover{position:relative; height:120px; margin:-1px -1px 0; border-radius:inherit; border-bottom-left-radius:0; border-bottom-right-radius:0; overflow:hidden; flex:none;}
+.c2-cover img{width:100%; height:100%; object-fit:cover; display:block;}
+.c2-cover-x{position:absolute; top:8px; right:8px; width:26px; height:26px; padding:0; border:0; border-radius:50%; background:rgba(0,0,0,.45); color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .15s; cursor:var(--custom-pointer-cursor,pointer);}
+.card-card2:hover .c2-cover-x{opacity:1;}
+.c2-icon{width:26px; height:24px; padding:0; border:0; border-radius:6px; background:none; color:var(--faint); display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer);}
+.c2-icon:hover{color:var(--ink); background:color-mix(in srgb,var(--ink) 8%,transparent);}
+.c2-title{font:inherit; font-size:1rem; font-weight:700; color:var(--ink); background:none; border:0; outline:none; padding:4px 14px 2px; width:100%; box-sizing:border-box;}
+.c2-tags{display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:4px 14px 2px;}
+.c2-tag{display:inline-flex; align-items:center; gap:3px; padding:2px 4px 2px 9px; border-radius:99px; font-size:.72rem; font-weight:600; color:var(--accent); background:color-mix(in srgb,var(--accent) 13%,transparent);}
+.c2-tag-x{width:16px; height:16px; padding:0; border:0; border-radius:50%; background:none; color:inherit; opacity:.55; display:flex; align-items:center; justify-content:center; cursor:var(--custom-pointer-cursor,pointer);}
+.c2-tag-x:hover{opacity:1; background:color-mix(in srgb,var(--accent) 20%,transparent);}
+.c2-tag-x svg{width:9px; height:9px;}
+.c2-tag-add{flex:1 1 70px; min-width:70px; border:0; background:none; outline:none; font:inherit; font-size:.74rem; color:var(--ink); padding:3px 2px;}
+.c2-text{padding:6px 14px; min-height:22px; font-size:.86rem; line-height:1.55; color:var(--ink); outline:none; overflow-wrap:anywhere; cursor:text;}
+.c2-text:empty::before{content:attr(data-placeholder); color:var(--card-placeholder-color,var(--faint));}
+.c2-text ul, .c2-text ol{margin:2px 0; padding-left:20px;}
+.c2-todo{margin:4px 8px 4px; padding-top:4px; border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent);}
+.c2-todo-head{display:flex; align-items:center; gap:8px; padding:2px 6px 0;}
+.c2-todo-head .ne2-bar{flex:1; margin:0;}
+.c2-todo.empty .c2-todo-head{display:none;}
+.c2-items{display:flex; flex-direction:column; padding-top:2px;}
+.c2-todo .ne2-add{margin:0 0 6px;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -5243,19 +5403,25 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
   <div class="acct-backdrop" id="homeAcctBackdrop" hidden></div>
   <div class="acct-menu" id="homeAcctMenu" hidden role="dialog" aria-label="Konto">
     <div class="acct-cap" id="acctCapAccount">Konto</div>
-    <button type="button" class="acct-row" id="acctRowGoogle" data-acct="google">
-      <span class="acct-badge g">G</span>
-      <span class="acct-row-text"><b>Google</b><small id="acctGoogleSub"></small></span>
+    <div class="acct-row" id="acctRowGoogle" data-acct="google" role="button" tabindex="0">
+      <span class="acct-badge g"><span>G</span></span>
+      <span class="acct-row-text"><b id="acctGoogleName">Google</b><small id="acctGoogleSub"></small></span>
+      <button type="button" class="acct-link" id="acctGoogleLink" hidden></button>
       <span class="acct-radio" aria-hidden="true"></span>
-    </button>
+    </div>
     <div id="acctOutlookBlock" hidden>
-      <div class="acct-row" id="acctRowOutlook" data-acct="microsoft" role="button" tabindex="0">
-        <span class="acct-badge o">O</span>
-        <span class="acct-row-text"><b>Outlook</b><small id="acctOutlookSub"></small></span>
-        <button type="button" class="acct-link" id="acctOutlookSignIn"></button>
+      <div class="acct-row" id="acctRowGoogle2" data-acct="google2" role="button" tabindex="0">
+        <span class="acct-badge g"><span>G2</span></span>
+        <span class="acct-row-text"><b>Google 2</b><small id="acctGoogle2Sub"></small></span>
+        <button type="button" class="acct-link" id="acctGoogle2Link" hidden></button>
         <span class="acct-radio" aria-hidden="true"></span>
       </div>
-      <button type="button" class="acct-item" id="acctOutlookCloudBtn"><span id="acctOutlookCloudLabel">Cloud-Sync mit Outlook</span><span class="acct-beta">E2E</span></button>
+      <div class="acct-row" id="acctRowOutlook" data-acct="microsoft" role="button" tabindex="0">
+        <span class="acct-badge o"><span>O</span></span>
+        <span class="acct-row-text"><b>Outlook</b><small id="acctOutlookSub"></small></span>
+        <button type="button" class="acct-link" id="acctOutlookSignIn" hidden></button>
+        <span class="acct-radio" aria-hidden="true"></span>
+      </div>
       <button type="button" class="acct-item" id="acctRecoveryBtn" hidden><span id="acctRecoveryLabel"></span></button>
       <button type="button" class="acct-switch-row" id="acctShowAllRow" role="switch" aria-checked="true">
         <span class="acct-row-text"><b id="acctShowAllLabel">Alle anzeigen</b><small id="acctShowAllSub"></small></span>
@@ -5549,8 +5715,9 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
             </svg>
           </button>
           <button class="folder-btn acct-btn" id="homeAcctBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Konto">
-            <span class="acct-badge" id="homeAcctBadge">N</span>
+            <svg class="acct-person" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
             <span id="homeAcctLabel">Konto</span>
+            <span class="acct-now g st-off" id="homeAcctBadge" hidden><span>G</span></span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
@@ -5745,6 +5912,18 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.3h17M3.5 14.7h17M9.2 4v16M15 4v16"/></svg>
         <span>Tabelle</span>
       </button>
+      <button class="dock-btn ne2-dock" data-add="todo2" data-beta="newelements" hidden title="To-Do 2.0">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M6.8 9.2l1.3 1.3 2.3-2.3"/><path d="M12.5 9h5"/><path d="M9.5 15h8"/></svg>
+        <span>To-Do 2.0</span>
+      </button>
+      <button class="dock-btn ne2-dock" data-add="table2" data-beta="newelements" hidden title="Tabelle 2.0">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.3h17M9.2 9.3v10.7"/></svg>
+        <span>Tabelle 2.0</span>
+      </button>
+      <button class="dock-btn ne2-dock" data-add="card2" data-beta="newelements" hidden title="Karte 2.0">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M7.5 12.5h9M7.5 16h5"/></svg>
+        <span>Karte 2.0</span>
+      </button>
       <button class="dock-btn" data-add="colorpicker" title="Colorpicker hinzufügen">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.2" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="16.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="7.8" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
         <span>Farbe</span>
@@ -5920,6 +6099,18 @@ html[data-d-radius] .modal:not(.dm-prev):not(.dm-menu){padding:calc(22px + var(-
         <button class="drawer-btn" data-add="table">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.3h17M3.5 14.7h17M9.2 4v16M15 4v16"/></svg>
           <span>Tabelle</span>
+        </button>
+        <button class="drawer-btn ne2-dock" data-add="todo2" data-beta="newelements" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M6.8 9.2l1.3 1.3 2.3-2.3"/><path d="M12.5 9h5"/><path d="M9.5 15h8"/></svg>
+          <span>To-Do 2.0</span>
+        </button>
+        <button class="drawer-btn ne2-dock" data-add="table2" data-beta="newelements" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.3h17M9.2 9.3v10.7"/></svg>
+          <span>Tabelle 2.0</span>
+        </button>
+        <button class="drawer-btn ne2-dock" data-add="card2" data-beta="newelements" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M7.5 12.5h9M7.5 16h5"/></svg>
+          <span>Karte 2.0</span>
         </button>
         <button class="drawer-btn" data-add="colorpicker">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.2" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="16.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="7.8" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
@@ -7324,6 +7515,68 @@ const I18N={
   beta_g2_off_toast:{de:'Normale Ecken (G1) wieder an.',en:'Normal corners (G1) back on.'},
   beta_outlook_unlocked_toast:{de:'Outlook-Beta freigeschaltet — im Konto-Menü oben rechts',en:'Outlook beta unlocked — in the account menu at the top right'},
   acct_title:{de:'Konto',en:'Account'},
+  type_todo2:{de:'To-Do 2.0',en:'To-do 2.0'},
+  type_table2:{de:'Tabelle 2.0',en:'Table 2.0'},
+  type_card2:{de:'Karte 2.0',en:'Card 2.0'},
+  beta_newelements_unlocked_toast:{de:'Neue Elemente freigeschaltet: To-Do 2.0, Tabelle 2.0 und Karte 2.0 in der Element-Leiste',en:'New elements unlocked: To-do 2.0, Table 2.0 and Card 2.0 in the element bar'},
+  ne2_todo_title_ph:{de:'To-Do',en:'To-do'},
+  ne2_todo_add_ph:{de:'Aufgabe hinzufügen …',en:'Add a task …'},
+  ne2_todo_item_ph:{de:'Aufgabe',en:'Task'},
+  ne2_untitled:{de:'Ohne Titel',en:'Untitled'},
+  ne2_drag:{de:'Ziehen zum Verschieben',en:'Drag to move'},
+  ne2_fold:{de:'Unterpunkte ein-/ausklappen',en:'Show/hide sub-tasks'},
+  ne2_note_btn:{de:'Anmerkung',en:'Note'},
+  ne2_note_title:{de:'Anmerkung',en:'Note'},
+  ne2_note_ph:{de:'Infos, Uhrzeiten, Links, Gedanken …',en:'Details, times, links, thoughts …'},
+  ne2_close:{de:'Schließen',en:'Close'},
+  ne2_note_foot:{de:'Wird automatisch gespeichert',en:'Saved automatically'},
+  ne2_table_title_ph:{de:'Tabelle',en:'Table'},
+  ne2_table_addrow:{de:'Zeile',en:'Row'},
+  ne2_table_addcol:{de:'Spalte hinzufügen',en:'Add column'},
+  ne2_table_col:{de:'Spalte {n}',en:'Column {n}'},
+  ne2_col_menu:{de:'Spalte',en:'Column'},
+  ne2_col_type:{de:'Spaltentyp',en:'Column type'},
+  ne2_type_text:{de:'Text',en:'Text'},
+  ne2_type_number:{de:'Zahl (mit Summe)',en:'Number (with sum)'},
+  ne2_type_check:{de:'Häkchen',en:'Checkbox'},
+  ne2_type_date:{de:'Datum',en:'Date'},
+  ne2_sort_asc:{de:'Aufsteigend sortieren',en:'Sort ascending'},
+  ne2_sort_desc:{de:'Absteigend sortieren',en:'Sort descending'},
+  ne2_col_left:{de:'Spalte links einfügen',en:'Insert column left'},
+  ne2_col_right:{de:'Spalte rechts einfügen',en:'Insert column right'},
+  ne2_col_delete:{de:'Spalte löschen',en:'Delete column'},
+  ne2_row_delete:{de:'Zeile löschen',en:'Delete row'},
+  ne2_card_title_ph:{de:'Titel',en:'Title'},
+  ne2_card_text_ph:{de:'Beschreibung … (Strg+B fett, Strg+I kursiv)',en:'Description … (Ctrl+B bold, Ctrl+I italic)'},
+  ne2_card_add_ph:{de:'Unteraufgabe …',en:'Sub-task …'},
+  ne2_tag_add:{de:'+ Tag',en:'+ Tag'},
+  acct_title_pl:{de:'Konten',en:'Accounts'},
+  acct_cap_storage_only:{de:'Speicher',en:'Storage'},
+  acct_migrate_to:{de:'Boards zu {a} verschieben …',en:'Move boards to {a} …'},
+  acct_google2_add_sub:{de:'Zweites Google-Konto',en:'Second Google account'},
+  acct_google2_failed_toast:{de:'Google-Anmeldung hat nicht geklappt',en:'Google sign-in did not work'},
+  acct_google_same_toast:{de:'Das ist dasselbe Konto wie Google 1. Bitte ein anderes Google-Konto wählen.',en:'That is the same account as Google 1. Please choose a different Google account.'},
+  acct_google_wrong_toast:{de:'Falsches Google-Konto gewählt. Bitte mit {e} anmelden.',en:'Wrong Google account. Please sign in with {e}.'},
+  acct_google2_added_toast:{de:'Google 2 verbunden: {e}',en:'Google 2 connected: {e}'},
+  acct_google2_remove_title:{de:'Google 2 abmelden?',en:'Sign out of Google 2?'},
+  acct_google2_remove_body:{de:'Die Boards von Google 2 bleiben auf diesem Gerät und erscheinen unter „Alle anzeigen“. Sie synchronisieren erst wieder, wenn du Google 2 erneut hinzufügst.',en:'The Google 2 boards stay on this device and appear under “Show all”. They sync again once you add Google 2 again.'},
+  acct_signout_title:{de:'Von {a} abmelden?',en:'Sign out of {a}?'},
+  acct_signout_body:{de:'Die Boards bleiben auf diesem Gerät, werden aber nicht mehr mit der Cloud abgeglichen, bis du dich wieder anmeldest.',en:'The boards stay on this device but no longer sync with the cloud until you sign in again.'},
+  acct_relogin_title:{de:'Anmeldung abgelaufen',en:'Sign-in expired'},
+  acct_relogin_body:{de:'Dein Konto {a}{e} ist gerade nicht verbunden. Melde dich neu an, damit deine Boards weiter synchronisieren.',en:'Your account {a}{e} is not connected right now. Sign in again so your boards keep syncing.'},
+  acct_relogin_btn:{de:'Jetzt anmelden',en:'Sign in now'},
+  acct_st_green:{de:'Synchronisiert',en:'Synced'},
+  acct_st_yellow:{de:'Wird synchronisiert …',en:'Syncing …'},
+  acct_st_idle:{de:'Angemeldet',en:'Signed in'},
+  acct_st_off:{de:'Nicht angemeldet',en:'Not signed in'},
+  acct_st_red_login:{de:'Anmeldung abgelaufen',en:'Sign-in expired'},
+  acct_st_red_key:{de:'Code zum Entsperren nötig',en:'Unlock code needed'},
+  acct_st_red_off:{de:'Keine Verbindung',en:'No connection'},
+  acct_link_signin:{de:'Anmelden',en:'Sign in'},
+  acct_link_add:{de:'Hinzufügen',en:'Add'},
+  acct_link_relogin:{de:'Neu anmelden',en:'Sign in again'},
+  acct_link_unlock:{de:'Entsperren',en:'Unlock'},
+  folder_reconnect_label:{de:'Ordner „{name}“ neu verbinden',en:'Reconnect folder “{name}”'},
   acct_ms_cloud_off:{de:'Cloud-Sync mit Outlook',en:'Cloud sync with Outlook'},
   acct_ms_cloud_on:{de:'Outlook-Cloud ausschalten',en:'Turn off Outlook cloud'},
   acct_ms_recovery_new:{de:'Neuen Wiederherstellungscode erzeugen',en:'Create a new recovery code'},
@@ -7383,9 +7636,9 @@ const I18N={
   acct_outlook_failed_toast:{de:'Outlook-Anmeldung fehlgeschlagen',en:'Outlook sign-in failed'},
   acct_outlook_pending_toast:{de:'Outlook-Anmeldung wird gerade eingerichtet — sobald die Microsoft-App-ID eingetragen ist, geht es hier los',en:'Outlook sign-in is being set up — it starts working here once the Microsoft app ID is added'},
   acct_showall:{de:'Alle anzeigen',en:'Show all'},
-  acct_showall_sub:{de:'Google- und Outlook-Boards zusammen',en:'Google and Outlook boards together'},
+  acct_showall_sub:{de:'Boards aller Konten zusammen',en:'Boards of all accounts together'},
   acct_migrate:{de:'Boards migrieren …',en:'Move boards …'},
-  acct_mig_title:{de:'Welche Boards möchtest du in Outlook übernehmen?',en:'Which boards do you want to move to Outlook?'},
+  acct_mig_title:{de:'Welche Boards möchtest du in {a} übernehmen?',en:'Which boards do you want to move to {a}?'},
   acct_mig_sub:{de:'Nur der Haken zählt. Kacheln öffnen hier nichts. Projekte wandern komplett mit allen Boards.',en:'Only the checkmark counts. Tiles open nothing here. Projects move with all their boards.'},
   acct_mig_project_sub:{de:'Projekt · {n} Boards',en:'Project · {n} boards'},
   acct_mig_count:{de:'{a} von {b} ausgewählt',en:'{a} of {b} selected'},
@@ -7960,6 +8213,9 @@ function applyI18n(){
     ['.drawer-btn[data-add="column"] span','text',t('add_column_label')],
     ['.drawer-btn[data-add="checklist"] span','text',t('add_checklist_label_drawer')],
     ['.drawer-btn[data-add="table"] span','text',t('add_table_label')],
+    ['.dock-btn[data-add="todo2"] span','text',t('type_todo2')],['.dock-btn[data-add="table2"] span','text',t('type_table2')],['.dock-btn[data-add="card2"] span','text',t('type_card2')],
+    ['.dock-btn[data-add="todo2"]','title',t('type_todo2')],['.dock-btn[data-add="table2"]','title',t('type_table2')],['.dock-btn[data-add="card2"]','title',t('type_card2')],
+    ['.drawer-btn[data-add="todo2"] span','text',t('type_todo2')],['.drawer-btn[data-add="table2"] span','text',t('type_table2')],['.drawer-btn[data-add="card2"] span','text',t('type_card2')],
     ['.drawer-btn[data-add="colorpicker"] span','text',t('add_colorpicker_label')],
     ['.drawer-btn[data-add="draw"] span','text',t('add_draw_label')],
     ['.drawer-btn[data-add="wowpvp"] span','text',t('add_wowpvp_label')],
@@ -8287,7 +8543,7 @@ function cardBlobRefs(c){
   if(!c || !c.data) return [];
   if(c.type==='image' && c.data.imageId) return [c.data.imageId];
   if(c.type==='file' && c.data.fileId) return [c.data.fileId];
-  if(c.type==='column' && c.data.coverImageId) return [c.data.coverImageId];
+  if((c.type==='column'||c.type==='card2') && c.data.coverImageId) return [c.data.coverImageId];
   if(c.type==='carousel' && Array.isArray(c.data.imageIds)) return c.data.imageIds.filter(Boolean);
   return [];
 }
@@ -8950,7 +9206,7 @@ function driveRequestToken(opts){
       }
     };
     client.error_callback=(err)=>{ finish(reject, err||new Error('gis-error')); };
-    try{ client.requestAccessToken(opts||{}); }catch(e){ finish(reject,e); return; }
+    try{ client.requestAccessToken(Object.assign({},r2GoogleHintOpts(),opts||{})); }catch(e){ finish(reject,e); return; }
     // "Es kommt gar kein Pop-up, man drückt auf den Knopf und es passiert nix" — Safari (and some
     // privacy/content blockers) can swallow the sign-in popup so completely that NEITHER callback
     // above ever fires: no window ever opens, so there's nothing left to report success OR failure,
@@ -9130,7 +9386,7 @@ function r2ReportQuotaExceeded(res,size,key){
    Kopieren + Textdatei Pflicht) — danach braucht jedes neue Gerät entweder den Code oder eine Verknüpfung (QR/Code) von
    einem schon angemeldeten Gerät. Google-Konten bleiben beim bisherigen Schlüsseltresor. */
 const R2_PROVIDER_KEY='notua-r2-provider', R2_ACCT_TAG_KEY='notua-r2-acct-tag';
-function r2Provider(){ try{ return localStorage.getItem(R2_PROVIDER_KEY)==='microsoft' ? 'microsoft' : 'google'; }catch(e){ return 'google'; } }
+function r2Provider(){ try{ const v=localStorage.getItem(R2_PROVIDER_KEY); return (v==='microsoft'||v==='google2') ? v : 'google'; }catch(e){ return 'google'; } }
 function r2IsMs(){ return r2Provider()==='microsoft'; }
 // Alles vergessen, was an das bisherige Cloud-Konto dieses Geräts gebunden war (Schlüssel, Zugangstoken, Sync-Stand).
 async function r2ForgetAccountBinding(){
@@ -9141,13 +9397,11 @@ async function r2ForgetAccountBinding(){
   try{ clearTimeout(V2.timer); }catch(e){}
   try{ await v2ResetLocalState(); }catch(e){}
 }
+// Konto wechseln (siehe MEHRERE KONTEN): aktives Konto = wohin neue Boards gehen UND welches Konto synchronisiert.
 async function r2UseProvider(p){
-  p=(p==='microsoft')?'microsoft':'google';
-  if(r2Provider()===p) return;
-  try{ localStorage.setItem('notua-r2-sync','0'); }catch(e){}
-  await r2ForgetAccountBinding();
-  try{ localStorage.setItem(R2_PROVIDER_KEY,p); }catch(e){}
-  try{ refreshR2SyncToggleUI(); refreshR2LinkDeviceUI(); }catch(e){}
+  p=(p==='microsoft'||p==='google2')?p:'google';
+  try{ localStorage.setItem('notua-acct-active',p); }catch(e){}
+  await r2SwitchAccount(p);
 }
 // Zugangsnachweis fürs Cloud-Konto: Google-Zugriffstoken oder Microsoft-ID-Token (der Worker prüft beide selbst).
 async function ensureMsIdToken(interactive){
@@ -9158,9 +9412,11 @@ async function ensureMsIdToken(interactive){
   if(!msState.idToken) throw new Error('ms-signin-needed');
   return msState.idToken;
 }
-function r2AuthToken(interactive){ return r2IsMs() ? ensureMsIdToken(interactive) : ensureAccessToken(interactive); }
+function r2AuthToken(interactive){ return r2IsMs() ? ensureMsIdToken(interactive) : r2GoogleAuthToken(interactive); }
 function r2CurrentLoginToken(){
   if(r2IsMs()) return (msState.idToken && msState.idExp>Date.now()) ? msState.idToken : null;
+  // Zwei Google-Konten: nur ein Token verwenden, das nachweislich zum aktiven Konto gehört (sonst landen Daten im falschen Konto)
+  if(r2HasGoogle2()) return (driveState.verifiedTok && driveState.verifiedTok===driveState.accessToken) ? driveState.accessToken : null;
   return driveState.accessToken;
 }
 /* --- Wiederherstellungscode: erzeugen, Hülle packen/öffnen --- */
@@ -9408,6 +9664,174 @@ function showR2RcScanModal(){
   });
   document.body.appendChild(scrim);
 }
+/* ---------- MEHRERE KONTEN (v2.4.197, Beta hinter 'functionoutlook') ----------
+   Bis zu drei Konten: Google 1 ('google'), Google 2 ('google2') und Outlook ('microsoft'). Wie bei Gmail:
+   - Jedes Konto hat seinen eigenen, getrennten Cloud-Bereich (eigene Nutzer-ID im Worker, eigener Schlüssel, eigene
+     Geräte-Anmeldung, eigener Abgleich-Stand in 'notua-sync2[-<konto>]').
+   - Das aktive Konto bestimmt, wohin neue Boards gehen und welches Konto gerade synchronisiert. Beim Wechsel werden die
+     Zugangsdaten des bisherigen Kontos weggepackt (localStorage 'notua-acct-cred-<konto>') und die des neuen geladen.
+   - Jedes Board gehört genau einem Konto (notua-acct-map, Unter-Boards erben vom obersten Board). Boards ohne Eintrag
+     gehören zum Haupt-Google-Konto — so verhält sich alles für Nutzer ohne Beta exakt wie vorher.
+   - "Alle anzeigen" zeigt die Boards aller Konten mit farbigem Ring, sonst nur die des aktiven Kontos. */
+const ACCT_IDS=['google','google2','microsoft'];
+function r2CredKey(a){ return 'notua-acct-cred-'+a; }
+function r2CredOf(a){ try{ return JSON.parse(localStorage.getItem(r2CredKey(a))||'{}')||{}; }catch(e){ return {}; } }
+function r2SetCred(a,patch){
+  try{ const c=Object.assign(r2CredOf(a),patch); Object.keys(c).forEach(k=>{ if(c[k]==null) delete c[k]; }); localStorage.setItem(r2CredKey(a),JSON.stringify(c)); }catch(e){}
+}
+function r2HasGoogle2(){ const c=r2CredOf('google2'); return !!(c.sub || c.token || c.key) || r2Provider()==='google2'; }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+// Konto eines Boards: Eintrag des obersten Boards (Unter-Boards erben), ohne Eintrag das Haupt-Google-Konto.
+function acctOwnerResolver(list){
+  const byId=new Map((list||state.boards||[]).map(b=>[b.id,b]));
+  const m=acctMap();
+  return (id)=>{
+    let b=byId.get(id), n=0, root=id;
+    while(b && b.parentBoardId && n++<30){ root=b.parentBoardId; b=byId.get(root); }
+    return m[root]||m[id]||'google';
+  };
+}
+function acctBoardOwner(id){ return acctOwnerResolver()(id); }
+function acctProjectOwner(p,owner){
+  const m=acctMap(); if(p && m[p.id]) return m[p.id];
+  const first=p && (p.boardIds||[])[0];
+  return first ? (owner||acctBoardOwner)(first) : 'google';
+}
+function acctMapSet(id,acct){
+  try{ const m=acctMap(); if(!acct || acct==='google') delete m[id]; else m[id]=acct; localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); }catch(e){}
+}
+function v2DbName(){ const p=r2Provider(); return p==='google' ? 'notua-sync2' : 'notua-sync2-'+p; }
+function v2SwitchAccountState(){
+  V2.bases.clear(); V2.dirty.clear(); V2.imgUp.clear(); V2.upQ.clear(); V2.downQ.clear(); V2.imgExt.clear(); V2.boardState.clear();
+  V2.loaded=false; V2.loading=null; V2.scanned=false; V2.imgListAt=0; V2.fail=0;
+  if(v2DbPromise){ const p=v2DbPromise; v2DbPromise=null; p.then(db=>{ try{ db.close(); }catch(e){} }).catch(()=>{}); }
+  try{ v2RenderChipSoon(); }catch(e){}
+}
+let r2SwitchBusy=null;
+async function r2SwitchAccount(p){
+  if(!ACCT_IDS.includes(p)) p='google';
+  while(r2SwitchBusy){ try{ await r2SwitchBusy; }catch(e){} }
+  if(r2Provider()===p) return;
+  r2SwitchBusy=(async()=>{
+    const cur=r2Provider();
+    try{ clearTimeout(V2.timer); if(V2.running && V2.runPromise) await V2.runPromise.catch(()=>{}); }catch(e){}
+    r2SetCred(cur,{key:lsGet('notua-r2-enc-key'),token:lsGet('notua-r2-device-token'),tag:lsGet(R2_ACCT_TAG_KEY),sync:lsGet('notua-r2-sync')});
+    const n=r2CredOf(p);
+    lsSet('notua-r2-enc-key',n.key||null); lsSet('notua-r2-device-token',n.token||null); lsSet(R2_ACCT_TAG_KEY,n.tag||null);
+    lsSet('notua-r2-sync',n.sync==='1'?'1':'0');
+    lsSet(R2_PROVIDER_KEY,p);
+    r2State.cache.clear(); r2State.writers.clear(); r2State.boardIds=null; r2State.encKey=null;
+    r2State.vault=undefined; r2State.vaultStored=false; r2State.vaultMigrated=false;
+    try{ driveState.pendingReconnect=false; driveState.verifiedTok=null; }catch(e){}
+    v2SwitchAccountState();
+    if(n.key){ const k=await r2LoadCachedKey(); if(k) r2State.encKey=k; }
+    try{ refreshR2SyncToggleUI(); refreshR2LinkDeviceUI(); }catch(e){}
+    if(isR2SyncEnabled() && r2State.encKey){ try{ v2Kick(); }catch(e){} }
+  })();
+  try{ await r2SwitchBusy; }finally{ r2SwitchBusy=null; }
+}
+/* --- Google-Identität: welches Google-Konto steckt hinter einem Token? --- */
+const googleInfoCache=new Map();
+async function googleTokenInfo(tok){
+  if(!tok) return null;
+  if(googleInfoCache.has(tok)) return googleInfoCache.get(tok);
+  try{
+    const r=await fetch('https://www.googleapis.com/oauth2/v3/tokeninfo?access_token='+encodeURIComponent(tok));
+    if(!r.ok) return null;
+    const j=await r.json();
+    const info={sub:String(j.sub||j.user_id||''),email:String(j.email||'')};
+    googleInfoCache.set(tok,info); return info;
+  }catch(e){ return null; }
+}
+function r2OtherGoogle(p){ return p==='google2' ? 'google' : 'google2'; }
+function r2GoogleHintOpts(){
+  try{ if(!r2IsMs() && r2HasGoogle2()){ const e=r2CredOf(r2Provider()).email; if(e) return {hint:e}; } }catch(e){}
+  return {};
+}
+async function r2GoogleAuthToken(interactive){
+  const tok=await ensureAccessToken(interactive);
+  if(!r2HasGoogle2()){ // nur ein Google-Konto: wie bisher — nebenbei Adresse/ID merken (Anzeige im Menü, Schutz für ein späteres 2. Konto)
+    if(r2Provider()==='google' && !r2CredOf('google').sub) googleTokenInfo(tok).then(i=>{ if(i && i.sub && !r2CredOf('google').sub) r2SetCred('google',{sub:i.sub,email:i.email}); }).catch(()=>{});
+    return tok;
+  }
+  const p=r2Provider(), want=r2CredOf(p).sub;
+  const info=await googleTokenInfo(tok);
+  if(info && info.sub && want && info.sub===want){ driveState.verifiedTok=tok; return tok; }
+  if(interactive && info && info.sub && !want && info.sub!==r2CredOf(r2OtherGoogle(p)).sub){
+    r2SetCred(p,{sub:info.sub,email:info.email}); driveState.verifiedTok=tok; return tok;
+  }
+  if(interactive){ driveState.accessToken=null; driveState.tokenExpiresAt=0; }
+  throw new Error('google-account-mismatch');
+}
+// Zweites Google-Konto hinzufügen: Google-Kontoauswahl, dann Cloud-Bereich für dieses Konto einrichten.
+async function acctAddGoogle2(){
+  const g1=(r2Provider()==='google' && !r2CredOf('google').sub && driveState.accessToken && Date.now()<driveState.tokenExpiresAt) ? googleTokenInfo(driveState.accessToken) : null;
+  const prevTok=driveState.accessToken, prevExp=driveState.tokenExpiresAt;
+  let tok;
+  try{ tok=await driveRequestToken({prompt:'select_account'}); }
+  catch(e){ driveState.accessToken=prevTok; driveState.tokenExpiresAt=prevExp; showToast(t('acct_google2_failed_toast')); return false; }
+  if(g1){ const i1=await g1; if(i1 && i1.sub) r2SetCred('google',{sub:i1.sub,email:i1.email}); }
+  const info=await googleTokenInfo(tok);
+  if(!info || !info.sub){ showToast(t('acct_google2_failed_toast')); return false; }
+  if(info.sub===r2CredOf('google').sub){ driveState.accessToken=prevTok; driveState.tokenExpiresAt=prevExp; showToast(t('acct_google_same_toast')); return false; }
+  r2SetCred('google2',{sub:info.sub,email:info.email});
+  await r2UseProvider('google2');
+  driveState.accessToken=tok; driveState.verifiedTok=tok;
+  await setR2SyncEnabled(true);
+  showToast(t('acct_google2_added_toast',{e:info.email||''}));
+  return true;
+}
+function acctRemoveGoogle2(){
+  confirmModal(t('acct_google2_remove_title'),t('acct_google2_remove_body'),t('acct_signout'),async ()=>{
+    if(r2Provider()==='google2') await r2UseProvider('google');
+    try{ localStorage.removeItem(r2CredKey('google2')); }catch(e){}
+    try{ indexedDB.deleteDatabase('notua-sync2-google2'); }catch(e){}
+    refreshAcctUI(); try{ lastHomePaintSig=null; await refreshHome(); }catch(e){}
+  });
+}
+/* --- Sitzung abgelaufen: beim Start einmal fragen und mit einem Tipp das Anmeldefenster öffnen ---
+   (Browser öffnen Anmelde-Popups nur nach einem Klick — deshalb ein kurzer Dialog statt eines automatischen Fensters.) */
+function acctLoginExpired(){
+  if(!isR2SyncEnabled()) return false;
+  if(r2GetDeviceToken()) return false;
+  if(r2IsMs()) return !msSignedIn();
+  return !!driveState.pendingReconnect;
+}
+function acctName(a){ return a==='microsoft' ? 'Outlook' : a==='google2' ? 'Google 2' : (r2HasGoogle2() ? 'Google 1' : 'Google'); }
+function maybePromptAcctRelogin(){
+  try{
+    if(!acctLoginExpired()) return;
+    const k='notua-relogin-snooze';
+    if(Date.now()-(+sessionStorage.getItem(k)||0)<3600000) return;
+    sessionStorage.setItem(k,String(Date.now()));
+    const a=r2Provider(), email=(a==='microsoft' ? ((msAccount()||{}).email) : r2CredOf(a).email)||'';
+    const scrim=document.createElement('div'); scrim.className='modal-scrim';
+    scrim.innerHTML=`<div class="modal"><h4>${escapeHtml(t('acct_relogin_title'))}</h4>
+      <p>${escapeHtml(t('acct_relogin_body',{a:acctName(a),e:email?' ('+email+')':''}))}</p>
+      <div class="modal-actions"><button data-a="later">${escapeHtml(t('acct_mig_later'))}</button>
+      <button data-a="go" class="primary" style="background:var(--accent);border-color:var(--accent);">${escapeHtml(t('acct_relogin_btn'))}</button></div></div>`;
+    bindScrimDismiss(scrim,()=>scrim.remove());
+    scrim.querySelector('[data-a="later"]').addEventListener('click',()=>scrim.remove());
+    scrim.querySelector('[data-a="go"]').addEventListener('click',async ()=>{ scrim.remove(); await r2Reconnect(); refreshAcctUI(); });
+    document.body.appendChild(scrim);
+  }catch(e){}
+}
+setTimeout(()=>{ try{ maybePromptAcctRelogin(); }catch(e){} },6000);
+/* Beim Start: aktives Konto und Sync-Konto müssen dasselbe sein (Altstand aus 2.4.195 oder Beta ausgeschaltet).
+   Läuft vor dem Cloud-Start und tauscht nur gespeicherte Zugangsdaten — ohne Netzwerk. */
+(function reconcileActiveAccountAtBoot(){
+  try{
+    const betaOn=localStorage.getItem('notua-beta-outlook')==='1' && localStorage.getItem('notua-betaoff-outlook')!=='1';
+    let want=localStorage.getItem('notua-acct-active')||'google';
+    if(!betaOn || !ACCT_IDS.includes(want)) want='google';
+    const cur=r2Provider(); if(cur===want) return;
+    r2SetCred(cur,{key:lsGet('notua-r2-enc-key'),token:lsGet('notua-r2-device-token'),tag:lsGet(R2_ACCT_TAG_KEY),sync:lsGet('notua-r2-sync')});
+    const n=r2CredOf(want);
+    lsSet('notua-r2-enc-key',n.key||null); lsSet('notua-r2-device-token',n.token||null); lsSet(R2_ACCT_TAG_KEY,n.tag||null);
+    lsSet('notua-r2-sync',n.sync==='1'?'1':'0'); lsSet(R2_PROVIDER_KEY,want);
+  }catch(e){}
+})();
 /* ---------- CLIENT-SIDE ENCRYPTION FOR R2 ----------
    Tom's clarification: local storage (IndexedDB, a connected folder) stays exactly as it always was —
    plain, untouched — but the cloud copy (R2) has to be unreadable to EVERYONE except the user it
@@ -9927,8 +10351,8 @@ async function setR2SyncEnabled(on){
     // so it falls back to interactive Google sign-in for that one check. A QR/code-linked device
     // skips this entirely, exactly as intended ("ohne Google OAuth").
     if(!r2GetDeviceToken()){
-      try{ await ensureAccessToken(true); }
-      catch(e){ showToast(t('r2_signin_failed_toast')); return; }
+      try{ await r2AuthToken(true); }
+      catch(e){ showToast(t((e&&e.message)==='google-account-mismatch'?'acct_google_wrong_toast':'r2_signin_failed_toast',{e:r2CredOf(r2Provider()).email||''})); return; }
     }
     let ready=await r2EnsureEncryptionReady();
     if(!ready){
@@ -11232,7 +11656,7 @@ let v2DbPromise=null;
 function v2OpenDb(){
   if(v2DbPromise) return v2DbPromise;
   v2DbPromise=new Promise((res,rej)=>{
-    const rq=indexedDB.open('notua-sync2',1);
+    const rq=indexedDB.open(v2DbName(),1);
     rq.onupgradeneeded=()=>{ const db=rq.result; db.createObjectStore('base'); db.createObjectStore('kv'); };
     rq.onsuccess=()=>res(rq.result);
     rq.onerror=()=>rej(rq.error);
@@ -11485,7 +11909,9 @@ function v2SetPhase(p,err){
 function v2SetBoardState(id,s,err){ V2.boardState.set(id,{s,at:Date.now(),err:err?String(err.message||err):null}); }
 // ---------- lokale Daten lesen/schreiben (immer direkt IndexedDB — nie über DB.*, sonst würde jeder
 // aus der Cloud übernommene Stand das Board wieder als "lokal geändert" markieren) ----------
-async function v2AllLocalBoards(){ const t=await tx('boards','readonly'); return reqp(t.objectStore('boards').getAll()); }
+async function v2AllLocalBoardsRaw(){ const t=await tx('boards','readonly'); return reqp(t.objectStore('boards').getAll()); }
+// Nur die Boards des gerade synchronisierenden Kontos (siehe MEHRERE KONTEN); ohne Beta gehören alle Boards zu Google.
+async function v2AllLocalBoards(){ const all=await v2AllLocalBoardsRaw(); const own=acctOwnerResolver(all), p=r2Provider(); return all.filter(b=>own(b.id)===p); }
 async function v2HasLocalImage(id){ try{ const t=await tx('images','readonly'); const k=await reqp(t.objectStore('images').getKey(id)); return k!==undefined; }catch(e){ return false; } }
 function v2BoardImageRefs(meta){
   const out=[];
@@ -11512,9 +11938,10 @@ function v2Lock(id,fn){
 // Was nur dieses Gerät betrifft (auf-/zugeklappt), bleibt lokal.
 const V2_PROJECTS_KEY='v2/projects.json';
 const V2_PROJECT_LOCAL_ONLY=new Set(['collapsed']);
+function v2ProjectsOfActive(){ const own=acctOwnerResolver(), p=r2Provider(); return (state.projects||[]).filter(x=>x && acctProjectOwner(x,own)===p); }
 function v2ProjectItems(){
   const items=new Map();
-  (state.projects||[]).forEach((p,i)=>{
+  v2ProjectsOfActive().forEach((p,i)=>{
     if(!p || !p.id) return;
     const o={}; for(const k of Object.keys(p)){ if(k==='id' || V2_PROJECT_LOCAL_ONLY.has(k)) continue; o[k]=p[k]; }
     o.pos=i;
@@ -11522,7 +11949,7 @@ function v2ProjectItems(){
   });
   return items;
 }
-function v2ProjectsSnap(){ try{ return v2Stable((state.projects||[]).map(p=>{ const o=Object.assign({},p); delete o.collapsed; return o; })); }catch(e){ return ''; } }
+function v2ProjectsSnap(){ try{ return v2Stable(v2ProjectsOfActive().map(p=>{ const o=Object.assign({},p); delete o.collapsed; return o; })); }catch(e){ return ''; } }
 function v2ApplyProjectsDoc(merged,snapBefore){
   if(v2ProjectsSnap()!==snapBefore) return false; // während des Abgleichs lokal geändert → gewinnt, wird beim nächsten Lauf hochgeladen
   const local=new Map((state.projects||[]).map(p=>[p.id,p]));
@@ -11545,7 +11972,10 @@ function v2ApplyProjectsDoc(merged,snapBefore){
   const before=v2ProjectsSnap();
   const nowSnap=v2Stable(next.map(p=>{ const o=Object.assign({},p); delete o.collapsed; return o; }));
   if(nowSnap===before) return false;
-  state.projects=next;
+  const mine=new Set(v2ProjectsOfActive().map(x=>x.id));
+  const others=(state.projects||[]).filter(x=>x && !mine.has(x.id) && !next.some(n=>n.id===x.id));
+  if(r2Provider()!=='google') next.forEach(x=>acctMapSet(x.id,r2Provider()));
+  state.projects=next.concat(others);
   persistProjectsLocal(Math.max(getProjectsUpdatedAt(),Date.now()));
   return true;
 }
@@ -11630,6 +12060,8 @@ async function v2SyncIndex(hintEtag){
 }
 async function v2ApplyIndexToLocal(merged,boards,snap){
   const local=new Map(boards.map(b=>[b.id,b]));
+  // Boards, die lokal einem ANDEREN Konto gehören, nie überschreiben
+  const foreign=new Set(); try{ (await v2AllLocalBoardsRaw()).forEach(b=>{ if(!local.has(b.id)) foreign.add(b.id); }); }catch(e){}
   let touched=false, openMeta=null;
   for(const rid in merged.r){
     if(!rid.startsWith('b:')) continue; // Projekte: siehe v2ApplyProjectsFromIndex
@@ -11641,6 +12073,8 @@ async function v2ApplyIndexToLocal(merged,boards,snap){
       continue;
     }
     const next=v2Unflatten(id,null,flat);
+    if(!cur && foreign.has(id)) continue;
+    if(!cur && !next.parentBoardId && r2Provider()!=='google') acctMapSet(id,r2Provider()); // neu aus der Cloud dieses Kontos
     if(cur){
       if(v2Stable(cur)!==snap.get(id)) continue; // wurde während des Abgleichs lokal geändert — gewinnt, wird beim nächsten Lauf gepusht
       if(cur.view!==undefined) next.view=cur.view; // Ansicht bleibt pro Gerät
@@ -12101,6 +12535,7 @@ function syncIndicatorKind(){
 }
 let v2ChipLastKey='';
 function v2RenderChip(){
+  try{ acctRenderStatus(); }catch(e){}
   const homeVisible=(state.screen==='home') && (typeof homeView!=='undefined') && homeView && !homeView.hidden;
   const k=homeVisible ? syncIndicatorKind() : null;
   if(k===null){ if(v2ChipEl) v2ChipEl.hidden=true; v2ChipLastKey=''; return; }
@@ -13605,6 +14040,7 @@ function showSecretPasswordModal(){
     // device pattern as strava/wow/control/template above.
     else if(v==='functionlook'){ scrim.remove(); unlockBetaFeature('look'); showToast(t('beta_look_unlocked_toast')); }
     else if(v==='functiong2' || v==='functioncurve'){ scrim.remove(); toggleG2Curve(); }
+    else if(v==='functionnewelements'){ scrim.remove(); unlockBetaFeature('newelements'); showToast(t('beta_newelements_unlocked_toast')); }
     else if(v==='functionoutlook'){ scrim.remove(); unlockBetaFeature('outlook'); showToast(t('beta_outlook_unlocked_toast')); if(typeof refreshAcctUI==='function') refreshAcctUI(); }
     else if(v==='functionzoomnote'){ scrim.remove(); unlockBetaFeature('zoomnote'); showToast(t('beta_zoomnote_unlocked_toast')); }
     else if(v==='functioninstalls' || v==='functiondownload'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
@@ -16178,7 +16614,9 @@ async function refreshHomeInner(){
 // filtered-out board as for a visible one — hiding a tile here doesn't stop it syncing). Falls back to
 // showing everything if the selected backend isn't even connected right now, so picking "Lokal" before
 // ever connecting a folder can't leave Home looking empty with no explanation on screen.
+function acctViewFilterOn(){ try{ return acctOutlookOn() && !acctShowAll(); }catch(e){ return false; } }
 function applyHomeSourceFilter(list){
+  if(acctViewFilterOn()){ const own=acctOwnerResolver(list), a=acctActive(); list=list.filter(b=>own(b.id)===a); }
   const mode=state.homeSourceFilter;
   if(mode==='fs' && fsState.root) return list.filter(b=>{ const info=state.boardSources&&state.boardSources.get(b.id); return !!(info && info.sources.has('fs')); });
   return list;
@@ -16342,7 +16780,7 @@ async function paintHomeGrid(allIn){
     [standaloneTiles,projectEls]=await Promise.all([
       Promise.all(standaloneRoots.map(b=>homeSafeTile(b))),
       // Projekte, deren Boards (noch) alle fehlen — z. B. gerade erst per Sync angekündigt — werden noch nicht gezeigt
-      Promise.all(state.projects.filter(p=>p.boardIds.some(id=>unfilteredRootIds.has(id))).map(p=>(p.collapsed ? buildProjectTile(p) : buildProjectPanel(p)).catch(err=>{ showHomeError(err); return null; }))),
+      Promise.all(state.projects.filter(p=>p.boardIds.some(id=>unfilteredRootIds.has(id)) && (!acctViewFilterOn() || acctProjectOwner(p)===acctActive())).map(p=>(p.collapsed ? buildProjectTile(p) : buildProjectPanel(p)).catch(err=>{ showHomeError(err); return null; }))),
     ]);
   }catch(err){
     clearTimeout(skelTimer); boardGrid.querySelectorAll('.skeleton-tile').forEach(n=>n.remove());
@@ -17394,7 +17832,7 @@ async function createBoardFlow(){
     createdAt:Date.now(), updatedAt:Date.now(), view:{x:0,y:0,zoom:defaultCanvasZoom()}, gridEnabled:true, snapEnabled:true};
   await IDB_DB.putBoard(b);
   markNewestBoard(b.id);
-  try{ if(acctOutlookOn() && acctActive()==='microsoft'){ const m=acctMap(); m[b.id]='microsoft'; localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); } }catch(e){}
+  try{ if(acctOutlookOn() && acctActive()!=='google') acctMapSet(b.id,acctActive()); }catch(e){}
   if(!state.boardSources) state.boardSources=new Map();
   state.boardSources.set(b.id,{sources:new Set(['idb']),bestSrc:'idb'});
   // Open the new board right away instead of awaiting refreshHome() first — the board itself is
@@ -18067,7 +18505,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.196';
+const APP_VERSION='2.4.197';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
@@ -21451,7 +21889,7 @@ async function deleteConnectorWithUndo(connId){
   });
 }
 function typeLabel(type){
-  const key={note:'type_note',image:'type_image',file:'type_file',youtube:'type_youtube',column:'type_column',checklist:'type_checklist',table:'type_table',boardlink:'type_boardlink',colorpicker:'type_colorpicker',wowpvp:'type_wowpvp',heading:'type_heading',link:'type_link',blanket:'type_blanket'}[type];
+  const key={note:'type_note',image:'type_image',file:'type_file',youtube:'type_youtube',column:'type_column',checklist:'type_checklist',todo2:'type_todo2',table2:'type_table2',card2:'type_card2',table:'type_table',boardlink:'type_boardlink',colorpicker:'type_colorpicker',wowpvp:'type_wowpvp',heading:'type_heading',link:'type_link',blanket:'type_blanket'}[type];
   return key ? t(key) : type;
 }
 function colorLabel(c){
@@ -21661,7 +22099,7 @@ async function pasteCardClip(clip,at){
     if(nc.type==='boardlink' && nc.data.boardId) nc.data.boardId=remap(nc.data.boardId);
     if(nc.type==='image' && nc.data.imageId) nc.data.imageId=remap(nc.data.imageId);
     if(nc.type==='file' && nc.data.fileId) nc.data.fileId=remap(nc.data.fileId);
-    if(nc.type==='column' && nc.data.coverImageId) nc.data.coverImageId=remap(nc.data.coverImageId);
+    if((nc.type==='column'||nc.type==='card2') && nc.data.coverImageId) nc.data.coverImageId=remap(nc.data.coverImageId);
     if(nc.type==='carousel' && Array.isArray(nc.data.imageIds)) nc.data.imageIds=nc.data.imageIds.map(remap);
     if(typeof nc.data.html==='string') nc.data.html=nc.data.html.replace(/data-image-id="([^"]+)"/g,(m,id)=>'data-image-id="'+remap(id)+'"');
   };
@@ -22213,9 +22651,562 @@ function cardAccentTextColors(rgbTriplet,lv){
   };
 }
 
+/* ============================================================
+   NEUE ELEMENTE 2.0 (v2.4.197, Geheimcode 'functionnewelements')
+   Eigene Elementtypen 'todo2', 'table2', 'card2' — die bisherigen To-Dos, Tabellen und Karten bleiben unverändert.
+   Ältere App-Versionen zeigen diese Typen als leere Notiz-Hülle, ohne die Daten anzufassen.
+   - To-Do 2.0: Unterpunkte (Tab / Umschalt+Tab), Enter = neuer Punkt, Rücktaste auf leerem Punkt = löschen, Punkte
+     verschieben am Griff, pro Punkt EINE Anmerkung, die als Seitenmenü aus der Karte herausgleitet.
+   - Tabelle 2.0: Spalten und Zeilen passen sich dem Inhalt an (nichts von Hand ziehen), Tastatur wie in Excel,
+     Einfügen aus Excel/Sheets, Spaltentypen (Text, Zahl mit Summe, Häkchen, Datum), sortieren, ruhiger Look ohne Farben.
+   - Karte 2.0: Titelbild, Titel, Tags, formatierter Text, eingebaute kleine To-Do-Liste mit Fortschritt, Anmerkung.
+   ============================================================ */
+const NE2_TYPES=new Set(['todo2','table2','card2']);
+function ne2On(){ return isBetaFeatureActive('newelements'); }
+const NE2_ICONS={
+  grip:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
+  check:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  note:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  x:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  menu:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  image:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5.5-5.5L13 15l3-3 4 4.5"/></svg>',
+};
+function ne2Stop(e){ if(state.connectMode) return; e.stopPropagation(); }
+function ne2Save(card,now){ card.updatedAt=Date.now(); saveCardSoon(card); if(now) DB.putCard(card); }
+function ne2Caret(node,atEnd){ try{ node.focus(); const r=document.createRange(); r.selectNodeContents(node); r.collapse(!atEnd); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){} }
+function ne2CaretPos(node){
+  const s=getSelection(); if(!s.rangeCount) return {start:false,end:false};
+  const r=s.getRangeAt(0); if(!r.collapsed || !node.contains(r.startContainer)) return {start:false,end:false};
+  const pre=document.createRange(); pre.selectNodeContents(node); pre.setEnd(r.startContainer,r.startOffset);
+  const before=pre.toString().length, total=(node.textContent||'').length;
+  return {start:before===0, end:before>=total};
+}
+// Nur reinen Text einfügen (keine fremden Formatierungen, keine Bilder) — Zeilenumbrüche bleiben einzeilig
+function ne2PlainPaste(e,single){
+  const txt=(e.clipboardData||window.clipboardData).getData('text/plain'); if(txt==null) return;
+  e.preventDefault();
+  document.execCommand('insertText',false,single?txt.replace(/\s*[\r\n]+\s*/g,' '):txt);
+}
+// Karte passt ihre Höhe dem Inhalt an (wachsen UND schrumpfen) — es muss nichts von Hand gezogen werden
+function ne2Fit(el,card){
+  requestAnimationFrame(()=>{
+    if(!el.isConnected) return;
+    const prev=el.style.height; el.style.height='auto';
+    const need=Math.ceil(el.scrollHeight)+2; el.style.height=prev;
+    const h=clamp(snapUp(need),90,4000);
+    if(h!==card.h){ card.h=h; el.style.height=h+'px'; saveCardSoon(card); try{ updateConnectorPositions(); }catch(e){} }
+  });
+}
+/* --- Anmerkungen: Seitenmenü, das aus der Karte herausgleitet (rechts, sonst links, am Handy unten) --- */
+let ne2NoteState=null;
+function ne2CloseNote(){
+  const st=ne2NoteState; if(!st) return; ne2NoteState=null;
+  document.removeEventListener('pointerdown',st.outside,true);
+  st.panel.classList.add('closing'); st.el.classList.remove('ne2-note-open');
+  if(st.btn) st.btn.classList.remove('open');
+  setTimeout(()=>{ st.panel.remove(); if(!st.el.classList.contains('ne2-note-open')) st.el.style.zIndex=st.z; },230);
+}
+function ne2OpenNote(el,card,o){
+  if(ne2NoteState && ne2NoteState.key===o.key){ ne2CloseNote(); return; }
+  ne2CloseNote();
+  const r=el.getBoundingClientRect(), zoom=(r.width/(card.w||r.width))||1, need=(280+14)*zoom;
+  const side=(r.right+need<window.innerWidth-6) ? 'right' : (r.left-need>6 ? 'left' : 'below');
+  const panel=document.createElement('div'); panel.className='ne2-note'; panel.dataset.side=side;
+  panel.innerHTML=`<div class="ne2-note-head"><span class="ne2-note-kicker">${escapeHtml(t('ne2_note_title'))}</span>
+      <button type="button" class="ne2-note-close" title="${escapeHtml(t('ne2_close'))}">${NE2_ICONS.x}</button></div>
+    <b class="ne2-note-for"></b>
+    <textarea spellcheck="true" placeholder="${escapeHtml(t('ne2_note_ph'))}"></textarea>
+    <div class="ne2-note-foot">${escapeHtml(t('ne2_note_foot'))}</div>`;
+  panel.querySelector('.ne2-note-for').textContent=o.title||t('ne2_untitled');
+  const ta=panel.querySelector('textarea'); ta.value=o.value||'';
+  const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.min(420,Math.max(120,ta.scrollHeight+2))+'px'; };
+  ta.addEventListener('input',()=>{ grow(); o.onChange(ta.value); });
+  ta.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ e.preventDefault(); ne2CloseNote(); } e.stopPropagation(); });
+  ['pointerdown','mousedown','touchstart','wheel','click','dblclick'].forEach(ev=>panel.addEventListener(ev,(e)=>e.stopPropagation(),{passive:ev!=='click'&&ev!=='dblclick'}));
+  panel.querySelector('.ne2-note-close').addEventListener('click',ne2CloseNote);
+  const z=el.style.zIndex;
+  el.appendChild(panel); el.classList.add('ne2-note-open'); el.style.zIndex=100000;
+  if(o.btn) o.btn.classList.add('open');
+  const outside=(e)=>{ if(panel.contains(e.target) || (o.btn && o.btn.contains(e.target))) return; ne2CloseNote(); };
+  ne2NoteState={key:o.key,panel,el,z,btn:o.btn,outside};
+  setTimeout(()=>document.addEventListener('pointerdown',outside,true),0);
+  requestAnimationFrame(()=>{ grow(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); });
+}
+
+/* ==================== TO-DO 2.0 ==================== */
+function buildTodo2Card(card){
+  const el=baseCardShell(card,'card-todo2 card-ne2');
+  const d=card.data; d.items=Array.isArray(d.items)?d.items:[];
+  d.items.forEach(i=>{ if(!i.id) i.id=uid(); i.level=i.level?1:0; });
+  el.innerHTML=`<div class="card-head ne2-head"><div class="type-chip">${typeChipIcon('todo2')}</div>
+      <input class="ne2-title" placeholder="${escapeHtml(t('ne2_todo_title_ph'))}" spellcheck="false"/>
+      <span class="ne2-count"></span></div>
+    <div class="ne2-bar"><i></i></div>
+    <div class="ne2-list" role="list"></div>
+    <label class="ne2-add"><span class="ne2-add-ico">${NE2_ICONS.plus}</span><input placeholder="${escapeHtml(t('ne2_todo_add_ph'))}" spellcheck="false"/></label>`;
+  const title=el.querySelector('.ne2-title'); title.value=d.title||'';
+  title.addEventListener('pointerdown',ne2Stop);
+  title.addEventListener('input',()=>{ d.title=title.value; ne2Save(card); });
+  title.addEventListener('blur',()=>DB.putCard(card));
+  title.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); addInput.focus(); } });
+  const list=el.querySelector('.ne2-list'), countEl=el.querySelector('.ne2-count'), barFill=el.querySelector('.ne2-bar i');
+  const addInput=el.querySelector('.ne2-add input');
+  const kidsOf=(idx)=>{ const out=[]; if(d.items[idx].level) return out; for(let j=idx+1;j<d.items.length && d.items[j].level;j++) out.push(d.items[j]); return out; };
+  const parentIdx=(idx)=>{ for(let j=idx-1;j>=0;j--) if(!d.items[j].level) return j; return -1; };
+  function counts(){
+    const total=d.items.length, done=d.items.filter(i=>i.done).length;
+    countEl.textContent=total?done+'/'+total:''; barFill.style.width=(total?Math.round(done/total*100):0)+'%';
+    el.classList.toggle('ne2-alldone',total>0 && done===total);
+    list.querySelectorAll('.ne2-row[data-kids]').forEach(row=>{
+      const idx=d.items.findIndex(i=>i.id===row.dataset.id); if(idx<0) return; const k=kidsOf(idx);
+      const s=row.querySelector('.ne2-sub'); if(s) s.textContent=k.filter(i=>i.done).length+'/'+k.length;
+    });
+  }
+  function syncParent(idx){
+    const p=d.items[idx].level ? parentIdx(idx) : idx; if(p<0) return;
+    const k=kidsOf(p); if(!k.length) return;
+    const all=k.every(i=>i.done); if(d.items[p].done!==all){ d.items[p].done=all; const row=list.querySelector('.ne2-row[data-id="'+d.items[p].id+'"]'); if(row) row.classList.toggle('done',all); }
+  }
+  function render(focusId,caretEnd){
+    ne2CloseNote();
+    list.innerHTML='';
+    let hideKids=false, focusEl=null;
+    d.items.forEach((it,idx)=>{
+      if(!it.level) hideKids=!!it.collapsed && kidsOf(idx).length>0;
+      else if(hideKids) return;
+      const kids=it.level?[]:kidsOf(idx);
+      const row=document.createElement('div');
+      row.className='ne2-row'+(it.done?' done':'')+(it.level?' sub':'')+(it.collapsed&&kids.length?' folded':'');
+      row.dataset.id=it.id; row.setAttribute('role','listitem'); if(kids.length) row.dataset.kids='1';
+      row.innerHTML=`<span class="ne2-grip" title="${escapeHtml(t('ne2_drag'))}">${NE2_ICONS.grip}</span>
+        ${kids.length?`<button type="button" class="ne2-fold" title="${escapeHtml(t('ne2_fold'))}">${NE2_ICONS.chev}</button>`:'<span class="ne2-fold-sp"></span>'}
+        <button type="button" class="ne2-check" role="checkbox" aria-checked="${it.done?'true':'false'}">${NE2_ICONS.check}</button>
+        <div class="ne2-text" contenteditable="true" spellcheck="false"></div>
+        ${kids.length?'<span class="ne2-sub"></span>':''}
+        <button type="button" class="ne2-note-btn${(it.note||'').trim()?' has':''}" title="${escapeHtml(t('ne2_note_btn'))}">${NE2_ICONS.note}</button>`;
+      const txt=row.querySelector('.ne2-text'); txt.textContent=it.text||'';
+      txt.dataset.placeholder=t('ne2_todo_item_ph');
+      row.addEventListener('pointerdown',(e)=>{ if(state.connectMode) return; if(!e.target.closest('.ne2-grip')) e.stopPropagation(); });
+      row.querySelector('.ne2-check').addEventListener('click',(e)=>{
+        it.done=!it.done; row.classList.toggle('done',it.done); e.currentTarget.setAttribute('aria-checked',it.done?'true':'false');
+        if(kids.length){ kids.forEach(k=>{ k.done=it.done; const kr=list.querySelector('.ne2-row[data-id="'+k.id+'"]'); if(kr) kr.classList.toggle('done',it.done); }); }
+        else syncParent(idx);
+        if(it.done){ const b=e.currentTarget; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+        counts(); ne2Save(card,true);
+      });
+      const fold=row.querySelector('.ne2-fold');
+      if(fold) fold.addEventListener('click',()=>{ it.collapsed=!it.collapsed; ne2Save(card,true); render(); });
+      txt.addEventListener('input',()=>{ it.text=txt.textContent; ne2Save(card); });
+      txt.addEventListener('blur',()=>DB.putCard(card));
+      txt.addEventListener('paste',(e)=>ne2PlainPaste(e,true));
+      txt.addEventListener('keydown',(e)=>onKey(e,it,txt));
+      const nb=row.querySelector('.ne2-note-btn');
+      nb.addEventListener('click',()=>ne2OpenNote(el,card,{key:card.id+':'+it.id,btn:nb,title:it.text,value:it.note,
+        onChange:(v)=>{ it.note=v; nb.classList.toggle('has',!!v.trim()); ne2Save(card); }}));
+      row.querySelector('.ne2-grip').addEventListener('pointerdown',(e)=>startDrag(e,it,row));
+      list.appendChild(row);
+      if(focusId===it.id) focusEl=txt;
+    });
+    if(focusEl) ne2Caret(focusEl,caretEnd!==false); // sofort (nicht erst im nächsten Frame) — sonst gehen schnell getippte Zeichen verloren
+    counts(); ne2Fit(el,card);
+  }
+  function onKey(e,it,txt){
+    const idx=d.items.indexOf(it);
+    if(e.key==='Enter' && !e.shiftKey){
+      e.preventDefault();
+      if(!(txt.textContent||'').trim() && it.level){ it.level=0; ne2Save(card,true); render(it.id); return; }
+      if(!(txt.textContent||'').trim() && !it.level){ txt.blur(); addInput.focus(); return; }
+      const kids=it.level?[]:kidsOf(idx);
+      const nu={id:uid(),text:'',done:false,level:(it.level||kids.length)?1:0};
+      d.items.splice(kids.length&&!it.collapsed?idx+1:idx+1+(it.collapsed?kids.length:0),0,nu);
+      ne2Save(card,true); render(nu.id); return;
+    }
+    if(e.key==='Backspace' && !(txt.textContent||'').length){
+      e.preventDefault();
+      if(it.level){ it.level=0; ne2Save(card,true); render(it.id); return; }
+      const prev=d.items[idx-1];
+      // Kinder eines gelöschten Oberpunkts rücken nach oben
+      d.items.splice(idx,1);
+      ne2Save(card,true); render(prev?prev.id:null,true); return;
+    }
+    if(e.key==='Tab'){
+      e.preventDefault();
+      if(e.shiftKey){ if(it.level){ it.level=0; ne2Save(card,true); render(it.id); } }
+      else if(!it.level && idx>0 && !kidsOf(idx).length){ it.level=1; ne2Save(card,true); render(it.id); }
+      return;
+    }
+    if(e.key==='ArrowUp' || e.key==='ArrowDown'){
+      const pos=ne2CaretPos(txt); if(e.key==='ArrowUp'&&!pos.start || e.key==='ArrowDown'&&!pos.end) return;
+      const rows=[...list.querySelectorAll('.ne2-text')], i=rows.indexOf(txt), n=rows[i+(e.key==='ArrowUp'?-1:1)];
+      if(n){ e.preventDefault(); ne2Caret(n,e.key==='ArrowUp'); } else if(e.key==='ArrowDown'){ e.preventDefault(); addInput.focus(); }
+      return;
+    }
+    if(e.key==='Escape'){ txt.blur(); }
+  }
+  // Ziehen am Griff: Punkt (mit seinen Unterpunkten) an eine neue Stelle schieben
+  function startDrag(e,it,row){
+    if(state.connectMode) return;
+    e.preventDefault(); e.stopPropagation();
+    const idx=d.items.indexOf(it), block=[it].concat(it.level?[]:kidsOf(idx));
+    const rows=[...list.querySelectorAll('.ne2-row')].filter(r=>!block.some(b=>b.id===r.dataset.id));
+    const line=document.createElement('div'); line.className='ne2-drop'; list.appendChild(line);
+    row.classList.add('dragging'); block.forEach(b=>{ const r=list.querySelector('.ne2-row[data-id="'+b.id+'"]'); if(r) r.classList.add('dragging'); });
+    let target=null;
+    const lr=list.getBoundingClientRect(), scale=(lr.height/(list.offsetHeight||lr.height))||1;
+    const move=(ev)=>{
+      target=null; let y=null;
+      for(const r of rows){ const b=r.getBoundingClientRect(); if(ev.clientY<b.top+b.height/2){ target=r.dataset.id; y=b.top; break; } }
+      if(y===null){ const last=rows[rows.length-1]; y=last?last.getBoundingClientRect().bottom:lr.top; }
+      line.style.top=((y-lr.top)/scale)+'px'; line.classList.add('on');
+    };
+    const up=()=>{
+      document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      line.remove();
+      const rest=d.items.filter(x=>!block.includes(x));
+      let at=target ? rest.findIndex(x=>x.id===target) : rest.length; if(at<0) at=rest.length;
+      // Ein Unterpunkt, der vor einem Oberpunkt bzw. ganz oben landet, wird zum Oberpunkt
+      if(it.level && at===0) it.level=0;
+      rest.splice(at,0,...block); d.items=rest;
+      ne2Save(card,true); render();
+    };
+    document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+    move(e);
+  }
+  addInput.addEventListener('pointerdown',ne2Stop);
+  addInput.addEventListener('keydown',(e)=>{
+    if(e.key==='Enter'){
+      e.preventDefault(); const v=addInput.value.trim(); if(!v) return;
+      d.items.push({id:uid(),text:v,done:false,level:0}); addInput.value=''; ne2Save(card,true); render(); addInput.focus();
+    }else if(e.key==='ArrowUp'){ const r=[...list.querySelectorAll('.ne2-text')].pop(); if(r){ e.preventDefault(); ne2Caret(r,true); } }
+  });
+  addInput.addEventListener('paste',(e)=>{
+    const txt=(e.clipboardData||window.clipboardData).getData('text/plain')||'';
+    const lines=txt.split(/\r?\n/).map(s=>s.replace(/^\s*([-*•]|\d+[.)]|\[[ xX]?\])\s*/,'').trim()).filter(Boolean);
+    if(lines.length<2) return; e.preventDefault();
+    lines.forEach(l=>d.items.push({id:uid(),text:l,done:false,level:0})); ne2Save(card,true); render();
+  });
+  render();
+  return el;
+}
+
+/* ==================== TABELLE 2.0 ==================== */
+const T2_TYPES=['text','number','check','date'];
+function t2Num(v){ if(v==null||v==='') return null; const n=parseFloat(String(v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')); return isFinite(n)?n:null; }
+function t2Fmt(n){ try{ return n.toLocaleString(state.lang==='de'?'de-DE':undefined,{maximumFractionDigits:2}); }catch(e){ return String(n); } }
+function buildTable2Card(card){
+  const el=baseCardShell(card,'card-table2 card-ne2');
+  const d=card.data;
+  d.cols=(Array.isArray(d.cols)&&d.cols.length)?d.cols:[{id:uid(),name:'',type:'text'}];
+  d.rows=(Array.isArray(d.rows)&&d.rows.length)?d.rows:[{id:uid(),v:{}}];
+  d.rows.forEach(r=>{ if(!r.v) r.v={}; });
+  el.innerHTML=`<div class="card-head ne2-head"><div class="type-chip">${typeChipIcon('table2')}</div>
+      <input class="ne2-title" placeholder="${escapeHtml(t('ne2_table_title_ph'))}" spellcheck="false"/></div>
+    <div class="t2-wrap"><table class="t2"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <button type="button" class="t2-addrow">${NE2_ICONS.plus}<span>${escapeHtml(t('ne2_table_addrow'))}</span></button>`;
+  const title=el.querySelector('.ne2-title'); title.value=d.title||'';
+  title.addEventListener('pointerdown',ne2Stop);
+  title.addEventListener('input',()=>{ d.title=title.value; ne2Save(card); });
+  title.addEventListener('blur',()=>DB.putCard(card));
+  const thead=el.querySelector('thead'), tbody=el.querySelector('tbody'), tfoot=el.querySelector('tfoot');
+  const wrap=el.querySelector('.t2-wrap');
+  wrap.addEventListener('pointerdown',(e)=>{ if(state.connectMode) return; if(!e.target.closest('.t2-grip')) e.stopPropagation(); });
+  wrap.addEventListener('wheel',(e)=>{ if(wrap.scrollWidth>wrap.clientWidth+2 && Math.abs(e.deltaX)>Math.abs(e.deltaY)) e.stopPropagation(); },{passive:true});
+  function colName(c,i){ return c.name || t('ne2_table_col',{n:i+1}); }
+  function cellEl(r,ri,c,ci){
+    const td=document.createElement('td'); td.className='t2-td t2-'+c.type;
+    const v=r.v[c.id];
+    if(c.type==='check'){
+      td.innerHTML=`<button type="button" class="ne2-check" role="checkbox" aria-checked="${v?'true':'false'}">${NE2_ICONS.check}</button>`;
+      const b=td.firstChild; b.addEventListener('click',()=>{ r.v[c.id]=!r.v[c.id]; b.setAttribute('aria-checked',r.v[c.id]?'true':'false'); td.classList.toggle('on',!!r.v[c.id]); ne2Save(card,true); renderFoot(); });
+      td.classList.toggle('on',!!v);
+      b.addEventListener('keydown',(e)=>navKey(e,ri,ci,b));
+    }else if(c.type==='date'){
+      td.innerHTML=`<input type="date" class="t2-date"/>`; const inp=td.firstChild; inp.value=v||'';
+      inp.addEventListener('change',()=>{ r.v[c.id]=inp.value||''; ne2Save(card,true); });
+      inp.addEventListener('keydown',(e)=>navKey(e,ri,ci,inp));
+    }else{
+      const div=document.createElement('div'); div.className='t2-c'; div.contentEditable='true'; div.spellcheck=false;
+      div.textContent=v==null?'':String(v);
+      if(c.type==='number') div.inputMode='decimal';
+      div.addEventListener('input',()=>{ r.v[c.id]=div.textContent; ne2Save(card); if(c.type==='number') renderFoot(); });
+      div.addEventListener('blur',()=>{ if(c.type==='number'){ const n=t2Num(div.textContent); div.classList.toggle('bad',div.textContent.trim()!=='' && n===null); } DB.putCard(card); ne2Fit(el,card); });
+      div.addEventListener('keydown',(e)=>navKey(e,ri,ci,div));
+      div.addEventListener('paste',(e)=>onPaste(e,ri,ci));
+      td.appendChild(div);
+    }
+    return td;
+  }
+  function focusCell(ri,ci,atEnd){
+    const tr=tbody.children[ri]; if(!tr) return false; const td=tr.children[ci+1]; if(!td) return false;
+    const f=td.querySelector('.t2-c,input,button'); if(!f) return false;
+    if(f.classList.contains('t2-c')) ne2Caret(f,atEnd!==false); else f.focus();
+    return true;
+  }
+  function addRowAt(at){ const r={id:uid(),v:{}}; d.rows.splice(at,0,r); ne2Save(card,true); render(); return r; }
+  function navKey(e,ri,ci,node){
+    const isText=node.classList && node.classList.contains('t2-c');
+    if(e.key==='Enter' && !e.shiftKey){
+      e.preventDefault();
+      if(ri+1>=d.rows.length) addRowAt(d.rows.length);
+      focusCell(ri+1,ci); return;
+    }
+    if(e.key==='Tab'){
+      e.preventDefault();
+      let nr=ri, nc=ci+(e.shiftKey?-1:1);
+      if(nc>=d.cols.length){ nc=0; nr++; if(nr>=d.rows.length) addRowAt(d.rows.length); }
+      if(nc<0){ nc=d.cols.length-1; nr--; if(nr<0) return; }
+      focusCell(nr,nc); return;
+    }
+    if(e.key==='ArrowUp' || e.key==='ArrowDown'){
+      if(isText){ const p=ne2CaretPos(node); if(e.key==='ArrowUp'&&!p.start || e.key==='ArrowDown'&&!p.end) return; }
+      if(node.type==='date') return;
+      e.preventDefault(); focusCell(ri+(e.key==='ArrowUp'?-1:1),ci); return;
+    }
+    if((e.key==='ArrowLeft' || e.key==='ArrowRight') && isText){
+      const p=ne2CaretPos(node); if(e.key==='ArrowLeft'&&!p.start || e.key==='ArrowRight'&&!p.end) return;
+      e.preventDefault(); focusCell(ri,ci+(e.key==='ArrowLeft'?-1:1),e.key==='ArrowLeft'); return;
+    }
+    if(e.key==='Escape'){ node.blur(); }
+  }
+  // Einfügen aus Excel / Google Sheets / Numbers: Tabulator-getrennter Block füllt ab der aktuellen Zelle, wächst bei Bedarf
+  function onPaste(e,ri,ci){
+    const txt=(e.clipboardData||window.clipboardData).getData('text/plain')||'';
+    if(!/[\t\n]/.test(txt.replace(/\n$/,''))){ ne2PlainPaste(e,true); return; }
+    e.preventDefault();
+    const grid=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));
+    grid.forEach((line,dr)=>{
+      while(d.rows.length<=ri+dr) d.rows.push({id:uid(),v:{}});
+      line.forEach((val,dc)=>{
+        while(d.cols.length<=ci+dc) d.cols.push({id:uid(),name:'',type:'text'});
+        const c=d.cols[ci+dc]; const row=d.rows[ri+dr];
+        if(c.type==='check') row.v[c.id]=/^(1|x|ja|yes|true|wahr|✓|✔)$/i.test(val.trim());
+        else row.v[c.id]=val;
+      });
+    });
+    ne2Save(card,true); render(); focusCell(ri,ci);
+  }
+  let menuEl=null;
+  function closeMenu(){ if(menuEl){ menuEl.remove(); menuEl=null; document.removeEventListener('pointerdown',outsideMenu,true); } }
+  function outsideMenu(e){ if(menuEl && !menuEl.contains(e.target)) closeMenu(); }
+  function openColMenu(ci,anchor){
+    closeMenu();
+    const c=d.cols[ci];
+    menuEl=document.createElement('div'); menuEl.className='t2-menu';
+    const tl={text:'ne2_type_text',number:'ne2_type_number',check:'ne2_type_check',date:'ne2_type_date'};
+    menuEl.innerHTML=`<div class="t2-menu-cap">${escapeHtml(t('ne2_col_type'))}</div>
+      ${T2_TYPES.map(ty=>`<button type="button" data-ty="${ty}" class="${c.type===ty?'sel':''}">${escapeHtml(t(tl[ty]))}</button>`).join('')}
+      <div class="t2-menu-sep"></div>
+      <button type="button" data-a="asc">${escapeHtml(t('ne2_sort_asc'))}</button>
+      <button type="button" data-a="desc">${escapeHtml(t('ne2_sort_desc'))}</button>
+      <div class="t2-menu-sep"></div>
+      <button type="button" data-a="left">${escapeHtml(t('ne2_col_left'))}</button>
+      <button type="button" data-a="right">${escapeHtml(t('ne2_col_right'))}</button>
+      ${d.cols.length>1?`<button type="button" data-a="del" class="danger">${escapeHtml(t('ne2_col_delete'))}</button>`:''}`;
+    menuEl.addEventListener('pointerdown',(e)=>e.stopPropagation());
+    menuEl.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=>{ c.type=b.dataset.ty; closeMenu(); ne2Save(card,true); render(); }));
+    menuEl.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
+      const a=b.dataset.a; closeMenu();
+      if(a==='asc'||a==='desc'){
+        const dir=a==='asc'?1:-1;
+        const key=(r)=>{ const v=r.v[c.id]; if(c.type==='number') return t2Num(v); if(c.type==='check') return v?1:0; return (v==null?'':String(v)).toLowerCase(); };
+        d.rows.sort((x,y)=>{ const A=key(x), B=key(y); if(A===null||A==='') return 1; if(B===null||B==='') return -1; return (typeof A==='number'?A-B:String(A).localeCompare(String(B),state.lang))*dir; });
+      }
+      if(a==='left') d.cols.splice(ci,0,{id:uid(),name:'',type:'text'});
+      if(a==='right') d.cols.splice(ci+1,0,{id:uid(),name:'',type:'text'});
+      if(a==='del'){ const gone=d.cols.splice(ci,1)[0]; d.rows.forEach(r=>{ delete r.v[gone.id]; }); }
+      ne2Save(card,true); render();
+    }));
+    el.appendChild(menuEl);
+    const er=el.getBoundingClientRect(), ar=anchor.getBoundingClientRect(), sc=(er.width/el.offsetWidth)||1;
+    menuEl.style.left=Math.max(4,(ar.left-er.left)/sc-120)+'px'; menuEl.style.top=((ar.bottom-er.top)/sc+4)+'px';
+    setTimeout(()=>document.addEventListener('pointerdown',outsideMenu,true),0);
+  }
+  function renderFoot(){
+    const numCols=d.cols.map(c=>c.type==='number');
+    if(!numCols.some(Boolean)){ tfoot.innerHTML=''; return; }
+    const tr=document.createElement('tr'); tr.innerHTML='<td class="t2-rh"></td>';
+    d.cols.forEach(c=>{
+      const td=document.createElement('td'); td.className='t2-sum';
+      if(c.type==='number'){ let s=0,n=0; d.rows.forEach(r=>{ const x=t2Num(r.v[c.id]); if(x!==null){ s+=x; n++; } }); td.textContent=n?'Σ '+t2Fmt(s):''; }
+      tr.appendChild(td);
+    });
+    tr.appendChild(document.createElement('td'));
+    tfoot.replaceChildren(tr);
+  }
+  function startRowDrag(e,ri,tr){
+    if(state.connectMode) return;
+    e.preventDefault(); e.stopPropagation();
+    const trs=[...tbody.children]; let to=ri;
+    tr.classList.add('dragging');
+    const move=(ev)=>{ to=trs.length-1; for(let i=0;i<trs.length;i++){ const b=trs[i].getBoundingClientRect(); if(ev.clientY<b.top+b.height/2){ to=i; break; } }
+      trs.forEach((x,i)=>x.classList.toggle('drop-before',i===to && to!==ri && to!==ri+1)); };
+    const up=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      trs.forEach(x=>x.classList.remove('drop-before')); tr.classList.remove('dragging');
+      if(to!==ri && to!==ri+1){ const [r]=d.rows.splice(ri,1); d.rows.splice(to>ri?to-1:to,0,r); ne2Save(card,true); render(); } };
+    document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+  }
+  function render(){
+    closeMenu();
+    const htr=document.createElement('tr'); htr.innerHTML='<th class="t2-rh"></th>';
+    d.cols.forEach((c,ci)=>{
+      const th=document.createElement('th'); th.className='t2-th t2-'+c.type;
+      th.innerHTML=`<div class="t2-hcell"><span class="t2-hname" contenteditable="true" spellcheck="false"></span><button type="button" class="t2-hmenu" title="${escapeHtml(t('ne2_col_menu'))}">${NE2_ICONS.menu}</button></div>`;
+      const hn=th.querySelector('.t2-hname'); hn.textContent=c.name||''; hn.dataset.placeholder=colName(c,ci);
+      hn.addEventListener('input',()=>{ c.name=hn.textContent; ne2Save(card); });
+      hn.addEventListener('blur',()=>DB.putCard(card));
+      hn.addEventListener('paste',(e)=>ne2PlainPaste(e,true));
+      hn.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); if(e.key==='Tab' && !e.shiftKey && thead.querySelectorAll('.t2-hname')[ci+1]) ne2Caret(thead.querySelectorAll('.t2-hname')[ci+1],true); else focusCell(0,ci); } });
+      th.querySelector('.t2-hmenu').addEventListener('click',(e)=>{ e.stopPropagation(); openColMenu(ci,e.currentTarget); });
+      htr.appendChild(th);
+    });
+    const add=document.createElement('th'); add.className='t2-addcol';
+    add.innerHTML=`<button type="button" title="${escapeHtml(t('ne2_table_addcol'))}">${NE2_ICONS.plus}</button>`;
+    add.firstChild.addEventListener('click',()=>{ d.cols.push({id:uid(),name:'',type:'text'}); ne2Save(card,true); render(); requestAnimationFrame(()=>{ const hs=thead.querySelectorAll('.t2-hname'); if(hs.length) ne2Caret(hs[hs.length-1],true); }); });
+    htr.appendChild(add);
+    thead.replaceChildren(htr);
+    const frag=document.createDocumentFragment();
+    d.rows.forEach((r,ri)=>{
+      const tr=document.createElement('tr'); tr.dataset.id=r.id;
+      const rh=document.createElement('td'); rh.className='t2-rh'; rh.innerHTML=`<span class="t2-grip" title="${escapeHtml(t('ne2_drag'))}">${NE2_ICONS.grip}</span>`;
+      rh.firstChild.addEventListener('pointerdown',(e)=>startRowDrag(e,ri,tr));
+      tr.appendChild(rh);
+      d.cols.forEach((c,ci)=>tr.appendChild(cellEl(r,ri,c,ci)));
+      const del=document.createElement('td'); del.className='t2-rowdel';
+      del.innerHTML=`<button type="button" title="${escapeHtml(t('ne2_row_delete'))}">${NE2_ICONS.x}</button>`;
+      del.firstChild.addEventListener('click',()=>{ if(d.rows.length<=1){ d.rows[0].v={}; } else d.rows.splice(ri,1); ne2Save(card,true); render(); });
+      tr.appendChild(del);
+      frag.appendChild(tr);
+    });
+    tbody.replaceChildren(frag);
+    renderFoot();
+    ne2Fit(el,card);
+  }
+  el.querySelector('.t2-addrow').addEventListener('pointerdown',ne2Stop);
+  el.querySelector('.t2-addrow').addEventListener('click',()=>{ addRowAt(d.rows.length); focusCell(d.rows.length-1,0); });
+  render();
+  return el;
+}
+
+/* ==================== KARTE 2.0 ==================== */
+const C2_ALLOWED=new Set(['B','STRONG','I','EM','U','S','BR','DIV','P','UL','OL','LI','SPAN']);
+function c2Sanitize(html){
+  const tpl=document.createElement('template'); tpl.innerHTML=html||'';
+  const walk=(node)=>{
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType===1){
+        if(!C2_ALLOWED.has(ch.tagName)){ const txt=document.createTextNode(ch.textContent||''); ch.replaceWith(txt); return; }
+        [...ch.attributes].forEach(a=>ch.removeAttribute(a.name));
+        walk(ch);
+      }else if(ch.nodeType!==3){ ch.remove(); }
+    });
+  };
+  walk(tpl.content);
+  return tpl.innerHTML;
+}
+function buildCard2Card(card){
+  const el=baseCardShell(card,'card-card2 card-ne2');
+  const d=card.data; d.tags=Array.isArray(d.tags)?d.tags:[]; d.items=Array.isArray(d.items)?d.items:[];
+  const hasCover=!!d.coverImageId; el.classList.toggle('has-cover',hasCover);
+  el.innerHTML=`${hasCover?`<div class="c2-cover"><img alt=""/><button type="button" class="c2-cover-x" title="${escapeHtml(t('column_remove_cover_title'))}">${NE2_ICONS.x}</button></div>`:''}
+    <div class="card-head ne2-head"><div class="type-chip">${typeChipIcon('card2')}</div><span class="ne2-spacer"></span>
+      ${hasCover?'':`<button type="button" class="c2-icon c2-cover-btn" title="${escapeHtml(t('column_add_cover_title'))}">${NE2_ICONS.image}</button>`}
+      <button type="button" class="c2-icon ne2-note-btn${(d.note||'').trim()?' has':''}" title="${escapeHtml(t('ne2_note_btn'))}">${NE2_ICONS.note}</button></div>
+    <input class="c2-title" placeholder="${escapeHtml(t('ne2_card_title_ph'))}" spellcheck="false"/>
+    <div class="c2-tags"></div>
+    <div class="c2-text" contenteditable="true" spellcheck="false"></div>
+    <div class="c2-todo"><div class="c2-todo-head"><div class="ne2-bar"><i></i></div><span class="ne2-count"></span></div><div class="c2-items"></div>
+      <label class="ne2-add"><span class="ne2-add-ico">${NE2_ICONS.plus}</span><input placeholder="${escapeHtml(t('ne2_card_add_ph'))}" spellcheck="false"/></label></div>`;
+  if(hasCover){
+    withImgElPlaceholder(d.coverImageId,el.querySelector('.c2-cover img'));
+    const x=el.querySelector('.c2-cover-x'); x.addEventListener('pointerdown',(e)=>e.stopPropagation()); x.addEventListener('click',(e)=>{ e.stopPropagation(); removeColumnCover(card); });
+  }else{
+    const cb=el.querySelector('.c2-cover-btn'); cb.addEventListener('pointerdown',(e)=>e.stopPropagation()); cb.addEventListener('click',(e)=>{ e.stopPropagation(); triggerColumnCoverUpload(card); });
+  }
+  const title=el.querySelector('.c2-title'); title.value=d.title||'';
+  title.addEventListener('pointerdown',ne2Stop);
+  title.addEventListener('input',()=>{ d.title=title.value; ne2Save(card); });
+  title.addEventListener('blur',()=>DB.putCard(card));
+  title.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); ne2Caret(text,true); } });
+  // Tags
+  const tagsEl=el.querySelector('.c2-tags');
+  function renderTags(){
+    tagsEl.innerHTML='';
+    d.tags.forEach((tg,i)=>{
+      const s=document.createElement('span'); s.className='c2-tag'; s.textContent=tg;
+      const x=document.createElement('button'); x.type='button'; x.className='c2-tag-x'; x.innerHTML=NE2_ICONS.x; x.title=t('remove_title');
+      x.addEventListener('pointerdown',(e)=>e.stopPropagation());
+      x.addEventListener('click',()=>{ d.tags.splice(i,1); ne2Save(card,true); renderTags(); ne2Fit(el,card); });
+      s.appendChild(x); tagsEl.appendChild(s);
+    });
+    const add=document.createElement('input'); add.className='c2-tag-add'; add.placeholder=t('ne2_tag_add'); add.spellcheck=false;
+    add.addEventListener('pointerdown',ne2Stop);
+    add.addEventListener('keydown',(e)=>{
+      if((e.key==='Enter'||e.key===',') && add.value.trim()){ e.preventDefault(); const v=add.value.trim().slice(0,32); if(!d.tags.includes(v)) d.tags.push(v); ne2Save(card,true); renderTags(); ne2Fit(el,card); tagsEl.querySelector('.c2-tag-add').focus(); }
+      else if(e.key==='Backspace' && !add.value && d.tags.length){ d.tags.pop(); ne2Save(card,true); renderTags(); tagsEl.querySelector('.c2-tag-add').focus(); }
+    });
+    tagsEl.appendChild(add);
+  }
+  renderTags();
+  // Text mit Formatierung (Strg/Cmd+B, I, U, Listen)
+  const text=el.querySelector('.c2-text'); text.innerHTML=c2Sanitize(d.html||'');
+  text.dataset.placeholder=t('ne2_card_text_ph');
+  text.addEventListener('pointerdown',ne2Stop);
+  const saveText=()=>{ d.html=c2Sanitize(text.innerHTML); ne2Save(card); };
+  text.addEventListener('input',()=>{ saveText(); ne2Fit(el,card); });
+  text.addEventListener('blur',()=>{ saveText(); DB.putCard(card); });
+  text.addEventListener('paste',(e)=>ne2PlainPaste(e,false));
+  text.addEventListener('keydown',(e)=>{
+    const mod=e.metaKey||e.ctrlKey; if(!mod) return;
+    const k=e.key.toLowerCase();
+    if(k==='b'||k==='i'||k==='u'){ e.preventDefault(); document.execCommand(k==='b'?'bold':k==='i'?'italic':'underline'); saveText(); }
+    if(e.shiftKey && (k==='7'||k==='8')){ e.preventDefault(); document.execCommand(k==='8'?'insertUnorderedList':'insertOrderedList'); saveText(); ne2Fit(el,card); }
+  });
+  // Eingebaute To-Do-Liste
+  const itemsEl=el.querySelector('.c2-items'), cnt=el.querySelector('.c2-todo .ne2-count'), bar=el.querySelector('.c2-todo .ne2-bar i');
+  const addInput=el.querySelector('.c2-todo .ne2-add input');
+  function renderItems(focusId){
+    itemsEl.innerHTML=''; let focusEl=null;
+    d.items.forEach((it,idx)=>{
+      const row=document.createElement('div'); row.className='ne2-row'+(it.done?' done':''); row.dataset.id=it.id;
+      row.innerHTML=`<button type="button" class="ne2-check" role="checkbox" aria-checked="${it.done?'true':'false'}">${NE2_ICONS.check}</button><div class="ne2-text" contenteditable="true" spellcheck="false"></div>`;
+      const tx=row.querySelector('.ne2-text'); tx.textContent=it.text||'';
+      row.addEventListener('pointerdown',(e)=>{ if(state.connectMode) return; e.stopPropagation(); });
+      row.querySelector('.ne2-check').addEventListener('click',(e)=>{ it.done=!it.done; row.classList.toggle('done',it.done); e.currentTarget.setAttribute('aria-checked',it.done?'true':'false'); countsC(); ne2Save(card,true); });
+      tx.addEventListener('input',()=>{ it.text=tx.textContent; ne2Save(card); });
+      tx.addEventListener('blur',()=>DB.putCard(card));
+      tx.addEventListener('paste',(e)=>ne2PlainPaste(e,true));
+      tx.addEventListener('keydown',(e)=>{
+        if(e.key==='Enter'){ e.preventDefault(); const nu={id:uid(),text:'',done:false}; d.items.splice(idx+1,0,nu); ne2Save(card,true); renderItems(nu.id); }
+        else if(e.key==='Backspace' && !tx.textContent.length){ e.preventDefault(); d.items.splice(idx,1); ne2Save(card,true); renderItems(d.items[idx-1]&&d.items[idx-1].id); }
+        else if(e.key==='Escape') tx.blur();
+      });
+      itemsEl.appendChild(row);
+      if(focusId===it.id) focusEl=tx;
+    });
+    if(focusEl) ne2Caret(focusEl,true);
+    countsC(); ne2Fit(el,card);
+  }
+  function countsC(){
+    const total=d.items.length, done=d.items.filter(i=>i.done).length;
+    el.querySelector('.c2-todo').classList.toggle('empty',!total);
+    cnt.textContent=total?done+'/'+total:''; bar.style.width=(total?Math.round(done/total*100):0)+'%';
+  }
+  addInput.addEventListener('pointerdown',ne2Stop);
+  addInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const v=addInput.value.trim(); if(!v) return; d.items.push({id:uid(),text:v,done:false}); addInput.value=''; ne2Save(card,true); renderItems(); addInput.focus(); } });
+  const nb=el.querySelector('.ne2-note-btn');
+  nb.addEventListener('pointerdown',(e)=>e.stopPropagation());
+  nb.addEventListener('click',(e)=>{ e.stopPropagation(); ne2OpenNote(el,card,{key:card.id+':card',btn:nb,title:d.title,value:d.note,onChange:(v)=>{ d.note=v; nb.classList.toggle('has',!!v.trim()); ne2Save(card); }}); });
+  renderItems();
+  return el;
+}
 function buildCardEl(card){
   let el;
   if(card.type==='note') el=buildNoteCard(card);
+  else if(card.type==='todo2') el=buildTodo2Card(card);
+  else if(card.type==='table2') el=buildTable2Card(card);
+  else if(card.type==='card2') el=buildCard2Card(card);
   else if(card.type==='column') el=buildColumnCard(card);
   else if(card.type==='checklist') el=buildChecklistCard(card);
   else if(card.type==='table') el=buildTableCard(card);
@@ -22282,6 +23273,9 @@ function typeChipIcon(type){
     colorpicker:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.2" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="16.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="7.8" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
     wowpvp:'<path d="M12 3.3l7 2.8v5.4c0 5-3 7.9-7 9.2-4-1.3-7-4.2-7-9.2V6.1z"/><path d="M9 12l2.2 2.2L15.5 9.5"/>',
     heading:'<path d="M6 5v14M18 5v14M6 12h12"/>',
+    todo2:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M6.8 9.2l1.3 1.3 2.3-2.3"/><path d="M12.5 9h5"/><path d="M9.5 15h8"/>',
+    table2:'<rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.3h17M9.2 9.3v10.7"/>',
+    card2:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M7.5 12.5h9M7.5 16h5"/>',
     carousel:'<rect x="2.5" y="6" width="6" height="12" rx="1.5"/><rect x="9" y="4" width="6" height="16" rx="1.7"/><rect x="15.5" y="6" width="6" height="12" rx="1.5"/>',
     link:'<path d="M10 14a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     blanket:'<path d="M4 20l1-4.6L15.2 5.2a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L8.6 19 4 20z"/><path d="M13.6 6.8l3.6 3.6"/>',
@@ -26497,7 +27491,7 @@ function attachDragAndSelect(el,card){
   // colorless Card without a cover is unaffected — its visible header bar stays the drag handle, and
   // clicking into its title/text still just edits them, same as before.
   const wholeCardDrag = card.type==='boardlink' || card.type==='image' || card.type==='file' || card.type==='link'
-    || (card.type==='column' && !!card.data.coverImageId);
+    || ((card.type==='column'||card.type==='card2') && !!card.data.coverImageId);
   const dragHandle = wholeCardDrag ? el : head;
 
   // beginDrag/moveDrag/endDrag are shared by the immediate header-drag below and by the touch
@@ -28207,6 +29201,9 @@ async function addCard(type, extra){
   if(type==='heading'){ w=440; h=120; data={text:''}; }
   if(type==='column'){ w=380; h=280; data={title:'', text:''}; }
   if(type==='checklist'){ w=260; h=180; data={title:'',items:[]}; }
+  if(type==='todo2'){ w=300; h=180; data={title:'',items:[]}; }
+  if(type==='table2'){ w=460; h=220; data={title:'', cols:[{id:uid(),name:'',type:'text'},{id:uid(),name:'',type:'text'},{id:uid(),name:'',type:'text'}], rows:[{id:uid(),v:{}},{id:uid(),v:{}},{id:uid(),v:{}}]}; }
+  if(type==='card2'){ w=320; h=240; data={title:'',html:'',tags:[],items:[],note:''}; }
   if(type==='colorpicker'){ w=270; h=340; data={hex:'#FF6B57', history:[]}; }
   // "eine neue Karte... Blanket... ein Zeichenmap, die man entweder als element ziehen kann dann in
   // dem element zeichnen kann" — strokes/frames live in card-LOCAL fractional coordinates (0..1 of
@@ -30670,7 +31667,7 @@ function updateFolderStatusUI(){
   if(fsState.root && fsWriteFailureShown){
     // Zugriff aufs Ordner-Verzeichnis funktioniert nicht mehr (z. B. Schreibrechte entzogen) → nur der Button wird rot.
     folderBtn.classList.add('pending');
-    folderLabel.textContent=fsState.rootName;
+    folderLabel.textContent=t('folder_reconnect_label',{name:fsState.rootName});
     folderBtn.title=t('toast_folder_write_failed');
   }else if(fsState.root){
     folderBtn.classList.add('connected');
@@ -31074,17 +32071,18 @@ function acctOutlookOn(){ return isBetaFeatureActive('outlook'); }
 function acctGet(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
 function acctSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function acctMap(){ try{ return JSON.parse(localStorage.getItem(ACCT_MAP_KEY)||'{}')||{}; }catch(e){ return {}; } }
-function acctActive(){ return (acctGet(ACCT_ACTIVE_KEY,'google')==='microsoft' && acctOutlookOn()) ? 'microsoft' : 'google'; }
+function acctActive(){ const v=acctGet(ACCT_ACTIVE_KEY,'google'); return (acctOutlookOn() && (v==='microsoft'||v==='google2')) ? v : 'google'; }
 function acctShowAll(){ return acctOutlookOn() && acctGet(ACCT_SHOWALL_KEY,'1')==='1'; }
 function acctOfBoard(id){
-  const m=acctMap()[id]; if(m) return m;
-  return (isR2SyncEnabled() && r2State.encKey) ? (r2IsMs()?'microsoft':'google') : 'local';
+  const o=acctBoardOwner(id); if(o!=='google') return o;
+  const gOn=(r2Provider()==='google') ? (isR2SyncEnabled() && !!r2State.encKey) : r2CredOf('google').sync==='1';
+  return gOn ? 'google' : 'local';
 }
 function applyAcctTileMarks(){
   const grid=document.getElementById('boardGrid'); if(!grid) return;
   grid.querySelectorAll('.acct-ring').forEach(el=>el.remove());
   if(!acctShowAll()) return;
-  const ringFor=(a)=>{ const r=document.createElement('i'); r.className='acct-ring '+(a==='microsoft'?'o':a==='google'?'g':'l'); r.setAttribute('aria-hidden','true'); return r; };
+  const ringFor=(a)=>{ const r=document.createElement('i'); r.className='acct-ring '+(a==='microsoft'?'o':a==='google2'?'g2':a==='google'?'g':'l'); r.setAttribute('aria-hidden','true'); return r; };
   grid.querySelectorAll('.board-tile[data-board-id]').forEach(el=>{ if(el.classList.contains('new-tile')) return; el.appendChild(ringFor(acctOfBoard(el.dataset.boardId))); });
   grid.querySelectorAll('.project-tile[data-project-id], .project-panel[data-project-id]').forEach(el=>{
     const p=(state.projects||[]).find(x=>x.id===el.dataset.projectId); if(!p||!p.boardIds||!p.boardIds.length) return;
@@ -31092,36 +32090,118 @@ function applyAcctTileMarks(){
     el.appendChild(ringFor(acctOfBoard(p.boardIds[0])));
   });
 }
+// v2.4.197 — Konto-Menü mit mehreren Konten und Sync-Status je Konto (Ring: grün = synchron, gelb = synchronisiert gerade,
+// rot = nicht verbunden / Anmeldung oder Code nötig). Der eigene Cloud-Sync-Knopf entfällt: Anmelden = synchronisieren.
+function acctStatus(a){
+  if(a===r2Provider()){
+    if(!isR2SyncEnabled()) return {k:'off'};
+    if(acctLoginExpired()) return {k:'red',why:'login'};
+    if(!r2State.encKey) return {k:'red',why:'key'};
+    const kind=syncIndicatorKind();
+    if(kind==='busy') return {k:'yellow'};
+    if(kind==='offline') return {k:'red',why:'offline'};
+    return {k:'green'};
+  }
+  const c=r2CredOf(a);
+  if(a==='google2' && !c.sub) return {k:'none'};
+  return c.sync==='1' ? {k:'idle'} : {k:'off'};
+}
+function acctEmail(a){ if(a==='microsoft'){ const m=msSignedIn()?msAccount():null; return (m&&m.email)||r2CredOf(a).email||''; } return r2CredOf(a).email||''; }
+function acctStatusText(a,st){
+  if(st.k==='none') return t('acct_google2_add_sub');
+  const base= st.k==='green'?t('acct_st_green'): st.k==='yellow'?t('acct_st_yellow'): st.k==='idle'?t('acct_st_idle'): st.k==='off'?t('acct_st_off'):
+    (st.why==='login'?t('acct_st_red_login'): st.why==='key'?t('acct_st_red_key'):t('acct_st_red_off'));
+  const e=acctEmail(a);
+  return e ? e+' · '+base : base;
+}
+function acctLinkFor(a,st){
+  const active=a===r2Provider();
+  if(st.k==='none') return {act:'add',txt:t('acct_link_add')};
+  if(st.k==='off') return {act:'signin',txt:t('acct_link_signin')};
+  if(!active) return null;
+  if(st.k==='red' && st.why==='login') return {act:'relogin',txt:t('acct_link_relogin')};
+  if(st.k==='red' && st.why==='key') return {act:'unlock',txt:t('acct_link_unlock')};
+  return {act:'signout',txt:t('acct_signout')};
+}
+function acctBadgeNum(a){ return a==='google2' ? '2' : (a==='google' && r2HasGoogle2()) ? '1' : ''; }
+// Plakette: Google-"G" (offizielle Datei google-g.svg im Hauptordner, sonst Buchstabe) mit kleiner hochgestellter 1 bzw. 2
+function acctBadgeHtml(a){ const n=acctBadgeNum(a); return '<span class="ab-l">'+(a==='microsoft'?'O':'G')+'</span>'+(n?'<sup class="acct-sup">'+n+'</sup>':''); }
+function acctBadgeSet(el,a){ const h=acctBadgeHtml(a); if(el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; } }
+(function detectGoogleLogo(){
+  try{ const im=new Image(); im.onload=()=>{ if(im.naturalWidth) document.documentElement.classList.add('acct-glogo'); }; im.src='/google-g.svg'; }catch(e){}
+})();
+// Ring-Farben: leicht, damit sie alle 1,2 s mitlaufen können (aus v2RenderChip)
+function acctRenderStatus(){
+  const now=document.getElementById('homeAcctBadge');
+  if(now){
+    const a=acctActive(), st=acctStatus(a);
+    const show=st.k!=='off' || acctOutlookOn();
+    now.hidden=!show;
+    now.className='acct-now '+(a==='microsoft'?'o':'g')+' st-'+st.k;
+    acctBadgeSet(now,a);
+    const btn=document.getElementById('homeAcctBtn');
+    if(btn){ const e=acctEmail(a); btn.title=acctName(a)+(e?' · '+e:'')+' — '+acctStatusText(a,st).replace(e+' · ',''); }
+  }
+  const menu=document.getElementById('homeAcctMenu');
+  if(menu){
+    ACCT_IDS.forEach(a=>{
+      const row=menu.querySelector('.acct-row[data-acct="'+a+'"]'); if(!row) return;
+      const st=acctStatus(a); const b=row.querySelector('.acct-badge');
+      if(b) b.dataset.st=st.k;
+      row.classList.toggle('warn',st.k==='red');
+      const sub=row.querySelector('small'); const txt=acctStatusText(a,st); if(sub && sub.textContent!==txt) sub.textContent=txt;
+      const link=row.querySelector('.acct-link'), L=acctLinkFor(a,st);
+      if(link){ link.hidden=!L; if(L){ link.dataset.act=L.act; if(link.textContent!==L.txt) link.textContent=L.txt; } }
+    });
+  }
+}
 function refreshAcctUI(){
   const btn=document.getElementById('homeAcctBtn'); if(!btn) return;
   const outlook=acctOutlookOn();
   const act=acctActive();
-  const googleOn=isR2SyncEnabled() && !!r2State.encKey && !r2IsMs();
-  const msCloudOn=isR2SyncEnabled() && !!r2State.encKey && r2IsMs();
-  const badge=document.getElementById('homeAcctBadge'), label=document.getElementById('homeAcctLabel');
-  if(outlook && act==='microsoft'){ badge.textContent='O'; badge.className='acct-badge o'; label.textContent='Outlook'; }
-  else if(msCloudOn){ badge.textContent='O'; badge.className='acct-badge o'; label.textContent='Outlook'; }
-  else if(googleOn){ badge.textContent='G'; badge.className='acct-badge g'; label.textContent='Google'; }
-  else { badge.textContent='N'; badge.className='acct-badge'; label.textContent=t('acct_title'); }
-  btn.title=t('acct_title');
-  const needs=isR2SyncEnabled() && r2NeedsReconnect();
-  const gs=document.getElementById('acctGoogleSub'); if(gs) gs.textContent=needs?t('acct_google_reconnect'):(googleOn?t('acct_google_sync_on'):t('acct_google_sync_off'));
   const set=(id,txt)=>{ const e=document.getElementById(id); if(e) e.textContent=txt; };
-  set('acctCapAccount',t('acct_cap_account')); set('acctCapStorage',t('acct_cap_storage'));
-  { const acc=msSignedIn()?msAccount():null;
-    set('acctOutlookSub',acc?(acc.email||acc.name||t('acct_outlook_on')):t('acct_outlook_off'));
-    set('acctOutlookSignIn',acc?t('acct_signout'):t('acct_signin')); }
-  set('acctOutlookCloudLabel',(isR2SyncEnabled()&&r2IsMs())?t('acct_ms_cloud_on'):t('acct_ms_cloud_off'));
+  set('homeAcctLabel',t(outlook?'acct_title_pl':'acct_title'));
+  set('acctCapAccount',t('acct_cap_account')); set('acctCapStorage',t('acct_cap_storage_only'));
+  set('acctGoogleName',acctName('google'));
   set('acctRecoveryLabel',t('acct_ms_recovery_new'));
   { const rb=document.getElementById('acctRecoveryBtn'); if(rb) rb.hidden=!(isR2SyncEnabled() && r2IsMs() && !!r2State.encKey); }
-  set('acctShowAllLabel',t('acct_showall')); set('acctShowAllSub',t('acct_showall_sub')); set('acctMigrateLabel',t('acct_migrate'));
+  set('acctShowAllLabel',t('acct_showall')); set('acctShowAllSub',t('acct_showall_sub')); set('acctMigrateLabel',t('acct_migrate_to',{a:acctName(act)}));
   const ob=document.getElementById('acctOutlookBlock'); if(ob) ob.hidden=!outlook;
   const mb=document.getElementById('acctMigrateBlock'); if(mb) mb.hidden=!outlook;
-  const rg=document.getElementById('acctRowGoogle'), ro=document.getElementById('acctRowOutlook');
-  if(rg) rg.classList.toggle('sel',act==='google');
-  if(ro) ro.classList.toggle('sel',act==='microsoft');
+  document.querySelectorAll('#homeAcctMenu .acct-row[data-acct]').forEach(r=>{
+    r.classList.toggle('sel',r.dataset.acct===act);
+    const b=r.querySelector('.acct-badge'); if(b) acctBadgeSet(b,r.dataset.acct);
+  });
   const sw=document.getElementById('acctShowAllRow'); if(sw) sw.setAttribute('aria-checked',acctShowAll()?'true':'false');
+  acctRenderStatus();
   applyAcctTileMarks();
+}
+async function acctSelect(a){
+  if(a===acctActive() && a===r2Provider()) return;
+  if(a==='google2' && !r2CredOf('google2').sub){ closeAcctMenu(); await acctAddGoogle2(); refreshAcctUI(); return; }
+  await r2UseProvider(a);
+  refreshAcctUI();
+  try{ lastHomePaintSig=null; await refreshHome(); }catch(e){}
+}
+async function acctLinkAction(a,act){
+  if(act==='add'){ closeAcctMenu(); await acctAddGoogle2(); refreshAcctUI(); return; }
+  if(act==='signin' || act==='unlock'){
+    closeAcctMenu();
+    if(a!==r2Provider()) await r2UseProvider(a);
+    await setR2SyncEnabled(true);
+    refreshAcctUI(); try{ lastHomePaintSig=null; await refreshHome(); }catch(e){}
+    return;
+  }
+  if(act==='relogin'){ closeAcctMenu(); await r2Reconnect(); refreshAcctUI(); return; }
+  if(act==='signout'){
+    closeAcctMenu();
+    if(a==='google2'){ acctRemoveGoogle2(); return; }
+    confirmModal(t('acct_signout_title',{a:acctName(a)}),t('acct_signout_body'),t('acct_signout'),async ()=>{
+      await setR2SyncEnabled(false);
+      if(a==='microsoft'){ msClear(); }
+      refreshAcctUI();
+    });
+  }
 }
 function positionAcctMenu(){
   const btn=document.getElementById('homeAcctBtn'), m=document.getElementById('homeAcctMenu'); if(!btn||!m) return;
@@ -31148,35 +32228,15 @@ function openAcctMenu(){
   const bd=document.getElementById('homeAcctBackdrop'); if(bd) bd.addEventListener('click',closeAcctMenu);
   document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeAcctMenu(); });
   window.addEventListener('resize',()=>{ const m=document.getElementById('homeAcctMenu'); if(m&&!m.hidden) positionAcctMenu(); });
-  const pick=(a)=>{ acctSet(ACCT_ACTIVE_KEY,a); refreshAcctUI(); };
-  document.getElementById('acctRowGoogle').addEventListener('click',()=>pick('google'));
-  const ro=document.getElementById('acctRowOutlook');
-  ro.addEventListener('click',(e)=>{ if(e.target.closest('#acctOutlookSignIn')) return; pick('microsoft'); });
-  ro.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick('microsoft'); } });
-  document.getElementById('acctOutlookSignIn').addEventListener('click',async (e)=>{
-    e.stopPropagation();
-    if(msSignedIn()){ msClear(); if(acctGet(ACCT_ACTIVE_KEY,'google')==='microsoft') acctSet(ACCT_ACTIVE_KEY,'google'); refreshAcctUI(); showToast(t('acct_outlook_signedout_toast')); return; }
-    try{
-      const acc=await msLogin();
-      acctSet(ACCT_ACTIVE_KEY,'microsoft'); refreshAcctUI();
-      showToast(t('acct_outlook_connected_toast',{e:(acc&&acc.email)||''}));
-      if(!acctGet('notua-ms-migrate-offered','')){ acctSet('notua-ms-migrate-offered','1'); closeAcctMenu(); setTimeout(showAcctMigrateModal,400); }
-    }catch(err){
-      const m=(err&&err.message)||'';
-      showToast(t(m==='ms-not-allowed'?'acct_outlook_notallowed_toast':m==='ms-popup-blocked'?'acct_outlook_popup_toast':m==='ms-popup-closed'?'acct_outlook_cancel_toast':'acct_outlook_failed_toast'));
-      console.warn('Outlook-Anmeldung fehlgeschlagen',err);
-    }
-  });
-  document.getElementById('acctOutlookCloudBtn').addEventListener('click',async ()=>{
-    closeAcctMenu();
-    if(isR2SyncEnabled() && r2IsMs()){ await setR2SyncEnabled(false); refreshAcctUI(); return; }
-    try{ await r2UseProvider('microsoft'); }catch(e){}
-    await setR2SyncEnabled(true);
-    if(isR2SyncEnabled() && r2State.encKey){ try{ await refreshHome(); }catch(e){} }
-    refreshAcctUI();
+  document.querySelectorAll('#homeAcctMenu .acct-row[data-acct]').forEach(row=>{
+    const a=row.dataset.acct;
+    row.addEventListener('click',(e)=>{ if(e.target.closest('.acct-link')) return; acctSelect(a); });
+    row.addEventListener('keydown',(e)=>{ if(e.target.closest('.acct-link')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); acctSelect(a); } });
+    const link=row.querySelector('.acct-link');
+    if(link) link.addEventListener('click',(e)=>{ e.stopPropagation(); acctLinkAction(a,link.dataset.act); });
   });
   document.getElementById('acctRecoveryBtn').addEventListener('click',()=>{ closeAcctMenu(); r2MsRenewRecovery(); });
-  document.getElementById('acctShowAllRow').addEventListener('click',()=>{ acctSet(ACCT_SHOWALL_KEY,acctShowAll()?'0':'1'); refreshAcctUI(); });
+  document.getElementById('acctShowAllRow').addEventListener('click',async ()=>{ acctSet(ACCT_SHOWALL_KEY,acctShowAll()?'0':'1'); refreshAcctUI(); try{ lastHomePaintSig=null; await refreshHome(); }catch(e){} });
   document.getElementById('acctMigrateBtn').addEventListener('click',()=>{ closeAcctMenu(); showAcctMigrateModal(); });
 })();
 // Die bestehenden Aktualisierer (Ordner/Cloud-Sync) stoßen auch das Konto-Menü an
@@ -31196,9 +32256,9 @@ function showAcctMigrateModal(){
   roots.filter(b=>!inProject.has(b.id)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(b=>items.push({name:b.name||'…', sub:'', ids:[b.id]}));
   const sel=new Set();
   const scrim=document.createElement('div'); scrim.className='modal-scrim';
-  const chip=(a)=>a==='microsoft'?'<span class="acct-badge o">O</span>Outlook':a==='google'?'<span class="acct-badge g">G</span>Google':'<span class="acct-badge">L</span>'+escapeHtml(t('acct_local_chip'));
+  const chip=(a)=>a==='google2'?'<span class="acct-badge g">G2</span>Google 2':a==='microsoft'?'<span class="acct-badge o">O</span>Outlook':a==='google'?'<span class="acct-badge g">G</span>Google':'<span class="acct-badge">L</span>'+escapeHtml(t('acct_local_chip'));
   const check='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  scrim.innerHTML=`<div class="modal modal-wide acct-mig"><h4>${escapeHtml(t('acct_mig_title'))}</h4><p class="acct-mig-sub">${escapeHtml(t('acct_mig_sub'))}</p>
+  scrim.innerHTML=`<div class="modal modal-wide acct-mig"><h4>${escapeHtml(t('acct_mig_title',{a:acctName(acctActive())}))}</h4><p class="acct-mig-sub">${escapeHtml(t('acct_mig_sub'))}</p>
     <div class="acct-mig-grid">${items.length?items.map((it,i)=>`<div class="acct-mig-tile${it.project?' proj':''}" data-i="${i}"><div><div class="acct-mig-name">${escapeHtml(it.name)}</div><div class="acct-mig-meta">${escapeHtml(it.sub)}</div></div><span class="acct-mig-chip">${chip(acctOfBoard(it.ids[0]))}</span><button type="button" class="acct-check" role="checkbox" aria-checked="false" aria-label="${escapeHtml(it.name)}">${check}</button></div>`).join(''):`<p class="acct-mig-sub">${escapeHtml(t('acct_mig_empty'))}</p>`}</div>
     <div class="acct-mig-foot"><div class="acct-mig-count"><span id="acctMigCount"></span><small>${escapeHtml(t('acct_mig_note'))}</small></div></div>
     <div class="modal-actions"><button type="button" data-a="all">${escapeHtml(t('acct_mig_all'))}</button><button type="button" data-a="later">${escapeHtml(t('acct_mig_later'))}</button><button type="button" data-a="save" class="primary">${escapeHtml(t('acct_mig_save'))}</button></div></div>`;
@@ -31216,7 +32276,7 @@ function showAcctMigrateModal(){
   bindScrimDismiss(scrim,()=>scrim.remove());
   saveBtn.addEventListener('click',()=>{
     const m=acctMap(); let n=0;
-    sel.forEach(i=>items[i].ids.forEach(id=>{ m[id]='microsoft'; n++; }));
+    const target=acctActive(); sel.forEach(i=>items[i].ids.forEach(id=>{ if(target==='google') delete m[id]; else m[id]=target; n++; }));
     try{ localStorage.setItem(ACCT_MAP_KEY,JSON.stringify(m)); }catch(e){}
     scrim.remove(); showToast(t('acct_mig_done_toast',{n})); refreshAcctUI();
   });
@@ -32174,7 +33234,7 @@ async function instantiateBundle(payload,opts){
     if(nc.type==='boardlink' && nc.data.boardId) nc.data.boardId=remap(nc.data.boardId);
     if(nc.type==='image' && nc.data.imageId) nc.data.imageId=remap(nc.data.imageId);
     if(nc.type==='file' && nc.data.fileId) nc.data.fileId=remap(nc.data.fileId);
-    if(nc.type==='column' && nc.data.coverImageId) nc.data.coverImageId=remap(nc.data.coverImageId);
+    if((nc.type==='column'||nc.type==='card2') && nc.data.coverImageId) nc.data.coverImageId=remap(nc.data.coverImageId);
     if(nc.type==='carousel' && Array.isArray(nc.data.imageIds)) nc.data.imageIds=nc.data.imageIds.map(remap);
     if(opts.stripText) stripCardText(nc);
     return nc;
