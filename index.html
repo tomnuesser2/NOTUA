@@ -5475,6 +5475,21 @@ html.ui-micro .inspector{animation:microInsp .32s cubic-bezier(.3,1.25,.55,1) bo
   html.ui-micro .logo-dot{transition:scale .3s cubic-bezier(.3,1.7,.5,1), rotate .4s cubic-bezier(.3,1.6,.5,1);}
   html.ui-micro #homeWordmark:hover .logo-dot{scale:1.25; rotate:90deg;}
 }
+/* Konten: keine farbigen Rahmen mehr an den Kacheln; Boards anderer Konten stehen unter einer dezenten Trennzeile */
+.acct-ring{display:none !important;}
+#acctShowAllRow{display:none !important;}
+.acct-divider{grid-column:1 / -1; display:flex; align-items:center; gap:12px; margin:8px 2px 0; font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint);}
+.acct-divider::after{content:''; flex:1; height:1px; background:var(--border);}
+/* Geöffnetes Projekt: Titel und Aktionsknöpfe überlappen nie; Mitglieds-Kacheln wachsen mit ihrem Namen (bis 3 Zeilen), Panel wird entsprechend breit/hoch */
+.project-panel .project-head{align-items:flex-start; gap:10px;}
+.project-panel .project-head-title{flex:1 1 auto; min-width:0; align-items:flex-start;}
+.project-panel .project-head-title h3{min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; line-height:1.25;}
+.project-panel .project-head-title .project-badge{margin-top:0;}
+.project-panel .project-actions{flex:none; margin-left:auto; position:relative; z-index:1; background:transparent;}
+html .project-panel .project-panel-grid{grid-template-rows:repeat(var(--prows,2),minmax(var(--ptile,50px),auto)) !important;}
+@media (max-width:640px){ html .project-panel .project-panel-grid{grid-template-rows:none !important;} }
+html .project-panel .project-panel-grid .board-tile{height:auto !important; min-height:var(--ptile,50px) !important; padding-block:7px;}
+html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; line-height:1.25;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -16713,7 +16728,7 @@ async function refreshHomeInner(){
 // filtered-out board as for a visible one — hiding a tile here doesn't stop it syncing). Falls back to
 // showing everything if the selected backend isn't even connected right now, so picking "Lokal" before
 // ever connecting a folder can't leave Home looking empty with no explanation on screen.
-function acctViewFilterOn(){ try{ return acctOutlookOn() && !acctShowAll(); }catch(e){ return false; } }
+function acctViewFilterOn(){ return false; } // v2.4.198: nichts mehr ausblenden — andere Konten stehen unten
 function applyHomeSourceFilter(list){
   if(acctViewFilterOn()){ const own=acctOwnerResolver(list), a=acctActive(); list=list.filter(b=>own(b.id)===a); }
   const mode=state.homeSourceFilter;
@@ -16898,8 +16913,25 @@ async function paintHomeGrid(allIn){
   // Gerade erstelltes Board (nur in der Sitzung, in der es erstellt wurde): ganz vorn, noch vor den Projekten
   const frontId=newestFrontId(), frontIdx=frontId ? standaloneRoots.findIndex(b=>b.id===frontId) : -1;
   if(frontIdx>=0 && standaloneTiles[frontIdx]) frag.appendChild(standaloneTiles[frontIdx]);
-  projectEls.forEach(el=>{ if(el) frag.appendChild(el); });
-  standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx) frag.appendChild(el); });
+  let _split=false;
+  try{
+    const _act=acctActive(), _own=acctOwnerResolver(allIn);
+    const _pl=state.projects.filter(p=>p.boardIds.some(id=>unfilteredRootIds.has(id)));
+    const _ownerP=(i)=>acctProjectOwner(_pl[i],_own), _ownerB=(i)=>_own(standaloneRoots[i].id);
+    const _others=[]; projectEls.forEach((el,i)=>{ if(el && _ownerP(i)!==_act) _others.push(_ownerP(i)); }); standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx && _ownerB(i)!==_act) _others.push(_ownerB(i)); });
+    projectEls.forEach((el,i)=>{ if(el && _ownerP(i)===_act) frag.appendChild(el); });
+    standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx && _ownerB(i)===_act) frag.appendChild(el); });
+    if(_others.length){
+      const dv=document.createElement('div'); dv.className='acct-divider'; dv.textContent=acctName(_others[0]); frag.appendChild(dv);
+      projectEls.forEach((el,i)=>{ if(el && _ownerP(i)!==_act) frag.appendChild(el); });
+      standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx && _ownerB(i)!==_act) frag.appendChild(el); });
+    }
+    _split=true;
+  }catch(e){}
+  if(!_split){
+    projectEls.forEach(el=>{ if(el) frag.appendChild(el); });
+    standaloneTiles.forEach((el,i)=>{ if(el && i!==frontIdx) frag.appendChild(el); });
+  }
   if(paintSeq!==homePaintSeq) return; // a newer paint started meanwhile — it owns the grid now
   boardGrid.replaceChildren(frag);
   try{ applyAcctTileMarks(); }catch(e){}
@@ -17891,7 +17923,7 @@ window.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeProjectStyleP
 // Größe des geöffneten Projekt-Balkens: Staffelung (Reihen×Spalten) 2x1 · 2x2 · 2x3 · 2x4 · 3x4 · 3x6 · 4x6 · 4x8 · 5x8 · 5x10 …
 // Es passen immer zwei Boards übereinander; wird es mehr, wächst der Balken erst in die Breite, dann in die Höhe.
 // Breite passt sich dem echten Home-Raster an (so viele Spalten wie Platz ist, darüber geht es in die Höhe weiter).
-function projectPanelLayout(n){
+function projectPanelLayout(n,name){
   let rows=2, cols=3;
   const steps=[[2,1],[2,2],[2,3],[2,4]];
   let r=2,c=4,addRow=true;
@@ -17907,8 +17939,14 @@ function projectPanelLayout(n){
       if(tracks.length){ gridCols=tracks.length; colW=parseFloat(tracks[0])||colW; gap=parseFloat(cs.columnGap)||gap; }
     }
   }catch(e){}
-  const tileMin=cols>=8?118:cols>=6?138:150;
-  const needW=cols*tileMin+(cols-1)*6+36;
+  let tileMin=cols>=8?118:cols>=6?138:150, titleNeed=0;
+  try{
+    const rs=Math.max(1,(parseFloat(getComputedStyle(document.documentElement).fontSize)||16)/16);
+    const fm=document.documentElement.getAttribute('data-d-font')==='mono'?1.12:1;
+    tileMin=Math.round(tileMin*rs*fm);
+    titleNeed=Math.round(((name||'').length*0.6*17+130)*rs*fm); // Titel (große Schrift) + drei Aktionsknöpfe
+  }catch(e){}
+  const needW=Math.max(cols*tileMin+(cols-1)*6+36, titleNeed);
   let span=Math.min(gridCols,Math.max(1,Math.ceil((needW+gap)/(colW+gap))));
   const fullW=span*colW+(span-1)*gap;
   const maxCols=Math.max(1,Math.floor((fullW-36+6)/(118+6)));
@@ -17918,7 +17956,7 @@ function projectPanelLayout(n){
 async function buildProjectPanel(p){
   const panel=document.createElement('div');
   panel.className='project-panel';
-  { const L=projectPanelLayout(p.boardIds.length); panel.style.setProperty('--ps',L.span); panel.style.setProperty('--pcols',L.cols); panel.style.setProperty('--prows',L.rows); if(L.cols>=6) panel.classList.add('dense'); }
+  { const L=projectPanelLayout(p.boardIds.length,p.name); panel.style.setProperty('--ps',L.span); panel.style.setProperty('--pcols',L.cols); panel.style.setProperty('--prows',L.rows); if(L.cols>=6) panel.classList.add('dense'); }
   panel.dataset.projectId=p.id;
   if(p.color) panel.style.setProperty('--pc',p.color);
   const boards=p.boardIds.map(id=>boardById(id)).filter(Boolean);
