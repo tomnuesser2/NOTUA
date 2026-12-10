@@ -5505,6 +5505,19 @@ html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; lin
 .acct-row .acct-email{display:block; font-size:.68rem; opacity:.7; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; font-weight:400;}
 .acct-row .acct-email[hidden]{display:none;}
 .acct-row-text{min-width:0;}
+/* Projekt-Hover v2: „ultra slidy" — eine lange, gleichmäßige Gleitbewegung ohne Überschwingen (Ease-out-Expo),
+   Hin- und Rückweg gleich, kein Schatten-Übergang (der große weiche Schatten war der Ruckler), Schatten blendet nur ein. */
+@media (hover:hover) and (pointer:fine){
+  html.ui-micro .project-tile .pt-card{position:relative; transition:transform .6s cubic-bezier(.16,1,.3,1); box-shadow:inherit;}
+  html.ui-micro .project-tile:hover .pt-card{box-shadow:inherit; transform:translateY(-2px);}
+  html.ui-micro .project-tile .pt-card::after{content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+    box-shadow:0 12px 26px -8px var(--shadow); transition:opacity .6s cubic-bezier(.16,1,.3,1);}
+  html.ui-micro .project-tile:hover .pt-card::after{opacity:1;}
+  html.ui-micro .project-tile .pt-layer, html.ui-micro .project-tile:hover .pt-layer{transition:transform .7s cubic-bezier(.16,1,.3,1), opacity .4s ease-out;}
+  html.ui-micro .project-tile:hover .pt-layer.l1{transform:translate(7px,-10px); transition-delay:0s;}
+  html.ui-micro .project-tile:hover .pt-layer.l2{transform:translate(13px,-16px); transition-delay:.05s;}
+  html.ui-micro .project-tile .pt-chip, html.ui-micro .project-tile:hover .pt-chip{transition:transform .7s cubic-bezier(.16,1,.3,1); transition-delay:calc(var(--ci,0) * 30ms);}
+}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
