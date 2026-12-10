@@ -5500,6 +5500,11 @@ html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; lin
 @media (hover:hover){
   html.ui-micro .board-tile:hover, html.ui-micro .project-tile:hover .pt-card, html.ui-micro .project-tile:hover .pt-layer, html.ui-micro .dock-btn:hover{will-change:transform, translate, scale;}
 }
+
+/* E-Mail unter dem Konto-Namen */
+.acct-row .acct-email{display:block; font-size:.68rem; opacity:.7; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; font-weight:400;}
+.acct-row .acct-email[hidden]{display:none;}
+.acct-row-text{min-width:0;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -31856,6 +31861,11 @@ function acctRenderStatus(){
       row.classList.toggle('warn',st.k==='red');
       const sub=row.querySelector('small'); const txt=acctStatusText(a,st); if(sub && sub.textContent!==txt) sub.textContent=txt;
       const em=acctEmail(a); row.title=em ? acctName(a)+' · '+em : '';
+      try{
+        let le=row.querySelector('.acct-email');
+        if(!le && sub){ le=document.createElement('small'); le.className='acct-email'; sub.insertAdjacentElement('afterend',le); }
+        if(le){ const show=(st.k!=='none' && st.k!=='off') && em; const v=show?em:''; if(le.textContent!==v) le.textContent=v; le.hidden=!v; }
+      }catch(e){}
       const link=row.querySelector('.acct-link'), L=acctLinkFor(a,st);
       if(link){ link.hidden=!L; if(L){ link.dataset.act=L.act; if(link.textContent!==L.txt) link.textContent=L.txt; } }
     });
