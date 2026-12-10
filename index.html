@@ -5490,6 +5490,12 @@ html .project-panel .project-panel-grid{grid-template-rows:repeat(var(--prows,2)
 @media (max-width:640px){ html .project-panel .project-panel-grid{grid-template-rows:none !important;} }
 html .project-panel .project-panel-grid .board-tile{height:auto !important; min-height:var(--ptile,50px) !important; padding-block:7px;}
 html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; line-height:1.25;}
+/* Geöffnetes Projekt: gleiche Höhe wie die Kacheln in derselben Reihe */
+@media (min-width:641px){
+  html .project-panel{align-self:stretch;}
+  html .project-panel .project-panel-grid{flex:1 1 auto; align-content:stretch;}
+  html .project-panel .project-panel-grid .board-tile{align-self:stretch;}
+}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
