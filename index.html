@@ -5583,6 +5583,8 @@ html #downloadBtn.download-cta:active{transform:scale(.97);}
 @media (max-width:640px){ html #downloadBtn.download-cta{width:max-content; min-width:7.6rem; padding:11px 12px 10px; gap:10px; border-radius:17px;} html #downloadBtn .dc-tile{width:36px; height:36px; border-radius:11px;} html #downloadBtn .dc-icon{width:18px;height:18px;} html #downloadBtn .dc-txt b{font-size:.76rem;} html #downloadBtn .dc-txt small{font-size:.64rem;} html #downloadBtn .dc-ring rect{rx:17px; ry:17px;} }
 @media (prefers-reduced-motion:reduce){ html #downloadBtn.download-cta, html #downloadBtn *{animation:none !important;} html #downloadBtn .dc-ring{display:none;} }
 @keyframes dcFloat{0%,100%{transform:translateY(0);} 50%{transform:translateY(3px);}}
+/* v2.4.212: die alte "pop"-Einblendung des geöffneten Projekts startete nach dem Gleiten von vorn (Flackern) — mit Mikroanimationen ersetzt das Gleiten sie ganz */
+html.ui-micro #homeView .project-panel, html.ui-micro #homeView .project-tile{animation:none;}
 
 /* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
 #appTitlebar{display:none;}
@@ -18894,7 +18896,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.211';
+const APP_VERSION='2.4.212';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
