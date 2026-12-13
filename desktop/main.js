@@ -5,7 +5,7 @@
 // externe Links im Standardbrowser, Google-Anmeldung im Popup, Menü, Rechtsklick-Menü und
 // Hinweis auf neue Versionen der Desktop-App.
 'use strict';
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog, nativeTheme, net, screen } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, nativeTheme, net, screen, Tray, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -14,6 +14,8 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 const RELEASES_API = 'https://api.github.com/repos/tomnuesser2/NOTUA/releases/latest';
 const RELEASES_PAGE = 'https://github.com/tomnuesser2/NOTUA/releases/latest';
 const IS_MAC = process.platform === 'darwin';
+const IS_WIN = process.platform === 'win32';
+const CUSTOM_FRAME = IS_WIN; // eigener Rahmen (Titelleiste zeichnet die Seite selbst, siehe window.notuaDesktop.customFrame)
 const SPLASH_MIN_MS = 2500;   // Startbild mindestens so lange zeigen (Tom: "ein kleines bisschen länger, dass man das Gefühl hat, es lädt was")
 const SPLASH_MAX_MS = 16000;  // spätestens dann die App zeigen, egal was passiert
 const SPLASH_W = 760, SPLASH_H = 480;
@@ -68,10 +70,11 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); }
+    if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); }  // holt das Fenster auch aus dem Tray
   });
 }
 
+let tray = null;
 let mainWin = null, splashWin = null, splashShownAt = 0, revealed = false, loadFailed = false;
 
 // ---------- Startbild ----------
@@ -139,6 +142,7 @@ function createMain() {
     minWidth: 420, minHeight: 480,
     show: false, title: 'NOTUA', backgroundColor: canvas,
     autoHideMenuBar: true,
+    frame: !CUSTOM_FRAME,
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -245,6 +249,9 @@ function createMain() {
     saveSettings();
   };
   ['resize', 'move', 'maximize', 'unmaximize'].forEach(ev => mainWin.on(ev, remember));
+  const sendState = () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('notua:win-state', winState()); };
+  ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'restore'].forEach(ev => mainWin.on(ev, sendState));
+  wc.on('did-finish-load', sendState);
   mainWin.on('close', remember);
   mainWin.on('closed', () => { mainWin = null; });
 
@@ -269,6 +276,39 @@ app.on('child-process-gone', (e, d) => {
     app.relaunch(); app.exit(0);
   }
 });
+
+// ---------- Eigener Fensterrahmen + Tray (Windows) ----------
+function winState() { return { maximized: !!(mainWin && mainWin.isMaximized()), fullscreen: !!(mainWin && mainWin.isFullScreen()) }; }
+function showFromTray() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.show(); mainWin.focus();
+}
+function ensureTray() {
+  if (tray) return;
+  try {
+    let img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
+    if (!img.isEmpty()) img = img.resize({ width: 32, height: 32 });
+    tray = new Tray(img);
+    tray.setToolTip('NOTUA');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'NOTUA öffnen', click: showFromTray },
+      { type: 'separator' },
+      { label: 'Beenden', click: () => app.quit() }
+    ]));
+    tray.on('click', showFromTray);
+    tray.on('double-click', showFromTray);
+  } catch (e) { log('tray failed', String(e && e.message || e)); tray = null; }
+}
+ipcMain.on('notua:win-minimize-to-tray', () => {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  ensureTray();
+  if (tray) mainWin.hide(); else mainWin.minimize(); // ohne Tray lieber normal minimieren als das Fenster zu verlieren
+});
+ipcMain.on('notua:win-toggle-maximize', () => { if (!mainWin) return; mainWin.isMaximized() ? mainWin.unmaximize() : mainWin.maximize(); });
+ipcMain.on('notua:win-close', () => { if (mainWin) mainWin.close(); });
+ipcMain.handle('notua:win-state', () => winState());
+app.on('before-quit', () => { if (tray) { try { tray.destroy(); } catch (e) {} tray = null; } });
 
 // ---------- Nachrichten aus der Seite (preload.js) ----------
 ipcMain.on('notua:theme', (e, theme) => {

@@ -10,7 +10,14 @@ contextBridge.exposeInMainWorld('notuaDesktop', {
   platform: process.platform,
   retry: () => ipcRenderer.send('notua:retry'),
   openInBrowser: () => ipcRenderer.send('notua:open-in-browser'),
-  showLog: () => ipcRenderer.send('notua:show-log')
+  showLog: () => ipcRenderer.send('notua:show-log'),
+  // Eigener Fensterrahmen (nur Windows): die Seite zeichnet die Knöpfe selbst
+  customFrame: process.platform === 'win32',
+  winMinimizeToTray: () => ipcRenderer.send('notua:win-minimize-to-tray'),
+  winToggleMaximize: () => ipcRenderer.send('notua:win-toggle-maximize'),
+  winClose: () => ipcRenderer.send('notua:win-close'),
+  winState: () => ipcRenderer.invoke('notua:win-state'),
+  onWinState: (cb) => { try { ipcRenderer.on('notua:win-state', (e, st) => cb(st)); } catch (err) {} }
 });
 
 const VARS = ['--canvas', '--canvas-dot', '--surface', '--surface-2', '--ink', '--muted', '--faint', '--border', '--accent', '--accent-ink', '--shadow', '--shadow-lg', '--tag-yellow', '--tag-blue', '--tag-pink', '--tag-alpha'];

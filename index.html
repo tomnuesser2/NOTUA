@@ -191,7 +191,9 @@ try{
   if(__sp.get('fx')==='low'){ localStorage.setItem('notua-lowfx','1'); }
   var __cc=parseInt(localStorage.getItem('notua-crash-count')||'0',10)||0;
   if(localStorage.getItem('notua-boot-flag')){ __cc++; localStorage.setItem('notua-crash-count',String(__cc)); }
-  if(__cc>=2) localStorage.setItem('notua-lowfx','1');
+  var __mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(__cc>=2 && __mob) localStorage.setItem('notua-lowfx','1');
+  if(!__mob && localStorage.getItem('notua-lowfx')==='1' && __sp.get('fx')!=='low'){ localStorage.removeItem('notua-lowfx'); localStorage.removeItem('notua-crash-count'); }
   localStorage.setItem('notua-boot-flag',String(Date.now()));
   var __clrFlag=function(){ try{ localStorage.removeItem('notua-boot-flag'); }catch(e){} };
   document.addEventListener('visibilitychange',function(){ if(document.hidden) __clrFlag(); });
@@ -5520,6 +5522,25 @@ html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; lin
 }
 
 .tools-sheet-card .micro-diag{display:block; font-size:.62rem; opacity:.65; margin-top:2px; font-weight:400; white-space:normal;}
+
+/* Beim sanften Umsortieren (Projekt auf-/zuklappen) keine zweite Einblend-Animation obendrauf */
+html.ui-micro #homeView.fx-flip .board-grid > *, html.ui-micro #homeView.fx-flip .project-panel{animation:none !important;}
+
+/* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
+#appTitlebar{display:none;}
+html.has-titlebar #appTitlebar{display:flex; position:fixed; left:0; top:0; right:0; height:30px; z-index:2147483000; align-items:center; justify-content:flex-end;
+  padding:0 8px; gap:4px; background:var(--surface-2); -webkit-app-region:drag; user-select:none;}
+html.has-titlebar.tb-fullscreen #appTitlebar{display:none;}
+html.has-titlebar #app{top:30px !important; height:calc(100% - 30px) !important;}
+html.has-titlebar.tb-fullscreen #app{top:0 !important; height:100% !important;}
+#appTitlebar button{-webkit-app-region:no-drag; width:34px; height:22px; border:0; padding:0; display:flex; align-items:center; justify-content:center;
+  background:transparent; color:var(--muted); border-radius:max(4px, min(var(--d-radius,8px), 9px)); cursor:pointer; transition:background .15s ease, color .15s ease;}
+#appTitlebar button:hover{background:var(--surface); color:var(--ink);}
+#appTitlebar button:active{background:var(--border);}
+#appTitlebar button.tb-close:hover{background:#E5484D; color:#fff;}
+#appTitlebar button svg{width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;}
+html.ui-micro #appTitlebar button{transition:background .2s ease, color .2s ease, scale .2s cubic-bezier(.22,1.1,.36,1);}
+html.ui-micro #appTitlebar button:hover{scale:1.08;} html.ui-micro #appTitlebar button:active{scale:.94;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -16645,7 +16666,10 @@ if(emptyTrashAllBtn){
 // Board-Übersicht nicht so flüssig". Never use this for anything that changes which boards exist or
 // their own data (create/trash/restore/sync/connect) — those still need refreshHome()'s real merge.
 function repaintHomeLocal(){
-  if(state.screen==='home') paintHomeGrid(applyBoardOverrides(state.boards));
+  if(state.screen!=='home') return;
+  let snap=null; try{ snap=microFlipSnap(); }catch(e){}
+  const pr=paintHomeGrid(applyBoardOverrides(state.boards));
+  if(snap) Promise.resolve(pr).then(()=>{ try{ microFlipPlay(snap); }catch(e){} }).catch(()=>{});
 }
 // Fenstergröße geändert → Projekt-Balken neu einteilen (Spaltenzahl des Home-Rasters kann sich ändern)
 (()=>{
@@ -17061,7 +17085,7 @@ function microDiag(on){
   let d=card.querySelector('.micro-diag');
   if(!d){ d=document.createElement('small'); d.className='micro-diag'; const lab=card.querySelector('.tools-sheet-card-label'); if(lab) lab.insertAdjacentElement('afterend',d); else card.appendChild(d); }
   const mq=(q)=>{ try{ return matchMedia(q).matches?'ja':'nein'; }catch(e){ return '?'; } };
-  d.textContent=(on?'aktiv':'aus')+' · Maus '+mq('(any-hover:hover) and (any-pointer:fine)')+' · v'+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?');
+  d.textContent=(on?'aktiv':'aus')+(document.documentElement.classList.contains('lowfx')?' · SPARMODUS an':'')+' · Maus '+mq('(any-hover:hover) and (any-pointer:fine)')+' · v'+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?');
 }
 // Kurzer Vibrations-Tick (nur Android/Chrome — iPhone-Browser unterstützen das nicht, dort passiert einfach nichts)
 let microTickAt=0;
@@ -17108,6 +17132,62 @@ document.addEventListener('change',(e)=>{
   const t=e.target;
   if(t && t.type==='checkbox' && t.closest && t.closest('.card')) microTick();
 },true);
+
+// ---- Projekt auf-/zuklappen: sanftes Umsortieren (FLIP) statt Sprung ----
+// Vor dem Neuzeichnen werden die Positionen aller Kacheln gemerkt, danach gleiten sie von dort an ihre neue Stelle.
+// Das aufgeklappte Projekt „entfaltet“ sich aus seiner Kachel, seine Boards blenden gestaffelt ein. Nur mit html.ui-micro.
+const FLIP_EASE='cubic-bezier(.16,1,.3,1)', FLIP_MS=560;
+function flipKey(el){
+  if(el.classList.contains('new-tile')) return 'new';
+  if(el.dataset && el.dataset.boardId) return 'b:'+el.dataset.boardId;
+  if(el.dataset && el.dataset.projectId) return 'p:'+el.dataset.projectId;
+  return null;
+}
+function flipItems(){
+  const g=document.getElementById('boardGrid'); if(!g) return [];
+  const out=[];
+  [...g.children].forEach(el=>{ const k=flipKey(el); if(k) out.push([k,el,false]); });
+  g.querySelectorAll('.project-panel .board-tile[data-board-id]').forEach(el=>out.push(['b:'+el.dataset.boardId,el,true]));
+  return out;
+}
+function microFlipSnap(){
+  if(!microOn() || document.documentElement.classList.contains('lowfx')) return null;
+  const m=new Map();
+  flipItems().forEach(([k,el])=>{ const r=el.getBoundingClientRect(); if(r.width&&r.height) m.set(k,{r, panel:el.classList.contains('project-panel')}); });
+  return m.size?m:null;
+}
+function microFlipPlay(snap){
+  const home=document.getElementById('homeView'); if(!home||!snap) return;
+  home.classList.add('fx-flip');
+  clearTimeout(home._flipT); home._flipT=setTimeout(()=>home.classList.remove('fx-flip'),FLIP_MS+420);
+  let n=0;
+  flipItems().forEach(([k,el,inPanel])=>{
+    const nr=el.getBoundingClientRect(); if(!nr.width||!nr.height) return;
+    const o=snap.get(k); const isPanel=el.classList.contains('project-panel');
+    try{
+      if(o){
+        const dx=o.r.left-nr.left, dy=o.r.top-nr.top;
+        const sameSize=Math.abs(o.r.width-nr.width)<3 && Math.abs(o.r.height-nr.height)<3;
+        if(isPanel && !o.panel){ // Kachel → geöffnetes Projekt: aus der Kachel entfalten
+          const R=getComputedStyle(el).borderTopLeftRadius||'12px';
+          el.animate([
+            {transform:`translate(${dx}px,${dy}px)`, clipPath:`inset(0 ${Math.max(0,nr.width-o.r.width)}px ${Math.max(0,nr.height-o.r.height)}px 0 round ${R})`, opacity:.55},
+            {transform:'none', clipPath:`inset(0 0 0 0 round ${R})`, opacity:1}
+          ],{duration:FLIP_MS,easing:FLIP_EASE,fill:'backwards'});
+        }else if(sameSize){
+          if(Math.abs(dx)>1||Math.abs(dy)>1) el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:FLIP_MS,easing:FLIP_EASE,fill:'backwards'});
+        }else{ // Größe ändert sich (z. B. Projekt wieder zugeklappt): gleiten + weich skalieren
+          el.style.transformOrigin='0 0';
+          const a=el.animate([{transform:`translate(${dx}px,${dy}px) scale(${o.r.width/nr.width},${o.r.height/nr.height})`,opacity:.7},{transform:'none',opacity:1}],{duration:FLIP_MS,easing:FLIP_EASE,fill:'backwards'});
+          a.onfinish=a.oncancel=()=>{ el.style.transformOrigin=''; };
+        }
+      }else{ // neu im Raster (z. B. Boards eines aufgeklappten Projekts): gestaffelt einblenden
+        const d=Math.min(n++,9)*38+(inPanel?120:0);
+        el.animate([{opacity:0,transform:'translateY(10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:FLIP_MS-60,easing:FLIP_EASE,delay:d,fill:'backwards'});
+      }
+    }catch(e){}
+  });
+}
 function setTileSelectedUI(tile,id){
   const selected=state.homeSelection.has(id);
   tile.classList.toggle('tile-selected',selected);
@@ -18734,7 +18814,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.201';
+const APP_VERSION='2.4.204';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
@@ -33711,3 +33791,28 @@ if(window.visualViewport){
     })();
   }
 </script>
+
+<script>
+// Eigene Titelleiste (nur Windows-Desktop-App mit neuer Hülle: window.notuaDesktop.customFrame)
+(function(){
+  try{
+    var nd=window.notuaDesktop; if(!nd || !nd.customFrame) return;
+    var root=document.documentElement; root.classList.add('has-titlebar');
+    var bar=document.createElement('div'); bar.id='appTitlebar'; bar.setAttribute('aria-label','Fenstersteuerung');
+    var I={min:'<svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg>',
+      max:'<svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.6"/></svg>',
+      res:'<svg viewBox="0 0 12 12"><rect x="2.2" y="3.8" width="6" height="6" rx="1.4"/><path d="M4 3.8V3a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 10 3v3.2a1.4 1.4 0 0 1-1.4 1.4h-.4"/></svg>',
+      cls:'<svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4"/></svg>'};
+    function mk(cls,title,svg,fn){ var b=document.createElement('button'); b.type='button'; b.className=cls; b.title=title; b.setAttribute('aria-label',title); b.innerHTML=svg; b.addEventListener('click',fn); return b; }
+    var bMin=mk('tb-min','Minimieren (in den Tray)',I.min,function(){ nd.winMinimizeToTray(); });
+    var bMax=mk('tb-max','Maximieren',I.max,function(){ nd.winToggleMaximize(); });
+    var bCls=mk('tb-close','Schließen',I.cls,function(){ nd.winClose(); });
+    bar.appendChild(bMin); bar.appendChild(bMax); bar.appendChild(bCls);
+    document.body.appendChild(bar);
+    function apply(st){ st=st||{}; bMax.innerHTML=st.maximized?I.res:I.max; bMax.title=st.maximized?'Wiederherstellen':'Maximieren'; bMax.setAttribute('aria-label',bMax.title); root.classList.toggle('tb-fullscreen',!!st.fullscreen); }
+    if(nd.onWinState) nd.onWinState(apply);
+    if(nd.winState) nd.winState().then(apply).catch(function(){});
+  }catch(e){}
+})();
+</script>
+
