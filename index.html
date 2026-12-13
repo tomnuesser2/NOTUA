@@ -5366,7 +5366,7 @@ html.ui-micro .check-row.done .txt{transition:opacity .312s cubic-bezier(.25,.8,
 /* Mikroanimationen sind per Geheimcode bewusst eingeschaltet — die System-Einstellung „Animationen reduzieren“ (z. B. Windows: Animationseffekte aus) blendet sie deshalb nicht mehr heimlich aus. */
 /* ===== Noch mehr Mikroanimationen (html.ui-micro) ===== */
 /* Boards öffnen/Startseite: Kacheln und Projektkarten bauen sich gestaffelt mit leichter Federung auf, wenn die Startseite erscheint */
-html.ui-micro #homeView .board-grid > *{animation:microTileIn .525s cubic-bezier(.22,1.1,.36,1) both; animation-delay:calc(min(var(--mi,0),10) * 28ms);}
+html.ui-micro #homeView.home-view-enter .board-grid > *{animation:microTileIn .525s cubic-bezier(.22,1.1,.36,1) both; animation-delay:calc(min(var(--mi,0),10) * 28ms);}
 @keyframes microTileIn{from{opacity:0; transform:translateY(12px) scale(.97);} to{opacity:1; transform:none;}}
 html.ui-micro #homeView .board-grid > :nth-child(1){--mi:0;} html.ui-micro #homeView .board-grid > :nth-child(2){--mi:1;} html.ui-micro #homeView .board-grid > :nth-child(3){--mi:2;} html.ui-micro #homeView .board-grid > :nth-child(4){--mi:3;} html.ui-micro #homeView .board-grid > :nth-child(5){--mi:4;} html.ui-micro #homeView .board-grid > :nth-child(6){--mi:5;} html.ui-micro #homeView .board-grid > :nth-child(7){--mi:6;} html.ui-micro #homeView .board-grid > :nth-child(8){--mi:7;} html.ui-micro #homeView .board-grid > :nth-child(n+9){--mi:8;}
 /* Kachel-Auswahl: Ring und Anhebung federn herein */
@@ -18894,7 +18894,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.210';
+const APP_VERSION='2.4.211';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
