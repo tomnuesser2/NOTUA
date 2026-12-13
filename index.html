@@ -5526,6 +5526,64 @@ html .project-panel .project-panel-grid .board-tile h3{-webkit-line-clamp:3; lin
 /* Beim sanften Umsortieren (Projekt auf-/zuklappen) keine zweite Einblend-Animation obendrauf */
 html.ui-micro #homeView.fx-flip .board-grid > *, html.ui-micro #homeView.fx-flip .project-panel{animation:none !important;}
 
+/* ===== v2.4.205 Launch: Was-ist-neu-Demos, Download-Knopf neu ===== */
+.wn-demo .wn-acc{position:absolute; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:800; border:2px solid var(--surface-2);}
+.wn-demo .wn-acc.a{background:var(--accent); color:var(--accent-ink,#fff); left:9px; animation:wnAccA 3.2s cubic-bezier(.22,1,.36,1) infinite;}
+.wn-demo .wn-acc.b{background:var(--ink); color:var(--surface); right:9px; animation:wnAccB 3.2s cubic-bezier(.22,1,.36,1) infinite;}
+@keyframes wnAccA{0%,40%{transform:translateX(0);z-index:1} 50%,90%{transform:translateX(10px);z-index:2} 100%{transform:translateX(0)}}
+@keyframes wnAccB{0%,40%{transform:translateX(0);z-index:2} 50%,90%{transform:translateX(-10px);z-index:1} 100%{transform:translateX(0)}}
+.wn-demo .wn-mbtn{width:30px; height:18px; border-radius:9px; background:var(--accent); animation:wnMbtn 2.4s cubic-bezier(.22,1,.36,1) infinite;}
+@keyframes wnMbtn{0%,100%{transform:scale(1)} 30%{transform:scale(.88)} 60%{transform:scale(1.08)}}
+.wn-demo .wn-pr{display:flex; gap:4px; width:38px; align-items:stretch; height:26px;}
+.wn-demo .wn-pr i{flex:1; border-radius:4px; background:color-mix(in srgb,var(--accent) 35%,transparent);}
+.wn-demo .wn-pr i:nth-child(2){background:var(--accent); animation:wnPr 3s cubic-bezier(.16,1,.3,1) infinite;}
+@keyframes wnPr{0%,15%{flex:1} 45%,80%{flex:2.6} 100%{flex:1}}
+.wn-demo .wn-ti{font-weight:800; font-size:1.25rem; color:var(--accent); position:relative; line-height:1;}
+.wn-demo .wn-ti u{position:absolute; left:0; bottom:-4px; height:3px; border-radius:2px; background:var(--accent); width:100%; transform-origin:left; animation:wnTi 2.6s cubic-bezier(.22,1,.36,1) infinite; text-decoration:none;}
+@keyframes wnTi{0%{transform:scaleX(0)} 40%,80%{transform:scaleX(1)} 100%{transform:scaleX(0)}}
+.wn-demo .wn-arrow{animation:wnArrow 1.8s ease-in-out infinite;}
+@keyframes wnArrow{0%,100%{transform:translateY(-1px)} 50%{transform:translateY(1.5px)}}
+.wn-dl{display:flex; align-items:center; justify-content:center; gap:8px; margin:16px 0 0; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); font-size:.82rem; font-weight:600; text-decoration:none; transition:border-color .25s ease, transform .25s cubic-bezier(.22,1,.36,1);}
+.wn-dl svg{color:var(--accent);}
+.wn-dl:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border)); transform:translateY(-1px);}
+.download-platform-row .dp-tag{font-style:normal; font-size:.66rem; font-weight:700; margin-left:6px; padding:2px 7px; border-radius:99px; background:color-mix(in srgb,var(--accent) 18%,transparent); color:var(--accent); vertical-align:1px;}
+
+/* Download/Install-Knopf v2: größer, fast quadratisch, einmalige Animation pro Seitenaufruf */
+html #downloadBtn.download-cta{
+  flex-direction:column; align-items:flex-start; justify-content:space-between; gap:14px; width:152px; padding:14px 14px 13px; border-radius:20px;
+  font-size:.82rem; font-weight:600; letter-spacing:0; text-align:left; color:var(--ink);
+  background:var(--surface); border:1px solid var(--border); box-shadow:0 18px 36px -22px var(--shadow-lg);
+  transition:transform .45s cubic-bezier(.22,1,.36,1), border-color .3s ease, box-shadow .45s ease;
+  animation:dcIn .7s cubic-bezier(.22,1,.36,1) both;
+}
+html #downloadBtn.download-cta[hidden]{display:none;}
+html #downloadBtn .dc-ring{display:block; left:-1px; top:-1px; width:calc(100% + 2px); height:calc(100% + 2px); overflow:visible; pointer-events:none; z-index:2;}
+html #downloadBtn .dc-ring rect{x:.5px; y:.5px; width:calc(100% - 1px); height:calc(100% - 1px); rx:20px; ry:20px; fill:none; stroke:var(--accent); stroke-width:2px; stroke-linecap:round; filter:none;
+  stroke-dasharray:100; stroke-dashoffset:100; opacity:1; animation:dcDraw 1.3s .35s cubic-bezier(.65,0,.35,1) forwards, dcFade .6s 1.85s ease forwards;}
+html #downloadBtn .dc-tile{width:44px; height:44px; border-radius:14px; background:var(--accent); color:var(--accent-ink,#fff); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; z-index:1;
+  transition:transform .45s cubic-bezier(.22,1,.36,1); animation:dcTile .9s 1.5s cubic-bezier(.22,1,.36,1) both;}
+html #downloadBtn .dc-icon{width:22px; height:22px; padding:0; border-radius:0; background:none; color:inherit; overflow:visible;}
+html #downloadBtn .dc-arrow{animation:dcDrop .8s .9s cubic-bezier(.34,1.3,.5,1) both;}
+html #downloadBtn .dc-tray{transform-origin:center; animation:dcTray .5s 1.55s ease both;}
+html #downloadBtn .dc-txt{display:flex; flex-direction:column; gap:2px; position:relative; z-index:1; flex:none;}
+html #downloadBtn .dc-txt b{font-weight:700; font-size:.84rem; line-height:1.2;}
+html #downloadBtn .dc-txt small{font-size:.7rem; font-weight:500; color:var(--muted);}
+html #downloadBtn.download-cta:hover{transform:translateY(-2px); filter:none; border-color:color-mix(in srgb,var(--accent) 50%,var(--border)); box-shadow:0 24px 40px -22px var(--shadow-lg);}
+html #downloadBtn.download-cta:hover .dc-tile{transform:scale(1.06);}
+html #downloadBtn .dc-fl.floating{animation:dcFloat 1.5s ease-in-out infinite;}
+html #downloadBtn.download-cta:active{transform:scale(.97);}
+.notua-app-env #downloadBtn{display:none !important;}
+@keyframes dcIn{from{opacity:0; transform:translateY(-8px) scale(.94);} to{opacity:1; transform:none;}}
+@keyframes dcDraw{to{stroke-dashoffset:0;}}
+@keyframes dcFade{to{opacity:0;}}
+@keyframes dcDrop{0%{transform:translateY(-16px); opacity:0;} 55%{opacity:1;} 100%{transform:none; opacity:1;}}
+@keyframes dcTray{0%{transform:scaleX(1);} 40%{transform:scaleX(1.35);} 100%{transform:scaleX(1);}}
+@keyframes dcTile{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent);} 100%{box-shadow:0 0 0 14px color-mix(in srgb,var(--accent) 0%,transparent);}}
+@keyframes dcHop{0%,100%{transform:none;} 40%{transform:translateY(3px);}}
+@media (max-width:640px){ html #downloadBtn.download-cta{width:122px; padding:11px 11px 10px; gap:10px; border-radius:17px;} html #downloadBtn .dc-tile{width:36px; height:36px; border-radius:11px;} html #downloadBtn .dc-icon{width:18px;height:18px;} html #downloadBtn .dc-txt b{font-size:.76rem;} html #downloadBtn .dc-txt small{font-size:.64rem;} html #downloadBtn .dc-ring rect{rx:17px; ry:17px;} }
+@media (prefers-reduced-motion:reduce){ html #downloadBtn.download-cta, html #downloadBtn *{animation:none !important;} html #downloadBtn .dc-ring{display:none;} }
+@keyframes dcFloat{0%,100%{transform:translateY(0);} 50%{transform:translateY(3px);}}
+
 /* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
 #appTitlebar{display:none;}
 html.has-titlebar #appTitlebar{display:flex; position:fixed; left:0; top:0; right:0; height:30px; z-index:2147483000; align-items:center; justify-content:flex-end;
@@ -5818,8 +5876,8 @@ html.ui-micro #appTitlebar button:hover{scale:1.08;} html.ui-micro #appTitlebar 
          from coming back, not a feature that had to be torn out and rebuilt. -->
     <button class="download-cta download-cta-floating" id="downloadBtn" type="button" data-beta="installs" hidden>
       <svg class="dc-ring" aria-hidden="true"><rect pathLength="100"/></svg>
-      <svg class="dc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
-      <span id="downloadBtnLabel">App herunterladen</span>
+      <span class="dc-tile"><svg class="dc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="dc-fl"><path class="dc-arrow" d="M12 3v11m0 0l-4-4m4 4l4-4"/></g><path class="dc-tray" d="M5 20h14"/></svg></span>
+      <span class="dc-txt"><b id="downloadBtnLabel">App herunterladen</b><small>Windows · macOS</small></span>
     </button>
     <!-- "der Button soll dann auch unten rechts in der landing Page sein bis man ihn weg klickt mit x"
          — persistent reopen affordance for the What's-New modal (see showWhatsNewModal() /
@@ -7967,6 +8025,19 @@ const I18N={
   whatsnew_item_transparentexport_desc:{de:'Der Hintergrund-Button wählt jetzt nur noch die Farbe — beim Exportieren als PNG kann der Hintergrund stattdessen transparent gemacht werden.',en:'The background button now only picks the color — when exporting as PNG, the background can instead be made transparent.',es:'El botón de fondo ahora solo elige el color — al exportar como PNG, el fondo puede hacerse transparente en su lugar.',da:'Baggrundsknappen vælger nu kun farven — ved eksport som PNG kan baggrunden i stedet gøres transparent.'},
   whatsnew_item_stopmotionredesign_title:{de:'Überarbeitetes Stop-Motion-Menü',en:'Redesigned stop-motion menu',es:'Menú de stop-motion renovado',da:'Nyt stop-motion-menu'},
   whatsnew_item_stopmotionredesign_desc:{de:'Bild, Wiedergabe und Aktionen sind jetzt übersichtlich in eigenen Bereichen sortiert, und das Menü fährt beim Öffnen elegant aus.',en:'Frame, playback and actions are now neatly grouped into their own sections, and the menu now fans open elegantly.',es:'Fotograma, reproducción y acciones están ahora ordenados en secciones propias, y el menú se despliega ahora con elegancia.',da:'Billede, afspilning og handlinger er nu overskueligt grupperet i egne afsnit, og menuen folder sig nu elegant ud.'},
+  whatsnew_item_multiacct_title:{de:'Google und Outlook als Konten',en:'Google and Outlook accounts',es:'Cuentas de Google y Outlook',da:'Google- og Outlook-konti'},
+  whatsnew_item_multiacct_desc:{de:'Melde dich mit Google oder Microsoft an, nutze mehrere Konten nebeneinander und wechsle im Konto-Menü zwischen ihnen oder zeige alle Boards gemeinsam.',en:'Sign in with Google or Microsoft, use several accounts side by side and switch between them in the account menu, or show all boards together.',es:'Inicia sesión con Google o Microsoft, usa varias cuentas a la vez y cambia entre ellas en el menú de cuenta, o muestra todos los tableros juntos.',da:'Log ind med Google eller Microsoft, brug flere konti side om side og skift mellem dem i kontomenuen, eller vis alle tavler samlet.'},
+  whatsnew_item_micro2_title:{de:'Neue Mikroanimationen',en:'New micro-animations',es:'Nuevas microanimaciones',da:'Nye mikroanimationer'},
+  whatsnew_item_micro2_desc:{de:'Knöpfe, Kacheln und Menüs reagieren jetzt weich auf Maus und Fingertipp. Vieles fühlt sich runder und ruhiger an.',en:'Buttons, tiles and menus now react smoothly to mouse and touch. Many things feel rounder and calmer.',es:'Botones, tarjetas y menús reaccionan ahora con suavidad al ratón y al tacto. Todo se siente más redondo y tranquilo.',da:'Knapper, felter og menuer reagerer nu blødt på mus og berøring. Mange ting føles rundere og roligere.'},
+  whatsnew_item_projectopen_title:{de:'Projekte klappen sanft auf',en:'Projects unfold smoothly',es:'Los proyectos se despliegan con suavidad',da:'Projekter folder sig blødt ud'},
+  whatsnew_item_projectopen_desc:{de:'Beim Öffnen eines Projekts gleiten die Boards an ihren neuen Platz, statt zu springen.',en:'When you open a project, the boards glide to their new place instead of jumping.',es:'Al abrir un proyecto, los tableros se deslizan a su nuevo sitio en lugar de saltar.',da:'Når du åbner et projekt, glider tavlerne på plads i stedet for at hoppe.'},
+  whatsnew_item_titles_title:{de:'Titel-Element',en:'Title element',es:'Elemento de título',da:'Titel-element'},
+  whatsnew_item_titles_desc:{de:'Freistehender Großtext ohne Rahmen für Überschriften auf dem Board, zu finden in der Elemente-Leiste unter „Titel“.',en:'Free-standing large text without a frame for headings on the board, found in the elements bar under “Title”.',es:'Texto grande sin marco para títulos en el tablero, en la barra de elementos bajo «Título».',da:'Fritstående stor tekst uden ramme til overskrifter på tavlen, findes i elementlinjen under “Titel”.'},
+  whatsnew_item_desktopapp_title:{de:'NOTUA als Windows-App',en:'NOTUA as a Windows app',es:'NOTUA como app de Windows',da:'NOTUA som Windows-app'},
+  whatsnew_item_desktopapp_desc:{de:'NOTUA gibt es jetzt als Desktop-App mit eigenem schlanken Fensterrahmen. Minimieren legt sie in den Infobereich der Taskleiste.',en:'NOTUA is now available as a desktop app with its own slim window frame. Minimizing sends it to the system tray.',es:'NOTUA ya está disponible como app de escritorio con un marco de ventana propio y fino. Al minimizar se envía a la bandeja del sistema.',da:'NOTUA findes nu som desktop-app med sin egen slanke vinduesramme. Minimering sender den til proceslinjens infoområde.'},
+  whatsnew_dl_windows:{de:'Windows-App herunterladen',en:'Download the Windows app',es:'Descargar la app de Windows',da:'Download Windows-appen'},
+  download_webapp:{de:'Als Web-App installieren',en:'Install as web app',es:'Instalar como app web',da:'Installer som web-app'},
+  download_recommended:{de:'Empfohlen',en:'Recommended',es:'Recomendado',da:'Anbefalet'},
   whatsnew_item_cloudsync2_title:{de:'Neuer Cloud-Sync: schneller & ohne Versionskonflikte',en:'New cloud sync: faster & no version conflicts',es:'Nueva sincronización: más rápida y sin conflictos',da:'Ny cloud-sync: hurtigere og uden versionskonflikter'},
   whatsnew_item_cloudsync2_desc:{de:'Boards laden sofort, Texte kommen zuerst, Bilder folgen mit Platzhalter. Änderungen von Handy und PC werden still pro Eigenschaft zusammengeführt – auch nach Offline-Arbeit. Das Wolken-Symbol unten rechts zeigt den Status.',en:'Boards load instantly, text arrives first and images follow with a placeholder. Changes from phone and PC are merged silently per property – even after working offline. The cloud icon at the bottom right shows the status.',es:'Los tableros cargan al instante, primero el texto y luego las imágenes con marcador. Los cambios del móvil y del PC se fusionan en silencio, incluso tras trabajar sin conexión. El icono de nube abajo a la derecha muestra el estado.',da:'Boards indlæses straks, tekst kommer først og billeder følger med pladsholder. Ændringer fra mobil og pc flettes stille pr. egenskab – også efter offline-arbejde. Sky-ikonet nederst til højre viser status.'},
   whatsnew_item_sliderpos_title:{de:'Feste Regler für Glätten & Stärke',en:'Fixed sliders for smoothing & thickness',es:'Controles fijos para suavizado y grosor',da:'Faste skydere til udjævning & tykkelse'},
@@ -9985,7 +10056,7 @@ setTimeout(()=>{ try{ maybePromptAcctRelogin(); }catch(e){} },6000);
    Läuft vor dem Cloud-Start und tauscht nur gespeicherte Zugangsdaten — ohne Netzwerk. */
 (function reconcileActiveAccountAtBoot(){
   try{
-    const betaOn=localStorage.getItem('notua-beta-outlook')==='1' && localStorage.getItem('notua-betaoff-outlook')!=='1';
+    const betaOn=true;
     let want=localStorage.getItem('notua-acct-active')||'google';
     if(!betaOn || !ACCT_IDS.includes(want)) want='google';
     const cur=r2Provider(); if(cur===want) return;
@@ -13567,7 +13638,9 @@ function showThemeMenuModal(){
 // above, just persisting a flag instead of opening a modal: once entered, that flag lives in
 // localStorage ("für immer", as asked), so the Strava widget kind / WoW-PvP-Check card type stay
 // available on this device from then on rather than needing the password again every time.
+const LAUNCHED_FEATURES=['micro','heading','outlook','installs'];
 function isBetaFeatureUnlocked(key){
+  if(LAUNCHED_FEATURES.indexOf(key)>=0) return true;
   try{ return localStorage.getItem('notua-beta-'+key)==='1'; }catch(e){ return false; }
 }
 // v2.4.184 — Download-Button für alle wieder ausblenden, die ihn je per Code freigeschaltet haben (einmalig pro
@@ -13595,6 +13668,7 @@ function unlockBetaFeature(key){
 // Settings without forgetting the unlock: the feature's visible UI is hidden, its card stays so it can be
 // turned on again. Currently: 'installs' (download button) and 'update' (update button).
 function isBetaFeatureOff(key){
+  if(LAUNCHED_FEATURES.indexOf(key)>=0) return false;
   try{ return localStorage.getItem('notua-betaoff-'+key)==='1'; }catch(e){ return false; }
 }
 function setBetaFeatureOff(key,off){
@@ -13615,7 +13689,10 @@ function applyBetaFeatureVisibility(){
     // Cards inside Secret Settings stay visible while switched off (so they can be switched on again);
     // everything else (landing buttons, dock entries …) follows the on/off flag too.
     const inSecretGrid=!!el.closest('#toolsSheetSecretGrid');
-    el.hidden=!(inSecretGrid ? isBetaFeatureUnlocked(el.dataset.beta) : isBetaFeatureActive(el.dataset.beta));
+    const bk=el.dataset.beta;
+    // gestartete Funktionen brauchen keine Geheim-Karte mehr (nur Mikroanimationen behalten ihren An/Aus-Schalter)
+    if(inSecretGrid && LAUNCHED_FEATURES.indexOf(bk)>=0){ el.hidden=true; return; }
+    el.hidden=!(inSecretGrid ? isBetaFeatureUnlocked(bk) : isBetaFeatureActive(bk));
   });
   refreshToolsSheetTabsUI();
   try{ applyLandingButtonStyle(); }catch(e){}
@@ -13628,7 +13705,7 @@ function applyBetaFeatureVisibility(){
 // so it no longer counts toward whether the Werkzeuge sheet's hidden "Secret Settings" tab appears.
 const BETA_FEATURE_KEYS=['strava','wow','control','template','tooltip','look','theme','design','images','installs','update','heading','landingbtn','zoomnote','micro'];
 function isAnyBetaFeatureUnlocked(){
-  return BETA_FEATURE_KEYS.some(isBetaFeatureUnlocked);
+  return BETA_FEATURE_KEYS.some(k=>LAUNCHED_FEATURES.indexOf(k)<0 && isBetaFeatureUnlocked(k));
 }
 function refreshToolsSheetTabsUI(){
   const tabs=document.getElementById('toolsSheetTabs');
@@ -14189,7 +14266,7 @@ function showSecretPasswordModal(){
     if(v==='tomistcool'){ scrim.remove(); unlockBetaFeature('theme'); showThemeMenuModal(); }
     else if(v==='functionstrava'){ scrim.remove(); unlockBetaFeature('strava'); showToast(t('beta_strava_unlocked_toast')); }
     else if(v==='functionlandingbutton'){ scrim.remove(); unlockBetaFeature('landingbtn'); showToast(t('beta_landingbtn_unlocked_toast')); showLandingButtonModal(); }
-    else if(v==='functionheading'){ scrim.remove(); unlockBetaFeature('heading'); showToast(t('beta_heading_unlocked_toast')); }
+    else if(v==='functionheading' || v==='functionheader' || v==='functiontitle'){ scrim.remove(); unlockBetaFeature('heading'); showToast(t('beta_heading_unlocked_toast')); }
     else if(v==='functionwow'){ scrim.remove(); unlockBetaFeature('wow'); showToast(t('beta_wow_unlocked_toast')); }
     // 'functiondock' removed — "der code functiondock soll raus", dock-magnify no longer needs an
     // unlock code at all (see isDockMagnifyEnabled()); typing the old code now just falls through to
@@ -14208,7 +14285,7 @@ function showSecretPasswordModal(){
     else if(v==='functionoutlook'){ scrim.remove(); unlockBetaFeature('outlook'); showToast(t('beta_outlook_unlocked_toast')); if(typeof refreshAcctUI==='function') refreshAcctUI(); }
     else if(v==='functionmicro'){ scrim.remove(); unlockBetaFeature('micro'); showToast(t('beta_micro_unlocked_toast')); }
     else if(v==='functionzoomnote'){ scrim.remove(); unlockBetaFeature('zoomnote'); showToast(t('beta_zoomnote_unlocked_toast')); }
-    else if(v==='functioninstalls' || v==='functiondownload'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
+    else if(v==='functioninstalls' || v==='functiondownload' || v==='functioninstallbutton'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
     else if(v==='functionupdate'){ scrim.remove(); unlockBetaFeature('update'); showToast(t('beta_update_unlocked_toast')); checkForAppUpdate(true); }
     else if(v==='functioncarousel'){ scrim.remove(); unlockBetaFeature('images'); showToast(t('beta_images_unlocked_toast')); showImageDropModal(); }
     else if(v==='functiontooltip'){ scrim.remove(); unlockBetaFeature('tooltip'); showToast(t('beta_tooltip_unlocked_toast')); }
@@ -18814,17 +18891,15 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.204';
+const APP_VERSION='2.4.207';
+const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
-  {demo:'cloudsync2', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18.5a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 9.1 4.25 4.25 0 0 1 16.5 18.5H7z"/><path d="M9.5 14.5l2 2 3.5-4" /></svg>'},
-  // The exact icons8 "Füller" silhouette from iconBlanketPenFountain() at demo size (fill swapped to
-  // var(--accent), same reasoning as the real icon's fill="currentColor"), so this literally shows the
-  // new Füller icon rather than a generic pen glyph.
-  {demo:'penicons', demoHtml:'<svg width="28" height="28" viewBox="0 0 96 96" fill="var(--accent)" stroke="none"><g transform="translate(0,96) scale(0.1,-0.1)"><path d="M556 801 c-77 -78 -78 -78 -177 -106 -85 -24 -104 -33 -133 -66 -38\n-41 -37 -39 -91 -267 -42 -174 -39 -201 20 -229 31 -15 42 -13 211 27 99 23\n190 48 204 55 52 27 78 68 105 165 27 93 28 96 106 175 43 44 79 87 79 95 0\n20 -211 230 -230 230 -9 0 -51 -35 -94 -79z m174 -76 l75 -75 -28 -27 -27 -28\n-77 77 -77 77 24 26 c13 14 26 25 29 25 4 0 40 -34 81 -75z m-100 -100 c71\n-71 73 -75 57 -93 -10 -11 -29 -61 -42 -111 -29 -107 -38 -126 -68 -145 -18\n-12 -307 -86 -334 -86 -16 0 201 209 223 214 25 7 39 36 29 65 -13 41 -80 38\n-91 -3 -5 -22 -214 -239 -214 -223 0 18 73 313 82 330 15 28 48 45 147 71 52\n14 102 32 110 41 8 8 18 15 21 15 3 0 39 -34 80 -75z"/></g></svg>'},
-  {demo:'transparentexport', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.7"/><rect x="3" y="3" width="6" height="6" fill="var(--accent)" opacity=".22"/><rect x="15" y="3" width="6" height="6" fill="var(--accent)" opacity=".22"/><rect x="9" y="9" width="6" height="6" fill="var(--accent)" opacity=".22"/><rect x="3" y="15" width="6" height="6" fill="var(--accent)" opacity=".22"/><rect x="15" y="15" width="6" height="6" fill="var(--accent)" opacity=".22"/></svg>'},
-  {demo:'stopmotionredesign', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v4M8 15v4M16 5v4M16 15v4"/></svg>'},
-  {demo:'sliderpos', demoHtml:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round"><path d="M4 12h16"/><circle cx="9" cy="12" r="2.6" fill="var(--accent)" stroke="none"/><path d="M4 6h16" opacity=".4"/><path d="M4 18h16" opacity=".4"/></svg>'},
+  {demo:'multiacct', demoHtml:'<span class="wn-acc a">G</span><span class="wn-acc b">O</span>'},
+  {demo:'micro2', demoHtml:'<span class="wn-mbtn"></span>'},
+  {demo:'projectopen', demoHtml:'<span class="wn-pr"><i></i><i></i><i></i></span>'},
+  {demo:'titles', demoHtml:'<span class="wn-ti">Aa<u></u></span>'},
+  {demo:'desktopapp', demoHtml:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/><path class="wn-arrow" d="M12 7.5v5m0 0l-2-2m2 2l2-2"/></svg>'},
 ];
 function showWhatsNewModal(){
   const scrim=document.createElement('div'); scrim.className='modal-scrim';
@@ -18840,6 +18915,7 @@ function showWhatsNewModal(){
     <h4>${t('whatsnew_title')}</h4>
     <p>${t('whatsnew_intro')}</p>
     <div class="whatsnew-list">${rows}</div>
+    ${(function(){ try{ if(isInstalledApp()) return ''; }catch(e){} return `<a class="wn-dl" href="https://github.com/tomnuesser2/NOTUA/releases/latest/download/NOTUA-Setup.exe" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t('whatsnew_dl_windows')}</span></a>`; })()}
     <div class="modal-actions">
       <button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">${t('close_title')}</button>
     </div>
@@ -18864,6 +18940,17 @@ function initWhatsNew(){
   // kein Auto-Popup mehr; das Fenster öffnet sich nur noch über die Pille (#whatsNewFab) auf der Landingpage.
   if(whatsNewSeenVersion()!==APP_VERSION) markWhatsNewSeen(APP_VERSION);
   applyWhatsNewFabVisibility();
+  // v2.4.205 — einmaliges Popup pro Nutzer. Neue Kennung einbauen = es erscheint einmal erneut.
+  try{
+    if(localStorage.getItem('notua-whatsnew-popup')!==WHATSNEW_POPUP_ID){
+      const tryShow=(late)=>{
+        if(document.querySelector('.modal-scrim')){ if(!late) setTimeout(()=>tryShow(true),4000); return; }
+        localStorage.setItem('notua-whatsnew-popup',WHATSNEW_POPUP_ID);
+        showWhatsNewModal();
+      };
+      setTimeout(()=>tryShow(false),1400);
+    }
+  }catch(e){}
 }
 // ---- Update check ("Update verfügbar" button on the landing page) ----
 // Compares the running APP_VERSION with the one in the freshly fetched index.html (cache bypassed — the
@@ -18965,7 +19052,9 @@ const DOWNLOAD_PLATFORMS=[
 ];
 function showDownloadModal(){
   const scrim=document.createElement('div'); scrim.className='modal-scrim';
-  const rows=DOWNLOAD_PLATFORMS.map(p=>{
+  const __mac=/Mac|iPhone|iPad/i.test(navigator.userAgent) && !/Windows/i.test(navigator.userAgent);
+  const __plats=DOWNLOAD_PLATFORMS.slice().sort((a,b)=>(a.key===(__mac?'macos':'windows')?-1:0)-(b.key===(__mac?'macos':'windows')?-1:0));
+  const rows=__plats.map((p,pi)=>{
     const iconSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg>`;
     if(p.enabled && p.guide){
       return `<button type="button" class="download-platform-row" data-guide="${p.guide}">
@@ -18973,8 +19062,8 @@ function showDownloadModal(){
       </button>`;
     }
     if(p.enabled){
-      return `<a class="download-platform-row" href="${p.href}" download>
-        <span class="dp-icon">${iconSvg}</span><span class="dp-label">${t(p.label)}</span><span class="dp-arrow">↓</span>
+      return `<a class="download-platform-row${pi===0?' dp-rec':''}" href="${p.href}" download>
+        <span class="dp-icon">${iconSvg}</span><span class="dp-label">${t(p.label)}${pi===0?` <em class="dp-tag">${t('download_recommended')}</em>`:''}</span><span class="dp-arrow">↓</span>
       </a>`;
     }
     return `<div class="download-platform-row disabled" aria-disabled="true" title="${t('download_soon')}">
@@ -18984,7 +19073,7 @@ function showDownloadModal(){
   scrim.innerHTML=`<div class="modal modal-wide">
     <h4>${t('download_title')}</h4>
     <p style="margin:0 0 12px;color:var(--muted);font-size:0.85rem;">${t('download_intro')}</p>
-    <div class="download-platform-list">${rows}</div>
+    <div class="download-platform-list">${rows}${(typeof igDeferredPrompt!=='undefined' && igDeferredPrompt && !isInstalledApp())?`<button type="button" class="download-platform-row" data-a="pwa"><span class="dp-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="dp-label">${t('download_webapp')}</span><span class="dp-arrow">+</span></button>`:''}</div>
     <p style="margin:10px 0 0;color:var(--faint);font-size:0.76rem;line-height:1.45;">${t('download_unsigned_note')}</p>
     <p class="dl-preview" style="margin:8px 0 0;color:var(--muted);font-size:0.78rem;">${t('download_preview')}: <a href="/vorschau/desktop.html" target="_blank" rel="noopener">Windows &amp; Mac</a> · <a href="/vorschau/startbild.html" target="_blank" rel="noopener">${t('download_preview_splash')}</a></p>
     ${isInstalledApp()?'':`<button type="button" class="ig-open-link" data-a="guide">${t('ig_open_guide')}</button>`}
@@ -18993,11 +19082,20 @@ function showDownloadModal(){
     </div></div>`;
   bindScrimDismiss(scrim,()=>scrim.remove());
   scrim.querySelector('[data-a="ok"]').addEventListener('click',()=>scrim.remove());
+  const pw=scrim.querySelector('[data-a="pwa"]'); if(pw) pw.addEventListener('click',async()=>{ try{ const p=igDeferredPrompt; igDeferredPrompt=null; scrim.remove(); await p.prompt(); }catch(e){} });
   const gl=scrim.querySelector('[data-a="guide"]'); if(gl) gl.addEventListener('click',()=>{ scrim.remove(); showInstallGuide(); });
   scrim.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>{ scrim.remove(); showInstallGuide({tab:b.dataset.guide}); }));
   document.body.appendChild(scrim);
 }
 document.getElementById('downloadBtn').addEventListener('click',showDownloadModal);
+(function(){
+  const b=document.getElementById('downloadBtn'); if(!b) return;
+  const fl=b.querySelector('.dc-fl'); if(!fl) return;
+  let leaving=false;
+  b.addEventListener('mouseenter',()=>{ leaving=false; fl.classList.add('floating'); });
+  b.addEventListener('mouseleave',()=>{ leaving=true; if(!fl.classList.contains('floating')) return; });
+  fl.addEventListener('animationiteration',()=>{ if(leaving){ fl.classList.remove('floating'); leaving=false; } });
+})();
 
 /* ============================================================
    FEEDBACK — sent straight from the browser via EmailJS, no backend needed.
