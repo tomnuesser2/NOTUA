@@ -5550,7 +5550,7 @@ html.ui-micro #homeView.fx-flip .board-grid > *, html.ui-micro #homeView.fx-flip
 
 /* Download/Install-Knopf v2: größer, fast quadratisch, einmalige Animation pro Seitenaufruf */
 html #downloadBtn.download-cta{
-  flex-direction:column; align-items:flex-start; justify-content:space-between; gap:14px; width:152px; padding:14px 14px 13px; border-radius:20px;
+  flex-direction:column; align-items:flex-start; justify-content:space-between; gap:14px; width:max-content; min-width:9.5rem; max-width:calc(100vw - 28px); padding:14px 16px 13px; border-radius:20px;
   font-size:.82rem; font-weight:600; letter-spacing:0; text-align:left; color:var(--ink);
   background:var(--surface); border:1px solid var(--border); box-shadow:0 18px 36px -22px var(--shadow-lg);
   transition:transform .45s cubic-bezier(.22,1,.36,1), border-color .3s ease, box-shadow .45s ease;
@@ -5565,7 +5565,7 @@ html #downloadBtn .dc-tile{width:44px; height:44px; border-radius:14px; backgrou
 html #downloadBtn .dc-icon{width:22px; height:22px; padding:0; border-radius:0; background:none; color:inherit; overflow:visible;}
 html #downloadBtn .dc-arrow{animation:dcDrop .8s .9s cubic-bezier(.34,1.3,.5,1) both;}
 html #downloadBtn .dc-tray{transform-origin:center; animation:dcTray .5s 1.55s ease both;}
-html #downloadBtn .dc-txt{display:flex; flex-direction:column; gap:2px; position:relative; z-index:1; flex:none;}
+html #downloadBtn .dc-txt{white-space:nowrap; display:flex; flex-direction:column; gap:2px; position:relative; z-index:1; flex:none;}
 html #downloadBtn .dc-txt b{font-weight:700; font-size:.84rem; line-height:1.2;}
 html #downloadBtn .dc-txt small{font-size:.7rem; font-weight:500; color:var(--muted);}
 html #downloadBtn.download-cta:hover{transform:translateY(-2px); filter:none; border-color:color-mix(in srgb,var(--accent) 50%,var(--border)); box-shadow:0 24px 40px -22px var(--shadow-lg);}
@@ -5580,7 +5580,7 @@ html #downloadBtn.download-cta:active{transform:scale(.97);}
 @keyframes dcTray{0%{transform:scaleX(1);} 40%{transform:scaleX(1.35);} 100%{transform:scaleX(1);}}
 @keyframes dcTile{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent);} 100%{box-shadow:0 0 0 14px color-mix(in srgb,var(--accent) 0%,transparent);}}
 @keyframes dcHop{0%,100%{transform:none;} 40%{transform:translateY(3px);}}
-@media (max-width:640px){ html #downloadBtn.download-cta{width:122px; padding:11px 11px 10px; gap:10px; border-radius:17px;} html #downloadBtn .dc-tile{width:36px; height:36px; border-radius:11px;} html #downloadBtn .dc-icon{width:18px;height:18px;} html #downloadBtn .dc-txt b{font-size:.76rem;} html #downloadBtn .dc-txt small{font-size:.64rem;} html #downloadBtn .dc-ring rect{rx:17px; ry:17px;} }
+@media (max-width:640px){ html #downloadBtn.download-cta{width:max-content; min-width:7.6rem; padding:11px 12px 10px; gap:10px; border-radius:17px;} html #downloadBtn .dc-tile{width:36px; height:36px; border-radius:11px;} html #downloadBtn .dc-icon{width:18px;height:18px;} html #downloadBtn .dc-txt b{font-size:.76rem;} html #downloadBtn .dc-txt small{font-size:.64rem;} html #downloadBtn .dc-ring rect{rx:17px; ry:17px;} }
 @media (prefers-reduced-motion:reduce){ html #downloadBtn.download-cta, html #downloadBtn *{animation:none !important;} html #downloadBtn .dc-ring{display:none;} }
 @keyframes dcFloat{0%,100%{transform:translateY(0);} 50%{transform:translateY(3px);}}
 
@@ -8026,15 +8026,15 @@ const I18N={
   whatsnew_item_stopmotionredesign_title:{de:'Überarbeitetes Stop-Motion-Menü',en:'Redesigned stop-motion menu',es:'Menú de stop-motion renovado',da:'Nyt stop-motion-menu'},
   whatsnew_item_stopmotionredesign_desc:{de:'Bild, Wiedergabe und Aktionen sind jetzt übersichtlich in eigenen Bereichen sortiert, und das Menü fährt beim Öffnen elegant aus.',en:'Frame, playback and actions are now neatly grouped into their own sections, and the menu now fans open elegantly.',es:'Fotograma, reproducción y acciones están ahora ordenados en secciones propias, y el menú se despliega ahora con elegancia.',da:'Billede, afspilning og handlinger er nu overskueligt grupperet i egne afsnit, og menuen folder sig nu elegant ud.'},
   whatsnew_item_multiacct_title:{de:'Google und Outlook als Konten',en:'Google and Outlook accounts',es:'Cuentas de Google y Outlook',da:'Google- og Outlook-konti'},
-  whatsnew_item_multiacct_desc:{de:'Melde dich mit Google oder Microsoft an, nutze mehrere Konten nebeneinander und wechsle im Konto-Menü zwischen ihnen oder zeige alle Boards gemeinsam.',en:'Sign in with Google or Microsoft, use several accounts side by side and switch between them in the account menu, or show all boards together.',es:'Inicia sesión con Google o Microsoft, usa varias cuentas a la vez y cambia entre ellas en el menú de cuenta, o muestra todos los tableros juntos.',da:'Log ind med Google eller Microsoft, brug flere konti side om side og skift mellem dem i kontomenuen, eller vis alle tavler samlet.'},
+  whatsnew_item_multiacct_desc:{de:'Mehrere Konten, ein Wechsel im Konto-Menü.',en:'Several accounts, one switch in the account menu.',es:'Varias cuentas, un cambio en el menú de cuenta.',da:'Flere konti, ét skift i kontomenuen.'},
   whatsnew_item_micro2_title:{de:'Neue Mikroanimationen',en:'New micro-animations',es:'Nuevas microanimaciones',da:'Nye mikroanimationer'},
-  whatsnew_item_micro2_desc:{de:'Knöpfe, Kacheln und Menüs reagieren jetzt weich auf Maus und Fingertipp. Vieles fühlt sich runder und ruhiger an.',en:'Buttons, tiles and menus now react smoothly to mouse and touch. Many things feel rounder and calmer.',es:'Botones, tarjetas y menús reaccionan ahora con suavidad al ratón y al tacto. Todo se siente más redondo y tranquilo.',da:'Knapper, felter og menuer reagerer nu blødt på mus og berøring. Mange ting føles rundere og roligere.'},
+  whatsnew_item_micro2_desc:{de:'Wir arbeiten stetig an Animationen und am UI-Gefühl.',en:'We keep working on animations and how the UI feels.',es:'Seguimos mejorando las animaciones y la sensación de la interfaz.',da:'Vi arbejder løbende på animationer og UI-følelsen.'},
   whatsnew_item_projectopen_title:{de:'Projekte klappen sanft auf',en:'Projects unfold smoothly',es:'Los proyectos se despliegan con suavidad',da:'Projekter folder sig blødt ud'},
-  whatsnew_item_projectopen_desc:{de:'Beim Öffnen eines Projekts gleiten die Boards an ihren neuen Platz, statt zu springen.',en:'When you open a project, the boards glide to their new place instead of jumping.',es:'Al abrir un proyecto, los tableros se deslizan a su nuevo sitio en lugar de saltar.',da:'Når du åbner et projekt, glider tavlerne på plads i stedet for at hoppe.'},
-  whatsnew_item_titles_title:{de:'Titel-Element',en:'Title element',es:'Elemento de título',da:'Titel-element'},
-  whatsnew_item_titles_desc:{de:'Freistehender Großtext ohne Rahmen für Überschriften auf dem Board, zu finden in der Elemente-Leiste unter „Titel“.',en:'Free-standing large text without a frame for headings on the board, found in the elements bar under “Title”.',es:'Texto grande sin marco para títulos en el tablero, en la barra de elementos bajo «Título».',da:'Fritstående stor tekst uden ramme til overskrifter på tavlen, findes i elementlinjen under “Titel”.'},
+  whatsnew_item_projectopen_desc:{de:'Boards gleiten an ihren Platz, statt zu springen.',en:'Boards glide into place instead of jumping.',es:'Los tableros se deslizan a su sitio en lugar de saltar.',da:'Tavler glider på plads i stedet for at hoppe.'},
+  whatsnew_item_titles_title:{de:'Freistehende Titel',en:'Free-standing titles',es:'Títulos independientes',da:'Fritstående titler'},
+  whatsnew_item_titles_desc:{de:'Es gibt jetzt freistehende Titel für deine Boards.',en:'There are now free-standing titles for your boards.',es:'Ahora hay títulos independientes para tus tableros.',da:'Der er nu fritstående titler til dine tavler.'},
   whatsnew_item_desktopapp_title:{de:'NOTUA als Windows-App',en:'NOTUA as a Windows app',es:'NOTUA como app de Windows',da:'NOTUA som Windows-app'},
-  whatsnew_item_desktopapp_desc:{de:'NOTUA gibt es jetzt als Desktop-App mit eigenem schlanken Fensterrahmen. Minimieren legt sie in den Infobereich der Taskleiste.',en:'NOTUA is now available as a desktop app with its own slim window frame. Minimizing sends it to the system tray.',es:'NOTUA ya está disponible como app de escritorio con un marco de ventana propio y fino. Al minimizar se envía a la bandeja del sistema.',da:'NOTUA findes nu som desktop-app med sin egen slanke vinduesramme. Minimering sender den til proceslinjens infoområde.'},
+  whatsnew_item_desktopapp_desc:{de:'NOTUA gibt es jetzt als Windows-App.',en:'NOTUA is now available as a Windows app.',es:'NOTUA ya está disponible como app de Windows.',da:'NOTUA findes nu som Windows-app.'},
   whatsnew_dl_windows:{de:'Windows-App herunterladen',en:'Download the Windows app',es:'Descargar la app de Windows',da:'Download Windows-appen'},
   download_webapp:{de:'Als Web-App installieren',en:'Install as web app',es:'Instalar como app web',da:'Installer som web-app'},
   download_recommended:{de:'Empfohlen',en:'Recommended',es:'Recomendado',da:'Anbefalet'},
@@ -16745,8 +16745,9 @@ if(emptyTrashAllBtn){
 function repaintHomeLocal(){
   if(state.screen!=='home') return;
   let snap=null; try{ snap=microFlipSnap(); }catch(e){}
+  if(snap) window.__microFlipBusy=true; // die eigene Gleit-Animation übernimmt; die alte Einblend-/Verschiebe-Animation pausiert so lange
   const pr=paintHomeGrid(applyBoardOverrides(state.boards));
-  if(snap) Promise.resolve(pr).then(()=>{ try{ microFlipPlay(snap); }catch(e){} }).catch(()=>{});
+  if(snap) Promise.resolve(pr).then(()=>{ try{ microFlipPlay(snap); }catch(e){} window.__microFlipBusy=false; }).catch(()=>{ window.__microFlipBusy=false; });
 }
 // Fenstergröße geändert → Projekt-Balken neu einteilen (Spaltenzahl des Home-Rasters kann sich ändern)
 (()=>{
@@ -17089,6 +17090,7 @@ function showHomeSkeleton(){
 }
 function playHomeGridFlip(prevRects){
   try{
+    if(window.__microFlipBusy) return;
     if(!prevRects.size){ try{ playHomeTilesIn(); }catch(e){} return; }
     if(prefersReducedMotion() || !isAnimGroupEnabled('carddrag')) return;
     const ease='cubic-bezier(.22,1,.36,1)';
@@ -18742,6 +18744,7 @@ function playHomeIntro(){
 // Nur ein ausdrücklich ausgeschaltetes "Static UI" (notua-ui-dynamic = 0) unterdrückt das.
 function homeTileEntranceAllowed(){ try{ return localStorage.getItem('notua-ui-dynamic')!=='0'; }catch(e){ return true; } }
 function playHomeTilesIn(){
+  if(window.__microFlipBusy) return;
   if(!homeTileEntranceAllowed()) return;
   const hv=document.getElementById('homeView'); if(!hv || hv.hidden || hv.classList.contains('home-intro')) return;
   const tiles=[...document.querySelectorAll('#boardGrid > *')].filter(el=>el.offsetHeight>0 && !el.classList.contains('skeleton-tile'));
@@ -18891,13 +18894,12 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.207';
+const APP_VERSION='2.4.210';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
   {demo:'multiacct', demoHtml:'<span class="wn-acc a">G</span><span class="wn-acc b">O</span>'},
   {demo:'micro2', demoHtml:'<span class="wn-mbtn"></span>'},
-  {demo:'projectopen', demoHtml:'<span class="wn-pr"><i></i><i></i><i></i></span>'},
   {demo:'titles', demoHtml:'<span class="wn-ti">Aa<u></u></span>'},
   {demo:'desktopapp', demoHtml:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/><path class="wn-arrow" d="M12 7.5v5m0 0l-2-2m2 2l2-2"/></svg>'},
 ];
