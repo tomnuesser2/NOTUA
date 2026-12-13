@@ -5361,7 +5361,7 @@ html.ui-micro .check-row.done .txt{transition:opacity .312s cubic-bezier(.25,.8,
 @media (pointer:coarse){
   html.ui-micro .acct-item:active, html.ui-micro .acct-row:active, html.ui-micro .tools-sheet-card:active{scale:.98;}
 }
-@media (prefers-reduced-motion:reduce){ html.ui-micro *{animation:none !important; transition:none !important;} }
+/* Mikroanimationen sind per Geheimcode bewusst eingeschaltet — die System-Einstellung „Animationen reduzieren“ (z. B. Windows: Animationseffekte aus) blendet sie deshalb nicht mehr heimlich aus. */
 /* ===== Noch mehr Mikroanimationen (html.ui-micro) ===== */
 /* Boards öffnen/Startseite: Kacheln und Projektkarten bauen sich gestaffelt mit leichter Federung auf, wenn die Startseite erscheint */
 html.ui-micro #homeView .board-grid > *{animation:microTileIn .525s cubic-bezier(.22,1.1,.36,1) both; animation-delay:calc(min(var(--mi,0),10) * 28ms);}
@@ -17049,7 +17049,7 @@ function clearHomePeek(){
 function microOn(){ return document.documentElement.classList.contains('ui-micro'); }
 function applyMicroUi(){
   let on=false;
-  try{ on=isBetaFeatureActive('micro') && !prefersReducedMotion(); }catch(e){}
+  try{ on=isBetaFeatureActive('micro'); }catch(e){}
   document.documentElement.classList.toggle('ui-micro',on);
 }
 // Kurzer Vibrations-Tick (nur Android/Chrome — iPhone-Browser unterstützen das nicht, dort passiert einfach nichts)
