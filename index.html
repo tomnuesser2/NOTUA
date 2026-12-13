@@ -5588,6 +5588,16 @@ html.ui-micro #homeView .project-panel, html.ui-micro #homeView .project-tile{an
 /* v2.4.215: Symbole im Projekt-Kachel beim Zurückgleiten nach dem Hover gleichzeitig (kein Versatz je Symbol, sonst überlappen sie flackernd) */
 html.ui-micro .project-tile .pt-chip{transition:transform .5s cubic-bezier(.16,1,.3,1); transition-delay:0s !important; will-change:transform;}
 html.ui-micro .project-tile:hover .pt-chip{transition:transform .6s cubic-bezier(.16,1,.3,1); transition-delay:calc(var(--ci,0) * 24ms) !important;}
+/* v2.4.216: "Zum Board" als Flip-Karte — die Kachel dreht sich um 180° (waagerechte Achse) und zeigt auf der Rückseite nur den Knopf */
+html.ui-micro .board-tile.tile-back > *:not(.tile-go-btn):not(.tile-actions){visibility:hidden;}
+html.ui-micro .board-tile.tile-back .tile-go-btn{position:absolute !important; inset:0; left:0 !important; top:0 !important; width:100% !important; height:100%; min-height:0 !important; margin:0 !important; padding:0 !important; transform:none !important; border-radius:inherit; z-index:3; justify-content:center; font-size:1.05rem; box-shadow:none; animation:none !important;}
+html.ui-micro .board-tile.tile-back .tile-actions{z-index:6;}
+/* v2.4.217: Klick-Hinweis auf der Flip-Rückseite — Pfeil schiebt sich nach rechts, sanftes Pulsieren der Fläche */
+html.ui-micro .board-tile.tile-back .tile-go-btn svg{animation:goNudge 1.2s cubic-bezier(.45,0,.25,1) .45s infinite;}
+html.ui-micro .board-tile.tile-back .tile-go-btn::after{content:''; position:absolute; inset:0; border-radius:inherit; background:#fff; opacity:0; pointer-events:none; animation:goPulse 2.4s ease-in-out .6s infinite;}
+@keyframes goNudge{0%,100%{transform:translateX(0);} 40%{transform:translateX(6px);} 60%{transform:translateX(6px);}}
+@keyframes goPulse{0%,100%{opacity:0;} 50%{opacity:.12;}}
+@media (prefers-reduced-motion:reduce){ html.ui-micro .board-tile.tile-back .tile-go-btn svg, html.ui-micro .board-tile.tile-back .tile-go-btn::after{animation:none;} }
 
 /* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
 #appTitlebar{display:none;}
@@ -17207,20 +17217,37 @@ function microTick(ms){
   try{ navigator.vibrate(ms||8); }catch(e){}
 }
 // "Zum Board"-Knopf: PC ploppt er weich in der Kachelmitte auf, auf dem Handy schiebt sich die Kachel auf und er gleitet heraus.
+function microFlipTile(tile,toBack,swap){
+  // 180°-Flip um die waagerechte Achse als EINE gleichmäßige Bewegung: zwei Hälften einer Ease-in-out-Kurve (Geschwindigkeit
+  // am Übergang bei 90° identisch), Tausch von Vorder- und Rückseite genau dort
+  const id=(tile._flipId=(tile._flipId||0)+1);
+  (tile._flipAnims||[]).forEach(a=>{ try{ a.cancel(); }catch(e){} }); tile._flipAnims=[];
+  const P='perspective(1100px) ', H=290, s=toBack?1:-1;
+  // eine einzige Animation (ein zweiter Layer würde mit seinem Backwards-Fill die erste Hälfte überdecken)
+  const R=d=>P+'rotateX('+d+'deg)';
+  const a1=tile.animate([
+    {transform:R(0),offset:0,easing:'cubic-bezier(.65,0,.825,.5)'},
+    {transform:R(90*s),offset:.5},
+    {transform:R(-90*s),offset:.5,easing:'cubic-bezier(.175,.5,.35,1)'},
+    {transform:R(0),offset:1}
+  ],{duration:2*H,easing:'linear'});
+  tile._flipAnims.push(a1);
+  setTimeout(()=>{ if(tile._flipId===id) swap(); },H-8);
+}
 function microSetGoBtn(btn,show){
-  if(!microOn()){ clearTimeout(btn._goT); btn.classList.remove('go-in','go-out'); btn.hidden=!show; return; }
+  const tile=btn.closest('.board-tile');
+  if(!microOn() || !tile || document.documentElement.classList.contains('lowfx')){
+    clearTimeout(btn._goT); btn.classList.remove('go-in','go-out'); btn.hidden=!show;
+    if(tile){ tile.classList.remove('tile-back'); tile._back=false; }
+    return;
+  }
   if(show){
-    if(!btn.hidden && !btn.classList.contains('go-out')) return;
-    clearTimeout(btn._goT);
-    btn.classList.remove('go-out','go-in'); btn.hidden=false;
-    void btn.offsetWidth; btn.classList.add('go-in');
-    btn.addEventListener('animationend',()=>btn.classList.remove('go-in'),{once:true});
+    if(tile._back) return; tile._back=true;
+    microFlipTile(tile,true,()=>{ tile.classList.add('tile-back'); btn.hidden=false; });
     microTick();
   }else{
-    if(btn.hidden || btn.classList.contains('go-out')) return;
-    btn.classList.remove('go-in'); btn.classList.add('go-out');
-    clearTimeout(btn._goT);
-    btn._goT=setTimeout(()=>{ btn.hidden=true; btn.classList.remove('go-out'); },180);
+    if(!tile._back){ btn.hidden=true; return; } tile._back=false;
+    microFlipTile(tile,false,()=>{ tile.classList.remove('tile-back'); btn.hidden=true; });
   }
 }
 // Leichtes Eindrücken beim Tippen/Klicken: per Web-Animation auf der eigenständigen CSS-Eigenschaft "scale" — greift
@@ -18927,7 +18954,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.215';
+const APP_VERSION='2.4.219';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
