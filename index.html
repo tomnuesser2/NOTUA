@@ -14246,6 +14246,33 @@ function showLandingButtonModal(){
   document.body.appendChild(scrim);
 }
 
+const _ah='eb1499fd61a6ff0df460ba9d1270fcd093555a25bfee7b979b00225ec70f83e0';
+const _ak=['strava','wow','control','template','tooltip','look','theme','design','images','installs','update','heading','landingbtn','zoomnote','micro','outlook','newelements'];
+async function sha256Hex(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function showMasterPasswordModal(){
+  const scrim=document.createElement('div'); scrim.className='modal-scrim';
+  scrim.innerHTML='<div class="modal"><h4>Admin</h4><p>Passwort eingeben, um alle Secret-Funktionen freizuschalten.</p>'+
+    '<div class="secret-password-form"><input type="password" id="masterPwInput" placeholder="Passwort" autocomplete="off"/><p class="secret-error" id="masterPwError"></p></div>'+
+    '<div class="modal-actions"><button data-a="cancel">Abbrechen</button><button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">Freischalten</button></div></div>';
+  bindScrimDismiss(scrim,()=>scrim.remove());
+  const input=scrim.querySelector('#masterPwInput'), err=scrim.querySelector('#masterPwError');
+  async function go(){
+    let ok=false;
+    try{ ok=(await sha256Hex(input.value))===_ah; }catch(e){ err.textContent='Hier nicht möglich (kein sicherer Kontext).'; return; }
+    if(!ok){ err.textContent='Falsches Passwort.'; return; }
+    try{ _ak.forEach(k=>{ localStorage.setItem('notua-beta-'+k,'1'); localStorage.removeItem('notua-betaoff-'+k); }); localStorage.setItem('notua-master','1'); }catch(e){}
+    scrim.remove();
+    try{ applyBetaFeatureVisibility(); applyDockCustomization(); if(typeof refreshAcctUI==='function') refreshAcctUI(); }catch(e){}
+    showToast('Admin: alle Secret-Funktionen freigeschaltet');
+  }
+  scrim.querySelector('[data-a="cancel"]').addEventListener('click',()=>scrim.remove());
+  scrim.querySelector('[data-a="ok"]').addEventListener('click',go);
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+  document.body.appendChild(scrim); setTimeout(()=>input.focus(),50);
+}
 function showSecretPasswordModal(){
   const scrim=document.createElement('div'); scrim.className='modal-scrim';
   scrim.innerHTML=`<div class="modal">
@@ -14285,6 +14312,7 @@ function showSecretPasswordModal(){
     else if(v==='functionlook'){ scrim.remove(); unlockBetaFeature('look'); showToast(t('beta_look_unlocked_toast')); }
     else if(v==='functiong2' || v==='functioncurve'){ scrim.remove(); toggleG2Curve(); }
     else if(v==='functionoutlook'){ scrim.remove(); unlockBetaFeature('outlook'); showToast(t('beta_outlook_unlocked_toast')); if(typeof refreshAcctUI==='function') refreshAcctUI(); }
+    else if(v==='functionmaster'){ scrim.remove(); showMasterPasswordModal(); }
     else if(v==='functionmicro'){ scrim.remove(); unlockBetaFeature('micro'); showToast(t('beta_micro_unlocked_toast')); }
     else if(v==='functionzoomnote'){ scrim.remove(); unlockBetaFeature('zoomnote'); showToast(t('beta_zoomnote_unlocked_toast')); }
     else if(v==='functioninstalls' || v==='functiondownload' || v==='functioninstallbutton'){ scrim.remove(); unlockBetaFeature('installs'); showToast(t('beta_installs_unlocked_toast')); }
@@ -18896,7 +18924,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.213';
+const APP_VERSION='2.4.214';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
