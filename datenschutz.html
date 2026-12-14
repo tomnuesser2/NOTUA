@@ -6,175 +6,210 @@
 <title>Datenschutzerklärung – NOTUA</title>
 <style>
   :root{
-    --ink:#1B2027; --muted:#5B6472; --border:#E3E6EA; --accent:#FF6B57; --canvas:#FAFAF9; --surface:#FFFFFF;
+    --ink:#1B2027; --muted:#5B6472; --border:#E3E6EA; --accent:#E8503C; --canvas:#FAFAF9; --surface:#FFFFFF;
   }
   *{box-sizing:border-box;}
   body{
     margin:0; background:var(--canvas); color:var(--ink);
-    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.6;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; line-height:1.65;
   }
-  .wrap{max-width:760px; margin:0 auto; padding:48px 24px 96px;}
-  h1{font-size:1.9rem; margin-bottom:4px;}
-  .stand{color:var(--muted); font-size:0.9rem; margin-bottom:40px;}
-  h2{font-size:1.25rem; margin-top:2.4em; border-bottom:1px solid var(--border); padding-bottom:8px;}
-  h3{font-size:1.05rem; margin-top:1.6em;}
+  .wrap{max-width:740px; margin:0 auto; padding:48px 24px 96px;}
+  h1{font-size:1.9rem; margin:0 0 4px;}
+  .stand{color:var(--muted); font-size:0.9rem; margin:0 0 28px;}
+  h2{font-size:1.15rem; margin:2.2em 0 0.6em; padding-bottom:8px; border-bottom:1px solid var(--border);}
   p, li{color:var(--ink);}
-  ul{padding-left:1.3em;}
+  ul{padding-left:1.3em; margin:0.6em 0;}
   li{margin-bottom:0.5em;}
-  .box{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 20px; margin:1.2em 0;}
-  .fill{background:#FFF3CD; border:1px solid #E8C468; border-radius:6px; padding:2px 6px; font-style:normal;}
+  .box{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin:1.2em 0;}
+  .box strong.t{display:block; margin-bottom:6px;}
+  .box ul{margin:0;}
+  .nav{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.9rem; margin:0 0 8px; padding:0; list-style:none;}
+  .nav li{margin:0;}
   a{color:var(--accent);}
   code{background:#F0F1F3; padding:1px 5px; border-radius:4px; font-size:0.92em;}
-  footer{margin-top:3em; color:var(--muted); font-size:0.85rem;}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#E8EAED; --muted:#A0A7B2; --border:#2C323B; --canvas:#14171B; --surface:#1B2027; --accent:#FF8372;}
+    code{background:#262C34;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Datenschutzerklärung</h1>
-  <p class="stand">Stand: 7. Oktober 2026 — gilt für die Nutzung von NOTUA (notua.site)</p>
+  <p class="stand">Stand: 14. Dezember 2026 · gilt für NOTUA (notua.site), die Web-App, die Windows-App und die Android-App</p>
 
-  <h2>1. Verantwortlicher</h2>
+  <div class="box">
+    <strong class="t">Kurz gefasst</strong>
+    <ul>
+      <li>NOTUA speichert deine Boards standardmäßig nur auf deinem eigenen Gerät. Du brauchst kein Konto.</li>
+      <li>Es gibt zusätzlich einen optionalen Cloud-Service zum Abgleich zwischen deinen Geräten. Nur wenn du ihn einschaltest, werden deine Daten verschlüsselt hochgeladen.</li>
+      <li>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Weitergabe an Dritte zu Werbezwecken.</li>
+    </ul>
+  </div>
+
+  <ul class="nav">
+    <li><a href="#verantwortlicher">Verantwortlicher</a></li>
+    <li><a href="#ueberblick">Überblick</a></li>
+    <li><a href="#cloud">Cloud-Service</a></li>
+    <li><a href="#konten">Konten &amp; Kalender</a></li>
+    <li><a href="#rechte">Deine Rechte</a></li>
+  </ul>
+
+  <h2 id="verantwortlicher">1. Verantwortlicher</h2>
   <p>
-    Verantwortlich für die Datenverarbeitung im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br>
+    Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br>
     Tom Nüßer<br>
-    Breedlandweg 27<br>
-    24944 Flensburg<br>
+    Toosbüystraße 16<br>
+    24939 Flensburg<br>
     Deutschland<br>
-    E-Mail: <a href="mailto:nuessertom@gmail.com">nuessertom@gmail.com</a>
+    E-Mail: <a href="mailto:tom@notua.site">tom@notua.site</a>
   </p>
 
-  <h2>2. Überblick: Wie NOTUA grundsätzlich funktioniert</h2>
+  <h2 id="ueberblick">2. Überblick: Wie NOTUA funktioniert</h2>
   <p>
     NOTUA ist in erster Linie eine lokale App (Progressive Web App). Deine Boards, Karten und Notizen werden
-    standardmäßig ausschließlich auf deinem eigenen Gerät gespeichert — entweder im internen Browser-Speicher
-    (IndexedDB) oder, falls du das ausdrücklich einrichtest, in einem selbst gewählten Ordner auf deinem Gerät
-    (über die sogenannte File System Access API deines Browsers). Für diese Grundnutzung findet keine Übertragung
-    deiner Inhalte an einen Server statt.
+    standardmäßig ausschließlich auf deinem Gerät gespeichert, im Browser-Speicher (IndexedDB) oder, wenn du das
+    einrichtest, in einem von dir gewählten Ordner (über die File System Access API deines Browsers). Für diese
+    Grundnutzung werden keine Inhalte an einen Server übertragen.
   </p>
   <p>
-    Erst wenn du eine der folgenden, ausdrücklich optionalen Funktionen selbst aktivierst, verlassen Daten dein
-    Gerät: Cloud Sync, die Google-Anmeldung dafür, oder die Übernahme einzelner Termine in deinen Google Kalender.
-    Diese sind im Folgenden einzeln beschrieben.
-  </p>
-
-  <h2>3. Lokale Datenspeicherung (Standardfall)</h2>
-  <p>
-    Boards, Karten, Bilder und sonstige Inhalte, die du in NOTUA anlegst, werden im Browser-Speicher deines
-    Geräts (IndexedDB) bzw. im von dir gewählten lokalen Ordner abgelegt. Diese Daten verlassen dein Gerät nicht
-    und sind für uns nicht einsehbar. Der Service Worker von NOTUA (die Technik, die Offline-Nutzung ermöglicht)
-    speichert dabei ausschließlich die Programmdateien der App selbst (HTML, Icons, o.ä.) zwischen — niemals deine
-    Board-Inhalte.
+    Zusätzlich bietet NOTUA einen <strong>optionalen Cloud-Service</strong> an, mit dem du deine Boards zwischen mehreren
+    eigenen Geräten abgleichen kannst. Außerdem lassen sich optional Google- und Microsoft-Konten und deren Kalender
+    verbinden. Erst wenn du eine dieser Funktionen selbst aktivierst, verlassen Daten dein Gerät. Jede Funktion ist
+    unten einzeln beschrieben.
   </p>
 
-  <h2>4. Cloud Sync (optional, verschlüsselt gespeichert)</h2>
+  <h2>3. Hosting und Zugriffsdaten</h2>
   <p>
-    Wenn du "Cloud Sync" aktivierst, um Boards zwischen mehreren eigenen Geräten abzugleichen, werden deine
-    Board-Daten (Boards, Karten, Texte, Bilder) bei einem Cloud-Speicher-Anbieter (Cloudflare, Objektspeicher-Dienst
-    "R2") hinterlegt. Dabei gilt:
+    Die Programmdateien von notua.site werden über GitHub Pages (GitHub Inc., eine Tochter der Microsoft Corporation)
+    ausgeliefert. Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Verbindungsdaten, zum
+    Beispiel deine IP-Adresse, Datum und Uhrzeit sowie die angeforderte Datei. Das ist notwendig, um die Seite
+    auszuliefern und abzusichern (Art. 6 Abs. 1 lit. f DSGVO). Der Service Worker von NOTUA speichert nur die
+    Programmdateien der App für die Offline-Nutzung zwischen, niemals deine Board-Inhalte.
+  </p>
+
+  <h2>4. Lokale Datenspeicherung (Standardfall)</h2>
+  <p>
+    Boards, Karten, Bilder und alle weiteren Inhalte, die du anlegst, liegen im Speicher deines Geräts bzw. im von dir
+    gewählten Ordner. Sie verlassen dein Gerät nicht und sind für den Betreiber nicht einsehbar. Du kannst sie jederzeit
+    selbst löschen, etwa über die App oder durch das Leeren der Website-Daten deines Browsers.
+  </p>
+
+  <h2 id="cloud">5. Cloud-Service (optional)</h2>
+  <p>
+    Wenn du den Cloud-Service aktivierst, werden deine Boards (Boards, Karten, Texte, Bilder) bei Cloudflare
+    (Objektspeicher „R2“, Verarbeitung über einen Cloudflare Worker) hinterlegt, damit du sie auf mehreren Geräten
+    nutzen kannst. Dafür gilt:
   </p>
   <ul>
     <li>
-      Deine Daten werden <strong>auf deinem Gerät verschlüsselt, bevor</strong> sie hochgeladen werden
-      (AES-256-GCM). Im Cloud-Speicher liegen ausschließlich verschlüsselte Datenblöcke.
+      <strong>Verschlüsselung vor dem Hochladen:</strong> Deine Daten werden auf deinem Gerät mit AES-256-GCM
+      verschlüsselt, bevor sie hochgeladen werden. Die Übertragung läuft zusätzlich über eine verschlüsselte
+      HTTPS-Verbindung. Im Cloud-Speicher liegen ausschließlich verschlüsselte Datenblöcke.
     </li>
     <li>
-      <strong>Keine Ende-zu-Ende-Verschlüsselung:</strong> Der dafür verwendete Schlüssel wird mit deinem Konto verknüpft
-      und zusätzlich auf dem NOTUA-Server (einem Cloudflare Worker) verwahrt, dort wiederum mit einem nur dem Server
-      bekannten Geheimnis verschlüsselt. Dadurch kannst du dich auf einem neuen Gerät allein mit deiner
-      Google-Anmeldung einloggen und bekommst sofort alle deine Boards, ohne einen Code eingeben zu müssen.
-      Technisch bedeutet das: Wer den Server samt Geheimnis und Speicher kontrolliert, also der Betreiber (Tom Nüßer)
-      oder Cloudflare im Rahmen der Auftragsverarbeitung, <em>könnte</em> deine Cloud-Daten entschlüsseln und lesen.
-      Der Betreiber nutzt diese Möglichkeit nicht, um Inhalte einzusehen; sie ist aber technisch vorhanden.
+      <strong>Keine Ende-zu-Ende-Verschlüsselung:</strong> Damit du dich auf einem neuen Gerät allein mit deiner
+      Anmeldung einloggen kannst, wird dein Schlüssel auf dem NOTUA-Server verwahrt, dort mit einem nur dem Server
+      bekannten Geheimnis verschlüsselt. Technisch könnte deshalb, wer den Server samt Geheimnis und Speicher kontrolliert
+      (der Betreiber oder Cloudflare), deine Cloud-Daten entschlüsseln. Der Betreiber nutzt diese Möglichkeit nicht, um
+      Inhalte einzusehen.
     </li>
     <li>
-      Alternativ kannst du ein weiteres Gerät <em>ohne</em> Google-Anmeldung per QR-Code oder Code-Eingabe
-      ("Gerät verknüpfen") mit demselben Cloud-Speicher koppeln. Dabei wird der Schlüssel über einen
-      ECDH-Schlüsselaustausch direkt zwischen deinen Geräten übertragen; der Server leitet nur
-      bedeutungslose Zwischenwerte weiter.
+      <strong>Gerät verknüpfen ohne Konto:</strong> Alternativ kannst du ein weiteres Gerät per QR-Code oder Code
+      verknüpfen. Der Schlüssel wird dabei per ECDH-Schlüsselaustausch direkt zwischen deinen Geräten übertragen.
     </li>
     <li>
-      Server-seitig gespeichert sind: verschlüsselte Datenblöcke pro Board, der verschlüsselt verwahrte
-      Kontoschlüssel, ein Geräte-Zugangstoken pro Gerät (ausgestellt bei der Verknüpfung per Code oder nach deiner ersten Google-Anmeldung) sowie technische Metadaten wie Zeitpunkt
-      und Größe der gespeicherten Daten. Das Speichervolumen ist pro Konto auf 100 MB begrenzt.
+      <strong>Was serverseitig gespeichert wird:</strong> verschlüsselte Datenblöcke pro Board, der verwahrte Kontoschlüssel,
+      ein Zugangstoken pro Gerät sowie technische Metadaten (Zeitpunkt und Größe der Speicherung). Das Speichervolumen ist
+      auf 100 MB pro Konto begrenzt.
     </li>
     <li>
-      Ein Geräte-Zugangstoken hält dich auf dem jeweiligen Gerät dauerhaft angemeldet ("Autologin"), ohne dass Google erneut abgefragt wird; er wird nur lokal auf diesem Gerät gespeichert und erlaubt Lese-/Schreibzugriff auf die Daten deines Kontos. Über "Cloud-Daten
-      zurücksetzen" in den App-Einstellungen kannst du jederzeit alle bisher ausgegebenen Geräte-Zugangstoken
-      widerrufen und deine in der Cloud gespeicherten Daten samt verwahrtem Schlüssel vollständig löschen.
+      <strong>Zugangstoken (Autologin):</strong> Ein Token hält dich auf dem jeweiligen Gerät angemeldet. Es wird nur
+      lokal auf diesem Gerät gespeichert und erlaubt Zugriff auf die Daten deines Kontos.
     </li>
     <li>
-      Rechtsgrundlage ist deine Einwilligung durch die ausdrückliche Aktivierung der Funktion (Art. 6 Abs. 1 lit. a
-      bzw. lit. b DSGVO). Wenn du die Verschlüsselungs-Hinweise bei der ersten Aktivierung bestätigst, stimmst du
-      der beschriebenen Schlüsselverwahrung zu; ohne Bestätigung wird kein Schlüssel auf dem Server abgelegt.
+      <strong>Jederzeit löschen:</strong> Über „Cloud-Daten zurücksetzen“ in den App-Einstellungen widerrufst du alle
+      ausgegebenen Zugangstoken und löschst deine Cloud-Daten samt verwahrtem Schlüssel vollständig.
+    </li>
+    <li>
+      <strong>Rechtsgrundlage und Dienstleister:</strong> Deine Einwilligung durch die ausdrückliche Aktivierung
+      (Art. 6 Abs. 1 lit. a und lit. b DSGVO). Cloudflare verarbeitet die Daten als Auftragsverarbeiter. Dabei kann eine
+      Verarbeitung auch außerhalb der EU stattfinden; die dafür vorgesehenen vertraglichen Schutzmaßnahmen stellt
+      Cloudflare bereit. Ohne Bestätigung der Verschlüsselungs-Hinweise bei der ersten Aktivierung wird kein Schlüssel auf
+      dem Server abgelegt.
     </li>
   </ul>
 
-  <h2>5. Google-Anmeldung (zur Konto-Identifizierung)</h2>
+  <h2 id="konten">6. Anmeldung mit Google oder Microsoft (optional)</h2>
   <p>
-    Um Cloud Sync einem Konto zuzuordnen und auf einem neuen Gerät automatisch freizuschalten, bietet NOTUA optional
-    eine Anmeldung über dein Google-Konto an. Dabei erhält NOTUA von Google ausschließlich grundlegende Profildaten
-    zur Identifizierung (z. B. E-Mail-Adresse, Name); der Server verwendet daraus eine interne Konto-Kennung, unter der
-    deine Cloud-Daten und dein verwahrter Schlüssel abgelegt sind. Nach der ersten erfolgreichen Anmeldung bleibt das Gerät über den Geräte-Zugangstoken (siehe Abschnitt 4)
-    angemeldet. Ein Zugriff auf deine sonstigen Google-Dienste (etwa Google Drive oder Gmail) findet dabei nicht statt.
+    Du kannst dich optional mit einem Google- oder Microsoft-Konto anmelden, etwa um den Cloud-Service einem Konto
+    zuzuordnen. Mehrere Konten lassen sich parallel verbinden. NOTUA erhält vom Anbieter nur die grundlegenden Profildaten
+    zur Identifizierung (zum Beispiel E-Mail-Adresse und Name). Der Server leitet daraus eine interne Konto-Kennung ab,
+    unter der deine Cloud-Daten abgelegt sind. Auf deine übrigen Google- oder Microsoft-Dienste, etwa Mails oder Dateien,
+    greift NOTUA nicht zu. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst ein Konto jederzeit
+    in der App trennen und die Berechtigung in den Kontoeinstellungen des Anbieters widerrufen.
   </p>
 
-  <h2>6. Übernahme von Terminen in Google Kalender (optional)</h2>
+  <h2>7. Kalender-Anbindung (optional)</h2>
   <p>
-    Wenn du bei einer datierten Karte auf "In Google Kalender übernehmen" klickst, fragt NOTUA — getrennt von der
-    Anmeldung oben — eine eigene, eng begrenzte Google-Berechtigung an (Bereich <code>calendar.events</code>).
-    Diese Berechtigung wird ausschließlich in dem Moment genutzt, in dem du aktiv auf diesen Button klickst, um
-    einen neuen Termin in deinem Google Kalender anzulegen. NOTUA liest zu keinem Zeitpunkt bestehende
-    Kalendereinträge aus und gleicht auch nicht automatisch im Hintergrund ab.
+    <strong>Google Kalender:</strong> Wenn du bei einer datierten Karte auf „In Google Kalender übernehmen“ klickst, fragt
+    NOTUA eine eigene, eng begrenzte Berechtigung an (<code>calendar.events</code>). Sie wird nur in dem Moment genutzt, in
+    dem du den Button klickst, um einen Termin anzulegen. Bestehende Einträge liest NOTUA nicht aus und gleicht nicht im
+    Hintergrund ab.
+  </p>
+  <p>
+    <strong>Outlook-Kalender:</strong> Wenn du ein Microsoft-Konto verbindest, nutzt NOTUA die Berechtigung für Kalendertermine
+    (Microsoft Graph), um Termine zwischen deinem Outlook-Kalender und deinen Boards anzuzeigen bzw. anzulegen. Das geschieht
+    nur für das von dir verbundene Konto. Die Zugangsdaten werden lokal auf deinem Gerät gehalten.
   </p>
 
-  <h2>7. Eingebettete Inhalte Dritter</h2>
+  <h2>8. Eingebettete Inhalte Dritter</h2>
   <p>
-    NOTUA erlaubt es dir, Inhalte von Drittanbietern in Karten einzubetten (z. B. YouTube-Videos, Spotify,
-    Pinterest oder Strava-Aktivitäten). Bindest du einen solchen Inhalt aktiv ein, lädt dein Browser diesen direkt
-    vom jeweiligen Anbieter — es gelten dann zusätzlich dessen eigene Datenschutzbestimmungen. NOTUA selbst
-    speichert dabei nur den von dir eingefügten Link bzw. die ID des Inhalts.
+    Du kannst Inhalte von Drittanbietern in Karten einbetten, zum Beispiel YouTube-Videos, Spotify, Pinterest oder
+    Strava-Aktivitäten. Wenn du einen solchen Inhalt aktiv einbindest, lädt dein Browser ihn direkt vom jeweiligen Anbieter.
+    Dann gelten zusätzlich dessen Datenschutzbestimmungen. NOTUA selbst speichert nur den eingefügten Link bzw. die ID.
   </p>
 
-  <h2>8. Cookies, Tracking, Werbung</h2>
+  <h2>9. Cookies, Tracking, Werbung</h2>
   <p>
-    NOTUA verwendet keine Analyse- oder Tracking-Dienste und keine Werbung. Im Browser gespeichert werden
-    ausschließlich technisch notwendige Daten (deine Boards selbst, sowie Einstellungen wie Theme/Sprache) —
-    keine Cookies zu Analyse- oder Marketingzwecken.
+    NOTUA verwendet keine Analyse- oder Tracking-Dienste und keine Werbung. Im Browser gespeichert werden nur technisch
+    notwendige Daten, nämlich deine Boards selbst und Einstellungen wie Design oder Sprache. Es werden keine Cookies für
+    Analyse- oder Marketingzwecke gesetzt.
   </p>
 
-  <h2>9. Deine Rechte</h2>
-  <p>Nach der DSGVO stehen dir insbesondere folgende Rechte zu:</p>
+  <h2>10. Sicherheit</h2>
+  <p>
+    Wir setzen technische Maßnahmen ein, um deine Daten zu schützen: verschlüsselte Übertragung (HTTPS), Verschlüsselung
+    der Cloud-Daten (AES-256-GCM), ein Speicherlimit pro Konto sowie widerrufbare Gerätetokens. Absolute Sicherheit
+    kann es im Internet nicht geben. Schütze deshalb auch dein Gerät und deine Konten, etwa mit einer Bildschirmsperre
+    und starken Passwörtern bei Google und Microsoft.
+  </p>
+
+  <h2 id="rechte">11. Deine Rechte</h2>
+  <p>Nach der DSGVO hast du insbesondere diese Rechte:</p>
   <ul>
     <li>Auskunft über die zu dir gespeicherten Daten (Art. 15 DSGVO)</li>
     <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
-    <li>Löschung deiner Daten (Art. 17 DSGVO) — für Cloud-Sync-Daten jederzeit selbst über
-      "Cloud-Daten zurücksetzen" in der App möglich, für sonstige Anfragen per E-Mail</li>
+    <li>Löschung (Art. 17 DSGVO). Cloud-Daten löschst du jederzeit selbst in der App, alles andere auf Anfrage per E-Mail.</li>
     <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
     <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
-    <li>Widerspruch gegen die Verarbeitung (Art. 21 DSGVO)</li>
-    <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde</li>
+    <li>Widerspruch gegen die Verarbeitung (Art. 21 DSGVO) und Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+    <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde, in Schleswig-Holstein beim Unabhängigen Landeszentrum für Datenschutz (ULD)</li>
   </ul>
-  <p>Wende dich dafür an die oben genannte Kontakt-E-Mail-Adresse.</p>
+  <p>Schreib dafür einfach an <a href="mailto:tom@notua.site">tom@notua.site</a>.</p>
 
-  <h2>10. Speicherdauer</h2>
+  <h2>12. Speicherdauer</h2>
   <p>
-    Lokal gespeicherte Daten bleiben, bis du sie selbst löschst oder die App-Daten deines Browsers leerst.
-    Cloud-Sync-Daten und der dafür verwahrte Schlüssel bleiben gespeichert, bis du sie über "Cloud-Daten zurücksetzen" löschst.
+    Lokal gespeicherte Daten bleiben, bis du sie löschst oder die Website-Daten deines Browsers leerst. Cloud-Daten und der
+    verwahrte Schlüssel bleiben gespeichert, bis du sie über „Cloud-Daten zurücksetzen“ löschst. Server-Zugriffsdaten
+    beim Hosting werden vom Hosting-Anbieter nach dessen Fristen gelöscht.
   </p>
 
-  <h2>11. Änderungen dieser Erklärung</h2>
+  <h2>13. Änderungen dieser Erklärung</h2>
   <p>
-    Diese Datenschutzerklärung kann angepasst werden, etwa wenn sich der Funktionsumfang von NOTUA ändert. Die
-    jeweils aktuelle Fassung ist immer unter dieser Adresse abrufbar.
+    Diese Erklärung wird angepasst, wenn sich der Funktionsumfang von NOTUA ändert. Die aktuelle Fassung findest du immer
+    unter dieser Adresse.
   </p>
-
-  <footer>
-    <div class="box">
-      Hinweis: Dieser Text beschreibt die tatsächliche technische Funktionsweise von NOTUA, ist aber keine
-      Rechtsberatung. Für eine rechtssichere Veröffentlichung empfiehlt sich eine kurze anwaltliche Prüfung,
-      insbesondere zu Anschrift/Impressumspflicht.
-    </div>
-  </footer>
 </div>
 </body>
 </html>

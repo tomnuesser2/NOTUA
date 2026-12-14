@@ -6,7 +6,7 @@
 <title>Nutzungsbedingungen – NOTUA</title>
 <style>
   :root{
-    --ink:#1B2027; --muted:#5B6472; --border:#E3E6EA; --accent:#FF6B57; --canvas:#FAFAF9; --surface:#FFFFFF;
+    --ink:#1B2027; --muted:#5B6472; --border:#E3E6EA; --accent:#E8503C; --canvas:#FAFAF9; --surface:#FFFFFF;
   }
   *{box-sizing:border-box;}
   body{
@@ -25,22 +25,26 @@
   .fill{background:#FFF3CD; border:1px solid #E8C468; border-radius:6px; padding:2px 6px; font-style:normal;}
   a{color:var(--accent);}
   code{background:#F0F1F3; padding:1px 5px; border-radius:4px; font-size:0.92em;}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#E8EAED; --muted:#A0A7B2; --border:#2C323B; --canvas:#14171B; --surface:#1B2027; --accent:#FF8372;}
+    code{background:#262C34;}
+  }
   footer{margin-top:3em; color:var(--muted); font-size:0.85rem;}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Nutzungsbedingungen</h1>
-  <p class="stand">Stand: 7. Oktober 2026 — gilt für die Nutzung von NOTUA (notua.site)</p>
+  <p class="stand">Stand: 14. Dezember 2026 · gilt für NOTUA (notua.site), die Web-App, die Windows-App und die Android-App</p>
 
   <h2>1. Geltungsbereich und Anbieter</h2>
   <p>
-    Diese Nutzungsbedingungen regeln die Nutzung der Web-App NOTUA, erreichbar unter notua.site. Anbieter ist:<br>
+    Diese Nutzungsbedingungen regeln die Nutzung von NOTUA, erreichbar als Web-App unter notua.site sowie als Windows- und Android-App. Anbieter ist:<br>
     Tom Nüßer<br>
-    Breedlandweg 27<br>
-    24944 Flensburg<br>
+    Toosbüystraße 16<br>
+    24939 Flensburg<br>
     Deutschland<br>
-    E-Mail: <a href="mailto:nuessertom@gmail.com">nuessertom@gmail.com</a>
+    E-Mail: <a href="mailto:tom@notua.site">tom@notua.site</a>
   </p>
   <p>
     Mit der Nutzung von NOTUA erklärst du dich mit diesen Nutzungsbedingungen sowie der
@@ -50,18 +54,19 @@
 
   <h2>2. Was NOTUA ist</h2>
   <p>
-    NOTUA ist eine kostenlose, browserbasierte Notiz- und Board-App (Progressive Web App) zum lokalen Erstellen
-    und Organisieren von Karten, Notizen und Boards. Optional bietet NOTUA einen Cloud-Sync-Dienst zum Abgleich
-    zwischen eigenen Geräten sowie eine Funktion zur Übernahme einzelner Termine in Google Kalender an. Details
-    zur technischen Funktionsweise findest du in der Datenschutzerklärung.
+    NOTUA ist eine kostenlose Notiz- und Board-App (Progressive Web App, zusätzlich als Windows- und Android-App) zum
+    Erstellen und Organisieren von Karten, Notizen und Boards. Die Inhalte werden standardmäßig lokal auf deinem
+    Gerät gespeichert. Optional bietet NOTUA einen Cloud-Service (Cloud Sync) zum Abgleich zwischen eigenen Geräten,
+    die Anmeldung mit Google- oder Microsoft-Konten sowie die Anbindung von Google Kalender und Outlook-Kalender an.
+    Details zur technischen Funktionsweise findest du in der Datenschutzerklärung.
   </p>
 
   <h2>3. Nutzungsberechtigung, Konto</h2>
   <ul>
     <li>Die Grundnutzung von NOTUA erfordert kein Konto.</li>
     <li>
-      Für Cloud Sync und die Google-Kalender-Funktion ist eine Anmeldung über ein eigenes Google-Konto
-      erforderlich. Du bist dafür verantwortlich, die Zugangsdaten zu deinem Google-Konto und zu von dir
+      Für die Konto-Anmeldung im Cloud-Service und die Kalender-Funktionen ist ein eigenes Google- oder
+      Microsoft-Konto erforderlich. Du bist dafür verantwortlich, die Zugangsdaten zu diesen Konten und zu von dir
       generierten Geräte-Verknüpfungscodes vertraulich zu behandeln.
     </li>
     <li>
@@ -98,18 +103,19 @@
     <li>die App nicht durch automatisierte Massenzugriffe (Scraping, Bots) übermäßig zu belasten.</li>
   </ul>
 
-  <h2>6. Google-Kalender-Funktion</h2>
+  <h2>6. Kalender-Funktionen (Google und Outlook)</h2>
   <p>
     Die Funktion "In Google Kalender übernehmen" legt auf deine ausdrückliche Aktion hin einen Termin in deinem
-    eigenen Google Kalender an. Der Anbieter übernimmt keine Verantwortung für die Verfügbarkeit, Richtigkeit oder
-    Synchronisation dieser Funktion, soweit dies auf Störungen oder Änderungen bei Google liegt, auf die der
-    Anbieter keinen Einfluss hat.
+    eigenen Google Kalender an. Mit einem verbundenen Microsoft-Konto kannst du außerdem Termine mit deinem
+    Outlook-Kalender abgleichen. Der Anbieter übernimmt keine Verantwortung für die Verfügbarkeit, Richtigkeit oder
+    Synchronisation dieser Funktionen, soweit dies auf Störungen oder Änderungen bei Google oder Microsoft liegt,
+    auf die der Anbieter keinen Einfluss hat.
   </p>
 
   <h2>7. Verfügbarkeit</h2>
   <p>
     NOTUA wird mit größtmöglicher Sorgfalt betrieben, jedoch besteht kein Anspruch auf eine bestimmte
-    Verfügbarkeit des Dienstes, des Cloud-Sync-Servers oder einzelner Funktionen. Wartungsarbeiten,
+    Verfügbarkeit des Dienstes, des Cloud-Services oder einzelner Funktionen. Wartungsarbeiten,
     Weiterentwicklung oder Störungen können zu vorübergehenden Einschränkungen führen. Da die Kernfunktionen
     lokal auf deinem Gerät laufen, bleiben bereits gespeicherte Boards davon in der Regel unberührt.
   </p>
@@ -131,7 +137,7 @@
   <p>
     Insbesondere übernimmt der Anbieter keine Haftung für den Verlust von Inhalten, die ausschließlich lokal auf
     deinem Gerät gespeichert waren und nicht per Cloud Sync gesichert wurden, sowie nicht für Inhalte oder
-    Dienste Dritter (z. B. eingebettete YouTube-, Spotify-, Pinterest- oder Strava-Inhalte, Google-Dienste), die
+    Dienste Dritter (z. B. eingebettete YouTube-, Spotify-, Pinterest- oder Strava-Inhalte, Google- und Microsoft-Dienste), die
     außerhalb seines Einflussbereichs liegen.
   </p>
 
