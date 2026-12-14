@@ -5604,6 +5604,9 @@ html.ui-micro .board-open-fly, html.ui-micro .board-open-fly.board-tile{transiti
 /* Dialoge richten sich nach dem SICHTBAREN Bereich (Handy: über der Tastatur), damit das Eingabefeld nicht verdeckt wird */
 .modal-scrim{position:fixed; inset:auto; left:0; top:var(--vv-top,0px); width:100%; height:var(--vv-height,100%);}
 .modal-scrim .modal{max-height:calc(var(--vv-height,100dvh) - 24px);}
+/* "Zum Board": Button übernimmt Radius UND Eckenform (G2/Squircle) der Kachel; Kachel schneidet ihn zusätzlich sauber ab */
+html.ui-micro .board-tile.tile-back{overflow:hidden;}
+html.ui-micro .board-tile.tile-back .tile-go-btn, html.ui-micro .board-tile.tile-back .tile-go-btn::after{border-radius:inherit !important; corner-shape:inherit !important;}
 
 /* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
 #appTitlebar{display:none;}
@@ -18960,7 +18963,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.223';
+const APP_VERSION='2.4.224';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[

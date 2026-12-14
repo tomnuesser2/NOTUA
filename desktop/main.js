@@ -156,7 +156,7 @@ function createMain() {
   const armWatchdog = () => {
     clearTimeout(watchdog);
     watchdog = setTimeout(() => {
-      if (domReady || !mainWin || mainWin.isDestroyed()) return;
+      if (domReady || !mainWin || mainWin.isDestroyed() || !wc.isLoading()) return;
       log('watchdog: no dom-ready after 15 s');
       if (IS_MAC && !settings.netInProcess) {
         // Mac: einmalig mit Netzwerk im Hauptprozess neu starten (siehe "Selbstreparatur" oben).
@@ -168,11 +168,18 @@ function createMain() {
       showProblem('timeout', 'Keine Antwort von notua.site nach 15 Sekunden.');
     }, 15000);
   };
-  wc.on('did-start-loading', () => {
-    const u = wc.getURL(); if (u.startsWith('file:')) return;
-    domReady = false; armWatchdog(); log('did-start-loading', APP_URL);
+  // Die Wartezeit läuft nur bei einer echten Seitennavigation des Hauptfensters. Frühere Fassung: jedes
+  // did-start-loading (auch Unterframes, Hash-Wechsel, Service-Worker) startete die Uhr neu, obwohl danach kein
+  // neues dom-ready kam → nach 15 s kam fälschlich "NOTUA lädt gerade nicht", obwohl die Seite längst lief.
+  wc.on('did-start-navigation', (e, url, isInPlace, isMainFrame) => {
+    const main = e && e.isMainFrame !== undefined ? e.isMainFrame : isMainFrame;
+    const same = e && e.isSameDocument !== undefined ? e.isSameDocument : isInPlace;
+    const u = String((e && e.url) || url || '');
+    if (!main || same || u.startsWith('file:')) return;
+    domReady = false; armWatchdog(); log('navigation', u.slice(0, 80));
     if (!revealed) splashStatus('Verbinde mit notua.site …', 22);
   });
+  wc.on('did-start-loading', () => { const u = wc.getURL(); if (!u.startsWith('file:')) log('did-start-loading'); });
   wc.on('dom-ready', () => {
     domReady = true; clearTimeout(watchdog); log('dom-ready', wc.getURL().slice(0, 80));
     if (!revealed) splashStatus('Boards werden geladen …', 55);
