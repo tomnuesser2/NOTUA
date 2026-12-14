@@ -327,6 +327,44 @@ ipcMain.on('notua:theme', (e, theme) => {
   settings.theme = { dark: !!theme.dark, vars };
   saveSettings();
 });
+// ---------- Boards-Ordner (vom Installer gewählt): die App spiegelt ihre Boards hier als Dateien ----------
+function dataRoot() {
+  try {
+    const d = settings && settings.dataDir;
+    if (!d || typeof d !== 'string') return null;
+    fs.mkdirSync(d, { recursive: true });
+    return path.resolve(d);
+  } catch (e) { return null; }
+}
+function dataPath(rel) {
+  const root = dataRoot();
+  if (!root || typeof rel !== 'string') return null;
+  const full = path.resolve(root, rel);
+  if (full !== root && !full.startsWith(root + path.sep)) return null;
+  return full;
+}
+ipcMain.handle('notua:data-dir', () => dataRoot());
+ipcMain.handle('notua:data-write', (e, rel, data) => {
+  const p = dataPath(rel); if (!p) return false;
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, typeof data === 'string' ? data : Buffer.from(data));
+  return true;
+});
+ipcMain.handle('notua:data-read', (e, rel, enc) => {
+  const p = dataPath(rel); if (!p || !fs.existsSync(p)) return null;
+  return enc === 'utf8' ? fs.readFileSync(p, 'utf8') : fs.readFileSync(p);
+});
+ipcMain.handle('notua:data-list', (e, rel) => {
+  const p = dataPath(rel); if (!p || !fs.existsSync(p)) return [];
+  return fs.readdirSync(p);
+});
+ipcMain.handle('notua:data-remove', (e, rel) => {
+  const p = dataPath(rel); if (!p || p === dataRoot()) return false;
+  fs.rmSync(p, { recursive: true, force: true });
+  return true;
+});
+ipcMain.on('notua:data-open', () => { const r = dataRoot(); if (r) shell.openPath(r); });
+
 ipcMain.on('notua:retry', () => { if (mainWin) { loadFailed = false; log('retry'); mainWin.loadURL(APP_URL); } });
 ipcMain.on('notua:open-in-browser', () => openExternal(APP_URL));
 ipcMain.on('notua:show-log', () => { try { shell.showItemInFolder(logFile()); } catch (e) {} });

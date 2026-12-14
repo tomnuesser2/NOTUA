@@ -5607,14 +5607,43 @@ html.ui-micro .board-open-fly, html.ui-micro .board-open-fly.board-tile{transiti
 /* "Zum Board": Button übernimmt Radius UND Eckenform (G2/Squircle) der Kachel; Kachel schneidet ihn zusätzlich sauber ab */
 html.ui-micro .board-tile.tile-back{overflow:hidden;}
 html.ui-micro .board-tile.tile-back .tile-go-btn, html.ui-micro .board-tile.tile-back .tile-go-btn::after{border-radius:inherit !important; corner-shape:inherit !important;}
+/* Kachel-Aktionen (Sync/Papierkorb): gleiche Rundung wie die Kachel und nur auf der Board-Seite, nicht bei "Zum Board" */
+html .board-tile .tile-actions{border-radius:var(--d-radius,8px);}
+html .board-tile .tile-actions button{border-radius:min(var(--d-radius,8px), 50%) !important;}
+html .board-tile.tile-back .tile-actions{opacity:0 !important; visibility:hidden !important; pointer-events:none !important;}
+/* Geteilte Boards (v2.4.225) */
+#shareBtn.on{color:var(--accent);}
+#sharePill{display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 11px; border-radius:var(--d-radius,8px); font-size:.74rem; font-weight:600; background:var(--surface-2); color:var(--muted); white-space:nowrap; margin-right:4px;}
+#sharePill[hidden]{display:none;}
+#sharePill i{width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:-3px; box-shadow:0 0 0 2px var(--surface-2);}
+#sharePill.live{color:var(--ink);} #sharePill.off{background:var(--danger-soft); color:var(--danger);}
+@media (max-width:640px){ #sharePill span{display:none;} #sharePill.off span, #sharePill.idle span{display:none;} #sharePill{padding:0 8px;} }
+#shareBanner{position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:60; max-width:min(92vw,460px); padding:9px 14px; border-radius:var(--d-radius,10px); background:var(--ink); color:var(--surface); font-size:.8rem; text-align:center; box-shadow:var(--shadow-lg);}
+body.share-ro #cardsLayer, body.share-ro #connectorsLayer{pointer-events:none;}
+body.share-ro .dock{opacity:.35; pointer-events:none;}
+#shareCursors{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; z-index:9000;}
+.share-cursor{position:absolute; left:0; top:0; transform-origin:0 0; transition:transform .85s linear; will-change:transform; color:#3E8EF7;}
+.share-cursor svg{display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
+.share-cursor span{position:absolute; left:14px; top:16px; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:600; color:#fff; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.share-modal .share-sub{color:var(--muted); font-size:.84rem; line-height:1.45; margin:6px 0 14px;}
+.share-code{font-family:var(--mono,ui-monospace,monospace); font-size:2.4rem; font-weight:700; letter-spacing:.32em; text-align:center; padding:14px 0 14px .32em; margin:8px 0 10px; border-radius:var(--d-radius,10px); background:var(--surface-2); color:var(--ink); user-select:all;}
+.share-actions{display:flex; justify-content:center; margin-bottom:12px;}
+.share-peers{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; min-height:20px;}
+.share-peer{display:inline-flex; align-items:center; gap:6px; font-size:.82rem; padding:3px 10px; border-radius:999px; background:var(--surface-2);}
+.share-peer i{width:9px; height:9px; border-radius:50%;}
+.share-row{margin:6px 0 12px; font-size:.86rem;}
+.share-code-in{width:100%; box-sizing:border-box; font-family:var(--mono,ui-monospace,monospace); font-size:1.8rem; font-weight:700; letter-spacing:.3em; text-align:center; text-transform:uppercase; padding:12px 8px 12px calc(8px + .3em); border-radius:var(--d-radius,10px); border:1px solid var(--border); background:var(--surface-2); color:var(--ink);}
+.share-err{color:var(--danger); font-size:.82rem; min-height:1.2em; margin-top:8px;}
+.acct-share-hint{padding:9px 12px 11px; margin-top:4px; border-top:1px solid var(--border); font-size:.74rem; line-height:1.4; color:var(--muted);}
+/* "Kürzlich wiederhergestellt": nie über den Rand der Kachel laufen */
+html .restored-badge{display:block; max-width:100%; min-width:0; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto !important; align-self:flex-start;}
 
 /* Eigene Titelleiste der Desktop-App (Windows): ohne Titel, nur Minimieren (→ Tray) / Maximieren / Schließen */
 #appTitlebar{display:none;}
 html.has-titlebar #appTitlebar{display:flex; position:fixed; left:0; top:0; right:0; height:30px; z-index:2147483000; align-items:center; justify-content:flex-end;
-  padding:0 8px; gap:4px; background:var(--surface-2); -webkit-app-region:drag; user-select:none;}
+  padding:0 8px; gap:4px; background:transparent; -webkit-app-region:drag; user-select:none;}
 html.has-titlebar.tb-fullscreen #appTitlebar{display:none;}
-html.has-titlebar #app{top:30px !important; height:calc(100% - 30px) !important;}
-html.has-titlebar.tb-fullscreen #app{top:0 !important; height:100% !important;}
+html.has-titlebar #app{top:0 !important; height:100% !important;}
 #appTitlebar button{-webkit-app-region:no-drag; width:34px; height:22px; border:0; padding:0; display:flex; align-items:center; justify-content:center;
   background:transparent; color:var(--muted); border-radius:max(4px, min(var(--d-radius,8px), 9px)); cursor:pointer; transition:background .15s ease, color .15s ease;}
 #appTitlebar button:hover{background:var(--surface); color:var(--ink);}
@@ -5623,6 +5652,18 @@ html.has-titlebar.tb-fullscreen #app{top:0 !important; height:100% !important;}
 #appTitlebar button svg{width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;}
 html.ui-micro #appTitlebar button{transition:background .2s ease, color .2s ease, scale .2s cubic-bezier(.22,1.1,.36,1);}
 html.ui-micro #appTitlebar button:hover{scale:1.08;} html.ui-micro #appTitlebar button:active{scale:.94;}
+
+/* Einheitliche Kopfzeile (v2.4.225): im Board ist die Board-Leiste zugleich die Fensterleiste (kein zweiter Streifen, kein Rand).
+   Die Fensterknöpfe sitzen rechts darüber, die Board-Icons rutschen dafür nach links; Pfeile links wie in Claude. */
+html.has-titlebar.tb-board #appTitlebar{left:auto; width:auto; height:52px; padding:0 10px 0 0; -webkit-app-region:no-drag;}
+html.has-titlebar.tb-board .topbar{border-bottom:0; -webkit-app-region:drag; padding-right:148px;}
+html.has-titlebar.tb-board .topbar :is(button,input,select,textarea,a,[contenteditable],.crumbs *,.mobile-crumb-btn,#sharePill){-webkit-app-region:no-drag;}
+.tb-nav{display:none; align-items:center; gap:2px; margin-right:4px; flex:none; -webkit-app-region:no-drag;}
+html.has-titlebar.tb-board .tb-nav{display:flex;}
+.tb-nav button{width:28px; height:28px; border:0; padding:0; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--muted); border-radius:min(var(--d-radius,8px),10px); cursor:pointer; transition:background .15s ease, color .15s ease, opacity .15s ease;}
+.tb-nav button:hover:not(:disabled){background:var(--surface-2); color:var(--ink);}
+.tb-nav button:disabled{opacity:.3; cursor:default;}
+.tb-nav svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;}
 </style>
 
 <div id="bootSplash" aria-hidden="true">
@@ -7797,6 +7838,7 @@ const I18N={
   acct_title_pl:{de:'Konten',en:'Accounts'},
   acct_add_label:{de:'Weiteres Konto',en:'Another account'},
   acct_add_sub:{de:'Google oder Outlook',en:'Google or Outlook'},
+  acct_add_sub_google:{de:'Google-Konto hinzufügen',en:'Add a Google account'},
   acct_cap_active:{de:'Aktives Konto',en:'Active account'},
   acct_cap_storage_only:{de:'Speicher',en:'Storage'},
   acct_migrate_to:{de:'Boards zu {a} verschieben …',en:'Move boards to {a} …'},
@@ -10954,6 +10996,7 @@ function activeBackend(){ return IDB_DB; }
 function markBoardDirty(boardId){
   if(!boardId) return;
   state.dirtyBoards.set(boardId, Date.now());
+  try{ if(typeof DESK!=='undefined' && DESK.ok) DESK.mark(boardId); }catch(e){}
   v2MarkDirty(boardId); // neue Cloud-Sync-Engine (siehe "CLOUD SYNC V2"): merkt sich Board + Änderungszeitpunkt
   scheduleSyncSoon();
 }
@@ -17336,6 +17379,433 @@ function microFlipPlay(snap){
     }catch(e){}
   });
 }
+/* ============================================================
+   GETEILTE BOARDS (v2.4.225) — gemeinsam bearbeiten mit Code, Namen am Mauszeiger, "wird bearbeitet"
+   Ablauf: Teilen-Knopf am Board -> Code (5 Zeichen) -> andere geben ihn bei "Mit Code beitreten" ein.
+   Die Daten laufen über den NOTUA-Worker (rooms/<CODE>/...). Bearbeiten nur online; zuletzt angekommene
+   Änderung gewinnt (pro Karte). Nur Google-Konten. Sub-Boards/Board-Links werden nicht mit geteilt.
+   ============================================================ */
+const SHARE={ reg:{}, cid:'', timer:null, applying:false, loaded:false, offline:false, lastPeerIds:{}, toastedJoin:{} };
+function shL(de,en){ try{ return (state.lang==='en')?en:de; }catch(e){ return de; } }
+function shLoad(){
+  if(SHARE.loaded) return; SHARE.loaded=true;
+  try{ SHARE.cid=localStorage.getItem('notua-share-cid')||''; if(!SHARE.cid){ SHARE.cid='c'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); localStorage.setItem('notua-share-cid',SHARE.cid); } }catch(e){ SHARE.cid='c'+Math.random().toString(36).slice(2,12); }
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem('notua-shared')||'{}')||{}; }catch(e){}
+  for(const id in saved){ SHARE.reg[id]={ code:saved[id].code, owner:!!saved[id].owner, rev:0, boardRev:0, mode:'edit', peers:[], q:{cards:new Map(),conns:new Map(),board:null}, sent:{}, uploaded:new Set(), fails:0, busy:false }; }
+}
+function shSave(){
+  const o={}; for(const id in SHARE.reg) o[id]={code:SHARE.reg[id].code,owner:SHARE.reg[id].owner};
+  try{ localStorage.setItem('notua-shared',JSON.stringify(o)); }catch(e){}
+}
+function shName(boardId){ try{ return localStorage.getItem('notua-share-name-'+boardId)||''; }catch(e){ return ''; } }
+function shSetName(boardId,n){ try{ localStorage.setItem('notua-share-name-'+boardId,n); localStorage.setItem('notua-share-name',n); }catch(e){} }
+function shReadOnly(boardId){
+  const r=SHARE.reg[boardId]; if(!r) return false;
+  return SHARE.offline || (r.mode==='view' && !r.owner);
+}
+async function shApi(path,body,opts){
+  const res=await r2Fetch(path,Object.assign({method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'}},body===undefined?{}:{body:JSON.stringify(body)},opts||{}));
+  let data=null; try{ data=await res.json(); }catch(e){}
+  return {ok:res.ok,status:res.status,data:data||{}};
+}
+function shGoogleOk(){ try{ return !!(r2GetDeviceToken() || (driveState && driveState.accessToken)) && !r2IsMs(); }catch(e){ return false; } }
+
+/* ---------- Schreibzugriffe abfangen ---------- */
+(function(){
+  const wrap=(k,fn)=>{ const o=DB[k]; if(typeof o!=='function') return; DB[k]=async function(...a){ const r=await o.apply(this,a); if(!SHARE.applying){ try{ shLoad(); fn(...a); }catch(e){} } return r; }; };
+  const enq=(boardId,kind,id,val)=>{ const r=SHARE.reg[boardId]; if(!r || shReadOnly(boardId)) return;
+    // Echo-Schutz: Nach dem Übernehmen einer fremden Karte misst die eigene Anzeige sie oft neu (z. B. Notizhöhe) und speichert sie wieder.
+    // Solche Folge-Schreibungen (nur Höhe/Zeitstempel anders) nicht zurückschicken, sonst schaukeln sich beide Seiten gegenseitig hoch.
+    if(kind==='cards' && val && r.sent[id] && Date.now()<((r.mute||{})[id]||0)){
+      try{ const strip=(o)=>{ const c=Object.assign({},o); delete c.updatedAt; delete c.h; return JSON.stringify(c); }; if(strip(JSON.parse(r.sent[id]))===strip(val)) return; }catch(e){}
+    }
+    r.q[kind].set(id,val); shFlushSoon(boardId); };
+  wrap('putCard',(c)=>{ if(c) enq(c.boardId,'cards',c.id,c); });
+  wrap('putCards',(l)=>{ (l||[]).forEach(c=>c&&enq(c.boardId,'cards',c.id,c)); });
+  wrap('deleteCard',(id)=>{ enq(state.currentBoardId,'cards',id,null); });
+  wrap('putConnector',(c)=>{ if(c) enq(c.boardId,'conns',c.id,c); });
+  wrap('deleteConnector',(id)=>{ enq(state.currentBoardId,'conns',id,null); });
+  wrap('putBoard',(b)=>{ if(b && SHARE.reg[b.id] && !shReadOnly(b.id)){ SHARE.reg[b.id].q.board=shCleanBoard(b); shFlushSoon(b.id); } });
+})();
+function shCleanBoard(b){ const o=Object.assign({},b); delete o.trashed; delete o.trashedAt; o.parentBoardId=null; o.parentCardId=null; delete o.shared; return o; }
+const shTimers={};
+function shFlushSoon(boardId){ clearTimeout(shTimers[boardId]); shTimers[boardId]=setTimeout(()=>shTick(boardId),250); }
+
+/* ---------- Bilder ---------- */
+async function shUploadImages(boardId,cards){
+  const r=SHARE.reg[boardId];
+  for(const c of cards){ if(!c) continue;
+    for(const bid of cardBlobRefs(c)){
+      if(r.uploaded.has(bid)) continue;
+      try{
+        const rec=await DB.getImage(bid); const blob=rec&&(rec.blob||rec); if(!blob||!blob.size) continue;
+        const res=await r2Fetch('/room/'+r.code+'/img/'+encodeURIComponent(bid),{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});
+        if(res.ok) r.uploaded.add(bid);
+      }catch(e){}
+    }
+  }
+}
+async function shFetchImages(boardId,cards){
+  const r=SHARE.reg[boardId];
+  for(const c of cards){
+    for(const bid of cardBlobRefs(c)){
+      try{
+        const have=await DB.getImage(bid); if(have) { r.uploaded.add(bid); continue; }
+        const res=await r2Fetch('/room/'+r.code+'/img/'+encodeURIComponent(bid));
+        if(!res.ok) continue;
+        const blob=await res.blob(); SHARE.applying=true; try{ await DB.putImage(bid,blob,boardId); }finally{ SHARE.applying=false; }
+        r.uploaded.add(bid);
+        if(state.currentBoardId===boardId){ const el=cardsLayer.querySelector('.card[data-id="'+c.id+'"]'); if(el){ const nel=buildCardEl(c); el.replaceWith(nel); } }
+      }catch(e){}
+    }
+  }
+}
+
+/* ---------- Eine Runde: senden, holen, Mauszeiger ---------- */
+async function shTick(boardId){
+  shLoad(); const r=SHARE.reg[boardId]; if(!r || r.busy) return;
+  r.busy=true;
+  const open=state.screen==='board' && state.currentBoardId===boardId;
+  const q=r.q; const changes={cards:{},conns:{},board:null}; let n=0;
+  const snap={cards:new Map(q.cards),conns:new Map(q.conns),board:q.board};
+  snap.cards.forEach((v,k)=>{ changes.cards[k]=v; n++; }); snap.conns.forEach((v,k)=>{ changes.conns[k]=v; n++; }); if(snap.board){ changes.board=snap.board; n++; }
+  q.cards.clear(); q.conns.clear(); q.board=null;
+  try{
+    if(n){ await shUploadImages(boardId,[...snap.cards.values()]); }
+    const body={cid:SHARE.cid,name:shName(boardId)||shL('Gast','Guest'),since:r.rev||0,cursor:open&&state.lastPointer?{x:Math.round(state.lastPointer.x),y:Math.round(state.lastPointer.y)}:null};
+    if(n) body.changes=changes;
+    const res=await shApi('/room/'+r.code+'/sync',body);
+    if(res.status===404){ shDropLocal(boardId,true); r.busy=false; return; }
+    if(!res.ok) throw new Error('sync '+res.status);
+    SHARE.offline=false; r.fails=0;
+    const d=res.data;
+    if(n){ snap.cards.forEach((v,k)=>{ r.sent[k]=v?JSON.stringify(v):null; }); }
+    if(n && d.accepted===false){ showToast(shL('Dieses Board ist nur zum Ansehen freigegeben.','This board is view-only.')); }
+    r.mode=d.mode||'edit'; r.owner=!!d.isOwner; r.rev=d.rev||r.rev;
+    const prevPeers=r.peers.map(p=>p.cid); r.peers=d.peers||[];
+    r.peers.forEach(p=>{ if(prevPeers.indexOf(p.cid)<0 && !SHARE.toastedJoin[p.cid+boardId]){ SHARE.toastedJoin[p.cid+boardId]=1; showToast(shL(p.name+' ist verbunden','Connected: '+p.name)); } });
+    await shApply(boardId,d.state);
+  }catch(e){
+    // zurück in die Warteschlange, damit nichts verloren geht
+    snap.cards.forEach((v,k)=>{ if(!q.cards.has(k)) q.cards.set(k,v); }); snap.conns.forEach((v,k)=>{ if(!q.conns.has(k)) q.conns.set(k,v); }); if(snap.board && !q.board) q.board=snap.board;
+    try{ console.warn('[share] Runde fehlgeschlagen',e&&e.message,e&&e.stack&&e.stack.split('\n')[1]); }catch(x){}
+    r.fails++; if(r.fails>=2) SHARE.offline=true;
+  }
+  r.busy=false; shRefreshUI();
+}
+
+/* ---------- Fremde Änderungen übernehmen ---------- */
+function shEditingId(){
+  const a=document.activeElement; const el=a&&a.closest?a.closest('.card[data-id]'):null; return el?el.dataset.id:null;
+}
+async function shApply(boardId,st){
+  if(!st) return; const r=SHARE.reg[boardId]; const open=state.screen==='board' && state.currentBoardId===boardId;
+  const editing=open?shEditingId():null; let geo=false, rebuilt=false, count=0;
+  const newCards=[];
+  SHARE.applying=true;
+  try{
+    if(st.board && (st.boardRev||0)>(r.boardRev||0)){
+      r.boardRev=st.boardRev||0;
+      const loc=await DB.getBoard(boardId);
+      if(loc){ const nb=Object.assign({},loc,st.board,{id:boardId,parentBoardId:loc.parentBoardId||null,parentCardId:loc.parentCardId||null,trashed:loc.trashed,trashedAt:loc.trashedAt}); if(JSON.stringify(nb)!==JSON.stringify(loc)){ await DB.putBoard(nb); const i=state.boards.findIndex(b=>b.id===boardId); if(i>=0) state.boards[i]=nb; if(open){ try{ renderCrumbs(nb); }catch(e){} } } }
+    }
+    for(const id in (st.cards||{})){
+      const d=st.cards[id].d; const js=JSON.stringify(d);
+      if(r.q.cards.has(id)) continue;                 // eigene, noch nicht gesendete Änderung gewinnt
+      if(r.sent[id]===js) continue;                   // das bin ich selbst
+      if(id===editing) continue;                      // gerade im Feld: später
+      const idx=state.cards.findIndex(c=>c.id===id);
+      const cur=(open&&idx>=0)?state.cards[idx]:null;
+      if(cur && JSON.stringify(cur)===js){ r.sent[id]=js; continue; }
+      await DB.putCard(d); r.sent[id]=js; count++; (r.mute=r.mute||{})[id]=Date.now()+2500;
+      if(open){
+        const old=cardsLayer.querySelector('.card[data-id="'+id+'"]');
+        const strip=(c)=>{ const o=Object.assign({},c); delete o.x; delete o.y; delete o.w; delete o.h; delete o.z; return JSON.stringify(o); };
+        if(cur) state.cards[idx]=d; else state.cards.push(d);
+        if(old && cur && strip(cur)===strip(d)){ old.style.left=d.x+'px'; old.style.top=d.y+'px'; old.style.width=d.w+'px'; old.style.height=d.h+'px'; old.style.zIndex=d.z||1; geo=true; }
+        else { const nel=buildCardEl(d); if(old) old.replaceWith(nel); else cardsLayer.appendChild(nel); nel.classList.toggle('selected',state.selection.has(id)); rebuilt=true; }
+      }
+      newCards.push(d);
+    }
+    for(const id in (st.conns||{})){
+      const d=st.conns[id].d; const js=JSON.stringify(d);
+      if(r.q.conns.has(id)||r.sent['n:'+id]===js) continue;
+      const idx=state.connectors.findIndex(c=>c.id===id);
+      if(open && idx>=0 && JSON.stringify(state.connectors[idx])===js){ r.sent['n:'+id]=js; continue; }
+      await DB.putConnector(d); r.sent['n:'+id]=js; count++;
+      if(open){ if(idx>=0) state.connectors[idx]=d; else state.connectors.push(d); geo=true; }
+    }
+    for(const key in (st.tomb||{})){
+      const id=key.slice(2);
+      if(key[0]==='c'){
+        if(r.q.cards.has(id)) continue;
+        const had=state.cards.findIndex(c=>c.id===id);
+        try{ await DB.deleteCard(id); }catch(e){}
+        if(open && had>=0){ state.cards.splice(had,1); state.selection.delete(id); const el=cardsLayer.querySelector('.card[data-id="'+id+'"]'); if(el) el.remove(); geo=true; }
+        count++;
+      }else{
+        const had=state.connectors.findIndex(c=>c.id===id);
+        try{ await DB.deleteConnector(id); }catch(e){}
+        if(open && had>=0){ state.connectors.splice(had,1); geo=true; }
+      }
+    }
+  }finally{ SHARE.applying=false; }
+  if(open && (geo||rebuilt)){ try{ renderConnectors(); }catch(e){} try{ if(typeof renderClusterOutlines==='function') renderClusterOutlines(); }catch(e){} }
+  if(newCards.length) shFetchImages(boardId,newCards);
+}
+
+/* ---------- Beenden / Verlassen ---------- */
+function shDropLocal(boardId,remoteClosed){
+  delete SHARE.reg[boardId]; shSave(); shRefreshUI();
+  if(remoteClosed) showToast(shL('Das Teilen dieses Boards wurde beendet. Du behältst eine Kopie.','Sharing of this board was ended. You keep a copy.'));
+}
+
+/* ---------- Mauszeiger der anderen ---------- */
+function shEnsureCursorLayer(){
+  let l=document.getElementById('shareCursors');
+  if(!l){ l=document.createElement('div'); l.id='shareCursors'; canvasInner.appendChild(l); }
+  return l;
+}
+function shRenderCursors(){
+  const open=state.screen==='board'; const r=open?SHARE.reg[state.currentBoardId]:null;
+  const l=document.getElementById('shareCursors');
+  if(!r){ if(l) l.innerHTML=''; return; }
+  const layer=shEnsureCursorLayer(); layer.style.setProperty('--iz',String(1/(state.view.zoom||1)));
+  const have=new Set();
+  (r.peers||[]).forEach(p=>{
+    if(p.x==null||p.y==null) return; have.add(p.cid);
+    let el=layer.querySelector('[data-cid="'+p.cid+'"]');
+    if(!el){ el=document.createElement('div'); el.className='share-cursor'; el.dataset.cid=p.cid;
+      el.innerHTML='<svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1.5l13 8.2-5.6 1.3-2.6 5.6z" fill="currentColor" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span></span>'; layer.appendChild(el); el.style.transition='none'; }
+    el.style.color=p.color||'#3E8EF7'; el.querySelector('span').textContent=p.name||''; el.querySelector('span').style.background=p.color||'#3E8EF7';
+    el.style.transform='translate('+p.x+'px,'+p.y+'px) scale(var(--iz,1))';
+    requestAnimationFrame(()=>{ el.style.transition=''; });
+  });
+  layer.querySelectorAll('.share-cursor').forEach(el=>{ if(!have.has(el.dataset.cid)) el.remove(); });
+}
+
+/* ---------- Oberfläche ---------- */
+function shRefreshUI(){
+  const open=state.screen==='board'; const id=state.currentBoardId; const r=open?SHARE.reg[id]:null;
+  const btn=document.getElementById('shareBtn'); if(btn){ btn.classList.toggle('on',!!r); btn.title=shL('Teilen','Share'); }
+  let pill=document.getElementById('sharePill');
+  if(!pill && btn){ pill=document.createElement('div'); pill.id='sharePill'; pill.hidden=true; btn.before(pill); }
+  const ro=!!(r && shReadOnly(id));
+  document.body.classList.toggle('share-ro',ro);
+  if(pill){
+    if(!r){ pill.hidden=true; }
+    else{
+      const n=(r.peers||[]).length;
+      pill.hidden=false; pill.className=ro&&SHARE.offline?'off':(n?'live':'idle');
+      const dots=(r.peers||[]).slice(0,4).map(p=>'<i style="background:'+escapeHtml(p.color||'#3E8EF7')+'"></i>').join('');
+      pill.innerHTML=SHARE.offline?'<span>'+shL('Offline · nur ansehen','Offline · view only')+'</span>':(n?dots+'<span>'+shL('Wird bearbeitet · '+n+(n===1?' Person':' Personen'),'Being edited · '+n+(n===1?' person':' people'))+'</span>':'<span>'+shL('Geteilt','Shared')+'</span>');
+    }
+  }
+  let ban=document.getElementById('shareBanner');
+  if(ro){ if(!ban){ ban=document.createElement('div'); ban.id='shareBanner'; document.body.appendChild(ban); }
+    ban.textContent=SHARE.offline?shL('Keine Verbindung: geteilte Boards lassen sich nur online bearbeiten.','No connection: shared boards can only be edited online.'):shL('Nur ansehen: Der Admin hat das Bearbeiten ausgeschaltet.','View only: the admin turned editing off.'); }
+  else if(ban) ban.remove();
+  shRenderCursors();
+}
+function shLoop(){
+  shLoad();
+  clearTimeout(SHARE.timer);
+  const open=state.screen==='board'?SHARE.reg[state.currentBoardId]:null;
+  if(open && !document.hidden){ shTick(state.currentBoardId); }
+  else if(!document.hidden){ // offene Änderungen anderer Boards trotzdem senden
+    for(const id in SHARE.reg){ const q=SHARE.reg[id].q; if(q.cards.size||q.conns.size||q.board) shTick(id); } }
+  const anyPeers=open && (open.peers||[]).length;
+  SHARE.timer=setTimeout(shLoop, open ? (anyPeers?800:2200) : 4000);
+}
+
+function shModal(html){
+  const scrim=document.createElement('div'); scrim.className='modal-scrim'; scrim.innerHTML='<div class="modal share-modal">'+html+'</div>';
+  document.body.appendChild(scrim); bindScrimDismiss(scrim,()=>scrim.remove()); return scrim;
+}
+async function shAskName(boardId,title){
+  const have=shName(boardId); if(have) return have;
+  let pre=''; try{ pre=localStorage.getItem('notua-share-name')||''; }catch(e){}
+  return new Promise(res=>{
+    const sc=shModal('<h4>'+escapeHtml(title||shL('Wie sollen dich die anderen nennen?','What should others call you?'))+'</h4><p class="share-sub">'+shL('Der Name steht an deinem Mauszeiger und bleibt in diesem Board gespeichert.','Your name shows at your cursor and stays saved for this board.')+'</p><input type="text" class="template-name-input" id="shNameIn" maxlength="24" value="'+escapeHtml(pre)+'" placeholder="'+shL('Dein Name','Your name')+'"/><div class="modal-actions"><button data-a="cancel">'+shL('Abbrechen','Cancel')+'</button><button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">'+shL('Weiter','Continue')+'</button></div>');
+    const inp=sc.querySelector('#shNameIn'); setTimeout(()=>inp.focus(),30);
+    const done=(v)=>{ sc.remove(); res(v); };
+    sc.querySelector('[data-a=cancel]').onclick=()=>done('');
+    const ok=()=>{ const v=inp.value.trim().slice(0,24); if(!v){ inp.focus(); return; } shSetName(boardId,v); done(v); };
+    sc.querySelector('[data-a=ok]').onclick=ok; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') ok(); });
+  });
+}
+async function shNeedGoogle(){
+  if(!shGoogleOk()){
+    shModal('<h4>'+shL('Gemeinsam arbeiten','Work together')+'</h4><p class="share-sub">'+shL('Melde dich mit einem Google-Konto an (Konto-Symbol auf der Übersicht), dann kannst du Boards mit anderen teilen und gemeinsam bearbeiten.','Sign in with a Google account (account button on the overview) to share boards and edit them together.')+'</p><div class="modal-actions"><button data-a="x" class="primary" style="background:var(--accent);border-color:var(--accent);">OK</button></div>').querySelector('[data-a=x]').onclick=function(){ this.closest('.modal-scrim').remove(); };
+    return false;
+  }
+  return true;
+}
+function shCopy(text,btn){ try{ navigator.clipboard.writeText(text).then(()=>{ if(btn){ const o=btn.textContent; btn.textContent=shL('Kopiert','Copied'); setTimeout(()=>btn.textContent=o,1200); } }); }catch(e){} }
+
+async function shStart(boardId){
+  const board=await DB.getBoard(boardId); if(!board) return;
+  const name=await shAskName(boardId); if(!name) return;
+  const cards=state.currentBoardId===boardId?state.cards:await DB.cardsForBoard(boardId);
+  const conns=state.currentBoardId===boardId?state.connectors:await DB.connectorsForBoard(boardId);
+  const res=await shApi('/room/create',{board:shCleanBoard(board),cards,conns});
+  if(!res.ok){ showToast(res.status===403?shL('Mit Outlook-Konten lässt sich noch nicht teilen.','Sharing is not available with Outlook accounts yet.'):shL('Teilen hat nicht geklappt.','Could not start sharing.')); return; }
+  SHARE.reg[boardId]={ code:res.data.code, owner:true, rev:1, boardRev:1, mode:'edit', peers:[], q:{cards:new Map(),conns:new Map(),board:null}, sent:{}, uploaded:new Set(), fails:0, busy:false };
+  cards.forEach(c=>{ SHARE.reg[boardId].sent[c.id]=JSON.stringify(c); });
+  shSave(); await shUploadImages(boardId,cards); shRefreshUI(); shOpenShareDialog();
+}
+async function shJoin(codeRaw){
+  const code=String(codeRaw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5) return {err:shL('Der Code hat 5 Zeichen.','The code has 5 characters.')};
+  const res=await shApi('/room/'+code+'/join',{});
+  if(res.status===429) return {err:shL('Zu viele Versuche. Bitte warte ein paar Minuten.','Too many attempts. Please wait a few minutes.')};
+  if(res.status===403) return {err:shL('Mit Outlook-Konten lässt sich noch nicht beitreten.','Outlook accounts cannot join yet.')};
+  if(!res.ok) return {err:shL('Diesen Code gibt es nicht.','This code does not exist.')};
+  const st=res.data.state; const b=st.board; if(!b) return {err:shL('Das Board ist leer.','Board is empty.')};
+  const boardId=b.id;
+  const name=await shAskName(boardId); if(!name) return {err:''};
+  SHARE.applying=true;
+  try{
+    const old=await DB.getBoard(boardId);
+    await DB.putBoard(Object.assign({},old||{},b,{parentBoardId:null,parentCardId:null,trashed:false}));
+    const cards=Object.values(st.cards||{}).map(x=>x.d); const conns=Object.values(st.conns||{}).map(x=>x.d);
+    if(cards.length) await DB.putCards(cards);
+    for(const c of conns) await DB.putConnector(c);
+    SHARE.reg[boardId]={ code, owner:!!res.data.isOwner, rev:st.rev, boardRev:st.boardRev||0, mode:st.mode, peers:[], q:{cards:new Map(),conns:new Map(),board:null}, sent:{}, uploaded:new Set(), fails:0, busy:false };
+    cards.forEach(c=>{ SHARE.reg[boardId].sent[c.id]=JSON.stringify(c); }); conns.forEach(c=>{ SHARE.reg[boardId].sent['n:'+c.id]=JSON.stringify(c); });
+    shSave(); shFetchImages(boardId,cards);
+  }finally{ SHARE.applying=false; }
+  return {ok:true,boardId};
+}
+function shOpenJoinDialog(){
+  shNeedGoogle().then(ok=>{ if(!ok) return;
+    const sc=shModal('<h4>'+shL('Mit Code beitreten','Join with a code')+'</h4><p class="share-sub">'+shL('Gib den Code ein, den du bekommen hast. Groß- und Kleinschreibung ist egal.','Enter the code you received. Upper or lower case does not matter.')+'</p><input type="text" id="shCodeIn" class="share-code-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••"/><div class="share-err" id="shErr"></div><div class="modal-actions"><button data-a="cancel">'+shL('Abbrechen','Cancel')+'</button><button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">'+shL('Beitreten','Join')+'</button></div>');
+    const inp=sc.querySelector('#shCodeIn'), err=sc.querySelector('#shErr'); setTimeout(()=>inp.focus(),30);
+    inp.addEventListener('input',()=>{ inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,''); err.textContent=''; });
+    sc.querySelector('[data-a=cancel]').onclick=()=>sc.remove();
+    const go=async()=>{ const b=sc.querySelector('[data-a=ok]'); b.disabled=true; const r=await shJoin(inp.value); b.disabled=false;
+      if(r.err!==undefined && !r.ok){ err.textContent=r.err; return; }
+      sc.remove(); showToast(shL('Board hinzugefügt','Board added'));
+      try{ lastHomePaintSig=null; }catch(e){} try{ await refreshHome(); }catch(e){}
+      if(r.boardId) openBoard(r.boardId); };
+    sc.querySelector('[data-a=ok]').onclick=go; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+  });
+}
+async function shOpenShareDialog(){
+  const boardId=state.currentBoardId; if(!boardId) return; shLoad();
+  const r=SHARE.reg[boardId];
+  if(!r){
+    if(!(await shNeedGoogle())) return;
+    const sc=shModal('<h4>'+shL('Board teilen','Share board')+'</h4><p class="share-sub">'+shL('Du bekommst einen kurzen Code. Wer ihn eingibt, arbeitet live mit dir in diesem Board, mit Namen am Mauszeiger. Bearbeiten geht nur online; bei gleichzeitigen Änderungen gilt die letzte. Hinweis: Geteilte Boards sind auf dem Server lesbar (nicht Ende-zu-Ende verschlüsselt). Unter-Boards werden nicht mit geteilt.','You get a short code. Anyone who enters it works live with you in this board, with names at the cursors. Editing works online only; if two people change the same thing, the last change wins. Note: shared boards are readable on the server (not end-to-end encrypted). Sub-boards are not shared.')+'</p><div class="modal-actions"><button data-a="cancel">'+shL('Abbrechen','Cancel')+'</button><button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">'+shL('Teilen starten','Start sharing')+'</button></div>');
+    sc.querySelector('[data-a=cancel]').onclick=()=>sc.remove();
+    sc.querySelector('[data-a=ok]').onclick=async function(){ this.disabled=true; sc.remove(); await shStart(boardId); };
+    return;
+  }
+  const peers=(r.peers||[]).map(p=>'<span class="share-peer"><i style="background:'+escapeHtml(p.color)+'"></i>'+escapeHtml(p.name)+'</span>').join('')||'<span class="share-sub">'+shL('Gerade ist niemand sonst im Board.','Nobody else is in this board right now.')+'</span>';
+  const modeRow=r.owner?'<div class="share-row"><label><input type="checkbox" id="shEdit" '+(r.mode==='edit'?'checked':'')+'/> '+shL('Alle dürfen bearbeiten','Everyone may edit')+'</label></div>':'';
+  const sc=shModal('<h4>'+shL('Geteiltes Board','Shared board')+'</h4><div class="share-code" id="shCode">'+escapeHtml(r.code)+'</div><div class="share-actions"><button id="shCopy">'+shL('Code kopieren','Copy code')+'</button></div><div class="share-peers">'+peers+'</div>'+modeRow+'<div class="modal-actions"><button data-a="end" class="danger">'+(r.owner?shL('Teilen beenden','Stop sharing'):shL('Verbindung trennen','Disconnect'))+'</button><button data-a="ok" class="primary" style="background:var(--accent);border-color:var(--accent);">'+shL('Fertig','Done')+'</button></div>');
+  sc.querySelector('#shCopy').onclick=function(){ shCopy(r.code,this); };
+  sc.querySelector('[data-a=ok]').onclick=()=>sc.remove();
+  const ed=sc.querySelector('#shEdit'); if(ed) ed.onchange=async()=>{ const m=ed.checked?'edit':'view'; const x=await shApi('/room/'+r.code+'/settings',{mode:m}); if(x.ok){ r.mode=m; shRefreshUI(); } };
+  sc.querySelector('[data-a=end]').onclick=async()=>{
+    if(r.owner){ await shApi('/room/'+r.code+'/close',{}); } else { shApi('/room/'+r.code+'/leave',{cid:SHARE.cid}); }
+    delete SHARE.reg[boardId]; shSave(); sc.remove(); shRefreshUI();
+    showToast(r.owner?shL('Teilen beendet. Alle behalten ihre Kopie.','Sharing stopped. Everyone keeps a copy.'):shL('Verbindung getrennt. Du behältst eine Kopie.','Disconnected. You keep a copy.'));
+  };
+}
+
+/* ---------- Knöpfe einbauen + Hinweis bei den Konten ---------- */
+function shInstallUI(){
+  shLoad();
+  const cal=document.getElementById('calendarBtn');
+  if(cal && !document.getElementById('shareBtn')){
+    const b=document.createElement('button'); b.className='icon-btn'; b.id='shareBtn'; b.type='button'; b.title=shL('Teilen','Share');
+    b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l6 6-6 6"/><path d="M20 11H9a5 5 0 0 0-5 5v3"/></svg>';
+    b.addEventListener('click',()=>shOpenShareDialog()); cal.before(b);
+  }
+  const hc=document.getElementById('homeCalendarBtn');
+  if(hc && !document.getElementById('homeJoinBtn')){
+    const b=document.createElement('button'); b.className='icon-btn import-btn'; b.id='homeJoinBtn'; b.type='button'; b.title=shL('Mit Code beitreten','Join with a code');
+    b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
+    b.addEventListener('click',()=>shOpenJoinDialog()); hc.before(b);
+  }
+  const menu=document.getElementById('homeAcctMenu');
+  if(menu && !document.getElementById('acctShareHint')){
+    const h=document.createElement('div'); h.id='acctShareHint'; h.className='acct-share-hint';
+    h.textContent=shL('Mit einem angemeldeten Konto kannst du Boards mit anderen teilen und gemeinsam bearbeiten (Pfeil-Symbol im Board).','With a signed-in account you can share boards and edit them together (arrow icon in a board).');
+    menu.appendChild(h);
+  }
+}
+window.addEventListener('load',()=>{
+  setTimeout(()=>{ try{ shInstallUI(); shRefreshUI(); }catch(e){} shLoop(); },600);
+  setInterval(()=>{ try{ shInstallUI(); shRefreshUI(); }catch(e){} },2500);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) shLoop(); });
+  window.addEventListener('online',()=>{ SHARE.offline=false; shLoop(); });
+  window.addEventListener('offline',()=>{ SHARE.offline=true; shRefreshUI(); });
+  document.addEventListener('keydown',(e)=>{ if(!document.body.classList.contains('share-ro')) return; const k=e.key; const tgt=e.target; if(tgt&&(tgt.tagName==='INPUT'||tgt.tagName==='TEXTAREA')&&!tgt.closest('.card')) return;
+    if(k==='Delete'||k==='Backspace'||((e.ctrlKey||e.metaKey)&&/^[xvzyd]$/i.test(k))){ e.preventDefault(); e.stopPropagation(); } },true);
+});
+/* ===== Desktop: lokale Spiegelung der Boards in den Boards-Ordner (nur in der Windows/Mac-App) ===== */
+const DESK=(function(){
+  const nd=window.notuaDesktop;
+  const ok=!!(nd&&nd.dataWrite&&nd.dataDir);
+  const o={ok,dir:'',dirty:new Set(),timer:0,busy:false};
+  if(!ok) return o;
+  function safeId(id){ return String(id).replace(/[^A-Za-z0-9_-]/g,'_'); }
+  async function writeBoard(id){
+    const folder='boards/'+safeId(id);
+    const board=await IDB_DB.getBoard(id).catch(()=>null);
+    if(!board){ await nd.dataRemove(folder); return; }
+    const cards=await IDB_DB.cardsForBoard(id).catch(()=>[]);
+    const conns=await IDB_DB.connectorsForBoard(id).catch(()=>[]);
+    const imgIds=[];
+    for(const c of cards){ try{ for(const r of cardBlobRefs(c)) if(!imgIds.includes(r)) imgIds.push(r); }catch(e){} }
+    const have=new Set(await nd.dataList(folder+'/img').catch(()=>[]));
+    for(const iid of imgIds){
+      if(have.has(safeId(iid))) continue;
+      const img=await IDB_DB.getImage(iid).catch(()=>null);
+      if(img&&img.blob) await nd.dataWrite(folder+'/img/'+safeId(iid), await img.blob.arrayBuffer());
+    }
+    await nd.dataWrite(folder+'/board.json', JSON.stringify({v:1,board,cards,connectors:conns,images:imgIds,saved:Date.now()}));
+  }
+  async function flush(){
+    if(o.busy) return; o.busy=true;
+    try{
+      const ids=[...o.dirty]; o.dirty.clear();
+      for(const id of ids){ try{ await writeBoard(id); }catch(e){ console.warn('[desk] Speichern fehlgeschlagen',id,e); o.dirty.add(id); } }
+    } finally { o.busy=false; if(o.dirty.size) o.timer=setTimeout(flush,4000); }
+  }
+  o.mark=function(id){ if(!id) return; o.dirty.add(id); clearTimeout(o.timer); o.timer=setTimeout(flush,2500); };
+  // Beim ersten Start: alles bestehende spiegeln; ist die App leer, aber der Ordner voll, werden die Boards zurückgeholt.
+  o.init=async function(){
+    try{
+      o.dir=await nd.dataDir(); if(!o.dir) return;
+      const mine=await IDB_DB.allBoards().catch(()=>[]);
+      const trashed=await IDB_DB.allTrashedBoards().catch(()=>[]);
+      const folders=await nd.dataList('boards').catch(()=>[]);
+      if(!mine.length&&!trashed.length&&folders.length){
+        let n=0;
+        for(const f of folders){
+          try{
+            const j=JSON.parse(await nd.dataRead('boards/'+f+'/board.json','utf8'));
+            if(!j||!j.board) continue;
+            for(const iid of (j.images||[])){ const buf=await nd.dataRead('boards/'+f+'/img/'+safeId(iid)); if(buf) await IDB_DB.putImage(iid,new Blob([buf]),j.board.id); }
+            await IDB_DB.putBoard(j.board);
+            for(const c of j.cards||[]) await IDB_DB.putCard(c);
+            for(const k of j.connectors||[]) await IDB_DB.putConnector(k);
+            n++;
+          }catch(e){ console.warn('[desk] Wiederherstellen fehlgeschlagen',f,e); }
+        }
+        if(n){ showToast(n+(n===1?' Board':' Boards')+' aus deinem Boards-Ordner geladen'); try{ await refreshHome(); }catch(e){} }
+        return;
+      }
+      for(const b of mine.concat(trashed)) o.dirty.add(b.id);
+      o.timer=setTimeout(flush,6000);
+    }catch(e){ console.warn('[desk] Start',e); }
+  };
+  setTimeout(()=>o.init(),3500);
+  return o;
+})();
 function setTileSelectedUI(tile,id){
   const selected=state.homeSelection.has(id);
   tile.classList.toggle('tile-selected',selected);
@@ -18963,7 +19433,7 @@ document.getElementById('aboutBtn').addEventListener('click',showAbout);
    and so on. APP_VERSION is only ever compared for plain string equality (see whatsNewSeenVersion()/
    markWhatsNewSeen() below) — nothing parses it as a number — so this format needs no code changes
    anywhere else, just this one string bumped by hand at ship time same as always. */
-const APP_VERSION='2.4.224';
+const APP_VERSION='2.4.227';
 const WHATSNEW_POPUP_ID='launch-2412';
 try{ const lv=document.getElementById('landingVersion'); if(lv) lv.textContent='v'+APP_VERSION; }catch(e){}
 const WHATSNEW_ITEMS=[
@@ -32167,6 +32637,11 @@ function refreshAcctUI(){
     const b=r.querySelector('.acct-badge'); if(b) acctBadgeSet(b,r.dataset.acct);
   });
   const sw=document.getElementById('acctShowAllRow'); if(sw) sw.setAttribute('aria-checked',acctShowAll()?'true':'false');
+  // v2.4.225: Outlook vorerst nur per Geheimcode ('functionoutlook') — wer schon ein Outlook-Konto verbunden hat, behält es.
+  { let msOk=false; try{ msOk=isBetaFeatureUnlocked('outlook') || acctExtra()==='microsoft' || msSignedIn(); }catch(e){}
+    const mbtn=document.querySelector('#acctAddChoice [data-add="microsoft"]'); if(mbtn) mbtn.hidden=!msOk; const ob2=document.getElementById('acctOutlookBlock'); if(ob2 && !msOk) ob2.hidden=true;
+    const rowO=document.getElementById('acctRowOutlook'); if(rowO && !msOk) rowO.hidden=true;
+    if(!msOk){ set('acctAddSub',t('acct_add_sub_google')); } }
   acctRenderStatus();
   applyAcctTileMarks();
 }
@@ -33977,6 +34452,19 @@ if(window.visualViewport){
     var bCls=mk('tb-close','Schließen',I.cls,function(){ nd.winClose(); });
     bar.appendChild(bMin); bar.appendChild(bMax); bar.appendChild(bCls);
     document.body.appendChild(bar);
+    var bv=document.getElementById('boardView');
+    function syncBoard(){ root.classList.toggle('tb-board', !!(bv && !bv.hidden)); }
+    if(bv){ try{ new MutationObserver(syncBoard).observe(bv,{attributes:true,attributeFilter:['hidden','style','class']}); }catch(e){} syncBoard(); }
+    var tp=document.querySelector('#boardView .topbar');
+    if(tp && !tp.querySelector('.tb-nav')){
+      var nav=document.createElement('div'); nav.className='tb-nav';
+      var bBack=document.createElement('button'); bBack.type='button'; bBack.title='Zurück'; bBack.setAttribute('aria-label','Zurück'); bBack.innerHTML='<svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>';
+      var bFwd=document.createElement('button'); bFwd.type='button'; bFwd.title='Vor'; bFwd.setAttribute('aria-label','Vor'); bFwd.innerHTML='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+      bBack.addEventListener('click',function(){ history.back(); }); bFwd.addEventListener('click',function(){ history.forward(); });
+      nav.appendChild(bBack); nav.appendChild(bFwd); tp.insertBefore(nav,tp.firstChild);
+      function navState(){ try{ if(window.navigation){ bBack.disabled=!navigation.canGoBack; bFwd.disabled=!navigation.canGoForward; } }catch(e){} }
+      navState(); setInterval(navState,400);
+    }
     function apply(st){ st=st||{}; bMax.innerHTML=st.maximized?I.res:I.max; bMax.title=st.maximized?'Wiederherstellen':'Maximieren'; bMax.setAttribute('aria-label',bMax.title); root.classList.toggle('tb-fullscreen',!!st.fullscreen); }
     if(nd.onWinState) nd.onWinState(apply);
     if(nd.winState) nd.winState().then(apply).catch(function(){});

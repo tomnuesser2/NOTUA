@@ -17,6 +17,13 @@ contextBridge.exposeInMainWorld('notuaDesktop', {
   winToggleMaximize: () => ipcRenderer.send('notua:win-toggle-maximize'),
   winClose: () => ipcRenderer.send('notua:win-close'),
   winState: () => ipcRenderer.invoke('notua:win-state'),
+  // Boards-Ordner (Pfad kommt aus der Installation)
+  dataDir: () => ipcRenderer.invoke('notua:data-dir'),
+  dataWrite: (rel, data) => ipcRenderer.invoke('notua:data-write', rel, data),
+  dataRead: (rel, enc) => ipcRenderer.invoke('notua:data-read', rel, enc),
+  dataList: (rel) => ipcRenderer.invoke('notua:data-list', rel),
+  dataRemove: (rel) => ipcRenderer.invoke('notua:data-remove', rel),
+  dataOpen: () => ipcRenderer.send('notua:data-open'),
   onWinState: (cb) => { try { ipcRenderer.on('notua:win-state', (e, st) => cb(st)); } catch (err) {} }
 });
 
