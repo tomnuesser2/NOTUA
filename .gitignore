@@ -23,3 +23,7 @@ android-signing/
 *-sicherungskopie.html
 Claude outputs/
 version.outputs/
+
+# Privates Dashboard: Zugangsdaten und echte Auswertung nie veröffentlichen
+dashboard-privat/notua_dashboard_config.json
+dashboard-privat/notua-dashboard.html
