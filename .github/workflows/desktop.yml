@@ -36,6 +36,14 @@ jobs:
       - run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Eigenen NOTUA-Installer bauen (nur Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /platform:x64 /optimize+ /out:dist\NOTUA-Setup.exe /win32icon:build\icon.ico /win32manifest:installer\app.manifest /resource:dist\NOTUA-Payload.exe,Payload.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll installer\NOTUA-Installer.cs
+          if ($LASTEXITCODE -ne 0) { throw "csc fehlgeschlagen" }
+          Get-Item dist\NOTUA-Setup.exe | Select-Object Name, Length
       - uses: actions/upload-artifact@v4
         with:
           name: notua-${{ matrix.os }}
@@ -62,7 +70,7 @@ jobs:
           make_latest: "true"
           body: |
             NOTUA als Desktop-App.
-            Windows: NOTUA-Setup.exe herunterladen und starten. Falls Windows "Der Computer wurde geschützt" zeigt: "Weitere Informationen" und dann "Trotzdem ausführen".
+            Windows: NOTUA-Setup.exe herunterladen und starten (eigener NOTUA-Installer, keine Admin-Rechte nötig). Falls Windows "Der Computer wurde geschützt" zeigt: "Weitere Informationen" und dann "Trotzdem ausführen".
             macOS: NOTUA-macOS.dmg öffnen und NOTUA in den Programme-Ordner ziehen. Beim ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → "Trotzdem öffnen".
           files: |
             out/NOTUA-Setup.exe

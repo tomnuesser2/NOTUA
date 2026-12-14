@@ -1,7 +1,7 @@
 {
   "name": "notua-desktop",
   "productName": "NOTUA",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "NOTUA als Desktop-App für Windows und macOS",
   "author": "Tom Nüßer",
   "homepage": "https://notua.site",
@@ -44,7 +44,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "NOTUA-Setup.${ext}"
+      "artifactName": "NOTUA-Payload.${ext}"
     },
     "nsis": {
       "oneClick": true,
@@ -52,7 +52,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "NOTUA",
-      "runAfterFinish": true,
+      "runAfterFinish": false,
       "deleteAppDataOnUninstall": false
     },
     "mac": {
